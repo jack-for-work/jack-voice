@@ -17,6 +17,15 @@ pub struct Engine {
     espeak: Option<Espeak>,
 }
 
+impl Engine {
+    pub fn new() -> Result<Self> {
+        Ok(Self {
+            espeak: Some(Espeak::new()?),
+            ..Self::default()
+        })
+    }
+}
+
 impl Synthesizer for Engine {
     fn load(&mut self, locale: Locale, model: &Path, voice: &Path) -> Result<()> {
         let bytes = fs::read(voice).with_context(|| format!("read voice {voice:?}"))?;

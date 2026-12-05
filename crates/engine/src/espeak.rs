@@ -1,8 +1,11 @@
 use crate::Locale;
 use anyhow::{Context, Result, ensure};
-use std::ffi::{CStr, CString, c_char, c_int, c_void};
-use std::fs;
+use std::ffi::{CStr, CString, c_char, c_int, c_uint, c_void};
+use std::fs::{self, DirBuilder, File, TryLockError};
+use std::io;
 use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::{DirBuilderExt, MetadataExt};
+use std::path::Path;
 use std::ptr;
 use std::sync::{Mutex, MutexGuard};
 use tempfile::TempDir;
@@ -13,6 +16,7 @@ const CHARS_UTF8: c_int = 1;
 const IPA_WITH_CARET_TIES: c_int = 0x02 | 0x80 | ((b'^' as c_int) << 8);
 
 unsafe extern "C" {
+    fn geteuid() -> c_uint;
     fn espeak_Initialize(
         output: c_int,
         buflen: c_int,
@@ -56,8 +60,66 @@ const DATA: &[(&str, &[u8])] = &[
 ];
 
 struct State {
-    _data: TempDir,
+    _data: DataDirectory,
     users: usize,
+}
+
+struct DataDirectory {
+    directory: TempDir,
+    _lease: File,
+}
+
+fn data_directory(base: &Path) -> Result<DataDirectory> {
+    // geteuid takes no pointers and supplies the owner of newly created files.
+    let uid = unsafe { geteuid() };
+    let root = base.join(format!("jack-voice-espeak-{uid}"));
+    match DirBuilder::new().mode(0o700).create(&root) {
+        Ok(()) => {}
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+        Err(error) => return Err(error.into()),
+    }
+    let metadata = root.symlink_metadata()?;
+    ensure!(
+        metadata.is_dir() && metadata.uid() == uid && metadata.mode() & 0o077 == 0,
+        "eSpeak NG data root is not a private directory owned by this user"
+    );
+    // A second process cannot scan between creating a directory and taking its lease.
+    let startup = File::open(&root)?;
+    startup.lock()?;
+    for entry in root.read_dir()? {
+        let entry = entry?;
+        if !entry.file_name().as_encoded_bytes().starts_with(b"data-") {
+            continue;
+        }
+        let path = entry.path();
+        match path.symlink_metadata() {
+            Ok(metadata) if metadata.is_dir() => {}
+            Ok(_) => continue,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+            Err(error) => return Err(error.into()),
+        }
+        let lease = match File::open(&path) {
+            Ok(lease) => lease,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+            Err(error) => return Err(error.into()),
+        };
+        match lease.try_lock() {
+            Ok(()) => match fs::remove_dir_all(&path) {
+                Ok(()) => {}
+                Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+                Err(error) => return Err(error.into()),
+            },
+            Err(TryLockError::WouldBlock) => {}
+            Err(TryLockError::Error(error)) => return Err(error.into()),
+        }
+    }
+    let directory = tempfile::Builder::new().prefix("data-").tempdir_in(root)?;
+    let lease = File::open(directory.path())?;
+    lease.lock()?;
+    Ok(DataDirectory {
+        directory,
+        _lease: lease,
+    })
 }
 
 static LIBRARY: Mutex<Option<State>> = Mutex::new(None);
@@ -75,19 +137,17 @@ impl Espeak {
         if let Some(state) = library.as_mut() {
             state.users += 1;
         } else {
-            let data = tempfile::Builder::new()
-                .prefix("jack-voice-")
-                .tempdir()
+            let data = data_directory(&std::env::temp_dir())
                 .context("create private directory for embedded eSpeak NG data")?;
             for (name, bytes) in DATA {
-                let path = data.path().join("espeak-ng-data").join(name);
+                let path = data.directory.path().join("espeak-ng-data").join(name);
                 fs::create_dir_all(
                     path.parent()
                         .expect("embedded asset has a parent directory"),
                 )?;
                 fs::write(path, bytes)?;
             }
-            let path = CString::new(data.path().as_os_str().as_bytes())?;
+            let path = CString::new(data.directory.path().as_os_str().as_bytes())?;
             // eSpeak copies the path during initialization. The directory lives until termination.
             let rate = unsafe {
                 espeak_Initialize(

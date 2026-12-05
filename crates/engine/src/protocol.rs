@@ -1,4 +1,4 @@
-use crate::audio::{FRAME_SAMPLES, SAMPLE_RATE, limit_to_pcm};
+use crate::audio::{FRAME_SAMPLES, Limiter, SAMPLE_RATE};
 use crate::{Locale, Speed};
 use anyhow::{Result, ensure};
 use ort::session::RunOptions;
@@ -17,6 +17,7 @@ const MAX_LINE_BYTES: u64 = 256 * 1024;
 #[serde(tag = "type", rename_all = "snake_case")]
 enum Request {
     Load {
+        id: Option<String>,
         locale: Locale,
         model_path: PathBuf,
         voice_path: PathBuf,
@@ -36,6 +37,8 @@ enum Request {
 #[serde(tag = "type", rename_all = "snake_case")]
 enum Response<'a> {
     Ready {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        id: Option<&'a str>,
         locale: Locale,
     },
     Audio {
@@ -52,6 +55,8 @@ enum Response<'a> {
     Error {
         #[serde(skip_serializing_if = "Option::is_none")]
         id: Option<&'a str>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        locale: Option<Locale>,
         code: &'static str,
         message: &'a str,
     },
@@ -116,12 +121,11 @@ pub trait Synthesizer: Send {
     ) -> Result<()>;
 }
 
-struct Connection<W> {
+struct ResponseWriter<W> {
     output: W,
-    active: HashMap<String, Arc<Cancellation>>,
 }
 
-impl<W: Write> Connection<W> {
+impl<W: Write> ResponseWriter<W> {
     fn respond(&mut self, response: Response<'_>, pcm: &[i16]) -> io::Result<()> {
         serde_json::to_writer(
             &mut self.output,
@@ -144,31 +148,60 @@ impl<W: Write> Connection<W> {
     }
 
     fn error(&mut self, id: Option<&str>, code: &'static str, message: &str) -> io::Result<()> {
-        self.respond(Response::Error { id, code, message }, &[])
+        self.respond(
+            Response::Error {
+                id,
+                locale: None,
+                code,
+                message,
+            },
+            &[],
+        )
     }
+}
 
-    fn owns(&self, id: &str, token: &Arc<Cancellation>) -> bool {
-        self.active
-            .get(id)
-            .is_some_and(|current| Arc::ptr_eq(current, token))
-    }
+struct Connection<W> {
+    writer: Mutex<ResponseWriter<W>>,
+    active: Mutex<HashMap<String, Arc<Cancellation>>>,
+}
 
-    fn cancel(&mut self, id: &str) -> io::Result<()> {
-        if let Some(token) = self.active.remove(id) {
+impl<W: Write> Connection<W> {
+    fn cancel(&self, id: &str) -> io::Result<()> {
+        let token = lock(&self.active).remove(id);
+        if let Some(token) = token {
             token.cancel();
-            self.respond(Response::Cancelled { id }, &[])
+            lock(&self.writer).respond(Response::Cancelled { id }, &[])
         } else {
-            self.error(
+            lock(&self.writer).error(
                 Some(id),
                 "unknown_id",
                 "no active speech request with this id",
             )
         }
     }
+
+    fn finish(&self, id: &str, token: &Arc<Cancellation>, result: Result<()>) -> io::Result<()> {
+        let mut writer = lock(&self.writer);
+        {
+            let mut active = lock(&self.active);
+            if !active
+                .get(id)
+                .is_some_and(|current| Arc::ptr_eq(current, token))
+            {
+                return Ok(());
+            }
+            active.remove(id);
+        }
+        match result {
+            Ok(()) => writer.respond(Response::Done { id }, &[]),
+            Err(error) => writer.error(Some(id), "synthesis_failed", &format!("{error:#}")),
+        }
+    }
 }
 
 enum Work {
     Load {
+        id: Option<String>,
         locale: Locale,
         model_path: PathBuf,
         voice_path: PathBuf,
@@ -187,10 +220,10 @@ pub fn serve(
     output: impl Write + Send,
     mut synthesizer: impl Synthesizer,
 ) -> io::Result<()> {
-    let connection = Mutex::new(Connection {
-        output,
-        active: HashMap::new(),
-    });
+    let connection = Connection {
+        writer: Mutex::new(ResponseWriter { output }),
+        active: Mutex::new(HashMap::new()),
+    };
     std::thread::scope(|scope| {
         let (queue, pending) = mpsc::channel();
         let worker = scope.spawn(|| work(&connection, pending, &mut synthesizer));
@@ -205,7 +238,7 @@ pub fn serve(
 
 fn read_requests(
     input: &mut impl BufRead,
-    connection: &Mutex<Connection<impl Write>>,
+    connection: &Connection<impl Write>,
     queue: &mpsc::Sender<Work>,
 ) -> io::Result<()> {
     let mut line = Vec::new();
@@ -219,44 +252,70 @@ fn read_requests(
             return Ok(());
         }
         if line.len() as u64 > MAX_LINE_BYTES {
-            lock(connection).error(None, "request_too_large", "control line exceeds 256 KiB")?;
+            lock(&connection.writer).error(
+                None,
+                "request_too_large",
+                "control line exceeds 256 KiB",
+            )?;
             if !line.ends_with(b"\n") {
                 input.skip_until(b'\n')?;
             }
             continue;
         }
+        if line.iter().all(u8::is_ascii_whitespace) {
+            continue;
+        }
         let Ok(value) = serde_json::from_slice::<Value>(&line) else {
-            lock(connection).error(None, "invalid_json", "expected a UTF-8 JSON request")?;
+            lock(&connection.writer).error(
+                None,
+                "invalid_json",
+                "expected a UTF-8 JSON request",
+            )?;
             continue;
         };
         let id = value
             .get("id")
             .and_then(Value::as_str)
-            .filter(|id| valid_id(id));
+            .filter(|id| valid_id(id))
+            .map(str::to_owned);
         if value.get("version").and_then(Value::as_u64) != Some(u64::from(VERSION)) {
-            lock(connection).error(id, "unsupported_version", "expected protocol version 1")?;
+            lock(&connection.writer).error(
+                id.as_deref(),
+                "unsupported_version",
+                "expected protocol version 1",
+            )?;
             continue;
         }
         if !matches!(
             value.get("type").and_then(Value::as_str),
             Some("load" | "speak" | "cancel")
         ) {
-            lock(connection).error(id, "unknown_request", "unknown request type")?;
+            lock(&connection.writer).error(
+                id.as_deref(),
+                "unknown_request",
+                "unknown request type",
+            )?;
             continue;
         }
-        let request = match serde_json::from_value::<Request>(value.clone()) {
+        let request = match serde_json::from_value::<Request>(value) {
             Ok(request) => request,
             Err(error) => {
-                lock(connection).error(id, "invalid_request", &error.to_string())?;
+                lock(&connection.writer).error(
+                    id.as_deref(),
+                    "invalid_request",
+                    &error.to_string(),
+                )?;
                 continue;
             }
         };
         let job = match request {
             Request::Load {
+                id,
                 locale,
                 model_path,
                 voice_path,
-            } => Work::Load {
+            } if id.as_deref().is_none_or(valid_id) => Work::Load {
+                id,
                 locale,
                 model_path,
                 voice_path,
@@ -268,16 +327,21 @@ fn read_requests(
                 speed,
             } if valid_id(&id) => {
                 let token = Arc::new(Cancellation::default());
-                let mut connection = lock(connection);
-                if connection.active.contains_key(&id) {
-                    connection.error(
+                let inserted = match lock(&connection.active).entry(id.clone()) {
+                    std::collections::hash_map::Entry::Occupied(_) => false,
+                    std::collections::hash_map::Entry::Vacant(entry) => {
+                        entry.insert(Arc::clone(&token));
+                        true
+                    }
+                };
+                if !inserted {
+                    lock(&connection.writer).error(
                         Some(&id),
                         "duplicate_id",
                         "speech request id already active",
                     )?;
                     continue;
                 }
-                connection.active.insert(id.clone(), Arc::clone(&token));
                 Work::Speak {
                     id,
                     text,
@@ -287,11 +351,11 @@ fn read_requests(
                 }
             }
             Request::Cancel { id } if valid_id(&id) => {
-                lock(connection).cancel(&id)?;
+                connection.cancel(&id)?;
                 continue;
             }
             _ => {
-                lock(connection).error(
+                lock(&connection.writer).error(
                     None,
                     "invalid_id",
                     "id must contain 1 to 128 UTF-8 bytes",
@@ -310,22 +374,32 @@ fn valid_id(id: &str) -> bool {
 }
 
 fn work(
-    connection: &Mutex<Connection<impl Write>>,
+    connection: &Connection<impl Write>,
     pending: mpsc::Receiver<Work>,
     synth: &mut impl Synthesizer,
 ) -> io::Result<()> {
     for job in pending {
         match job {
             Work::Load {
+                id,
                 locale,
                 model_path,
                 voice_path,
             } => {
                 let result = synth.load(locale, &model_path, &voice_path);
-                let mut connection = lock(connection);
+                let mut writer = lock(&connection.writer);
+                let id = id.as_deref();
                 match result {
-                    Ok(()) => connection.respond(Response::Ready { locale }, &[])?,
-                    Err(error) => connection.error(None, "load_failed", &format!("{error:#}"))?,
+                    Ok(()) => writer.respond(Response::Ready { id, locale }, &[])?,
+                    Err(error) => writer.respond(
+                        Response::Error {
+                            id,
+                            locale: Some(locale),
+                            code: "load_failed",
+                            message: &format!("{error:#}"),
+                        },
+                        &[],
+                    )?,
                 }
             }
             Work::Speak {
@@ -339,44 +413,40 @@ fn work(
                     continue;
                 }
                 let mut seq = 0;
-                let mut write_error = Ok(());
-                let result = synth.speak(locale, &text, speed, &token, &mut |waveform| {
-                    if token.is_cancelled() || write_error.is_err() {
-                        return false;
-                    }
-                    for pcm in limit_to_pcm(waveform).chunks(FRAME_SAMPLES) {
-                        let mut connection = lock(connection);
-                        if !connection.owns(&id, &token) {
-                            return false;
+                let mut limiter = Limiter::default();
+                let mut write_pcm = |samples: &[i16]| -> io::Result<bool> {
+                    for pcm in samples.chunks(FRAME_SAMPLES) {
+                        if token.is_cancelled() {
+                            return Ok(false);
                         }
-                        write_error = connection.respond(
+                        let mut writer = lock(&connection.writer);
+                        if token.is_cancelled() {
+                            return Ok(false);
+                        }
+                        writer.respond(
                             Response::Audio {
                                 id: &id,
                                 seq,
                                 sample_rate: SAMPLE_RATE,
                             },
                             pcm,
-                        );
-                        if write_error.is_err() {
-                            return false;
-                        }
+                        )?;
                         seq += 1;
                     }
-                    true
-                });
-                write_error?;
-                let mut connection = lock(connection);
-                if connection.owns(&id, &token) {
-                    connection.active.remove(&id);
-                    match result {
-                        Ok(()) => connection.respond(Response::Done { id: &id }, &[])?,
-                        Err(error) => connection.error(
-                            Some(&id),
-                            "synthesis_failed",
-                            &format!("{error:#}"),
-                        )?,
+                    Ok(true)
+                };
+                let mut writing = Ok(true);
+                let result = synth.speak(locale, &text, speed, &token, &mut |waveform| {
+                    if token.is_cancelled() || !matches!(writing, Ok(true)) {
+                        return false;
                     }
+                    writing = write_pcm(&limiter.process(waveform));
+                    matches!(writing, Ok(true))
+                });
+                if writing? && result.is_ok() && !token.is_cancelled() {
+                    write_pcm(&limiter.finish())?;
                 }
+                connection.finish(&id, &token, result)?;
             }
         }
     }
@@ -436,7 +506,7 @@ mod tests {
         value
     }
 
-    fn audio(reader: &mut impl BufRead, id: &str, seq: u32, samples: [i16; 2]) {
+    fn audio(reader: &mut impl BufRead, id: &str, seq: u32, samples: &[i16]) {
         let header = control(reader);
         assert_eq!(
             header,
@@ -444,11 +514,14 @@ mod tests {
                 "version": 1, "type": "audio", "id": id, "seq": seq, "sample_rate": 24000
             })
         );
-        let mut frame = [0; 8];
-        reader.read_exact(&mut frame).unwrap();
-        assert_eq!(frame[..4], [4, 0, 0, 0]);
-        assert_eq!(frame[4..6], samples[0].to_le_bytes());
-        assert_eq!(frame[6..], samples[1].to_le_bytes());
+        let mut length = [0; 4];
+        reader.read_exact(&mut length).unwrap();
+        assert_eq!(u32::from_le_bytes(length) as usize, samples.len() * 2);
+        for sample in samples {
+            let mut bytes = [0; 2];
+            reader.read_exact(&mut bytes).unwrap();
+            assert_eq!(bytes, sample.to_le_bytes());
+        }
     }
 
     #[test]
@@ -497,8 +570,7 @@ mod tests {
         // Reusing the id must not expose the old inference result or its terminal event.
         send(&mut client, speak("normal"));
         release_tx.send(()).unwrap();
-        audio(&mut reader, "reply", 0, [16384, -16384]);
-        audio(&mut reader, "reply", 1, [8192, -8192]);
+        audio(&mut reader, "reply", 0, &[16384, -16384, 8192, -8192]);
         assert_eq!(
             control(&mut reader),
             json!({"version": 1, "type": "done", "id": "reply"})

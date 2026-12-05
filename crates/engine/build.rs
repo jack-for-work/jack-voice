@@ -2,19 +2,25 @@ use flate2::read::GzDecoder;
 use sha2::{Digest, Sha256};
 use std::{env, fs, io, path::Path, process::Command};
 
-const SOURCE_URL: &str = "https://codeload.github.com/espeak-ng/espeak-ng/tar.gz/refs/tags/1.52.0";
-const SOURCE_SHA256: &str = "bb4338102ff3b49a81423da8a1a158b420124b055b60fa76cfb4b18677130a23";
+// eSpeak NG 1.52.0.
+const SOURCE_URL: &str = "https://codeload.github.com/espeak-ng/espeak-ng/tar.gz/4870adfa25b1a32b4361592f1be8a40337c58d6c";
+const SOURCE_SHA256: &str = "cd83f84c4e495f281ac14e919aecf2834306ec1ea1b498de8ef6000f3a0f90de";
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo:rerun-if-changed=build.rs");
     let out_dir = env::var_os("OUT_DIR").expect("Cargo sets OUT_DIR");
     let out = Path::new(&out_dir);
-    let source = out.join("espeak-ng-1.52.0");
+    let commit = SOURCE_URL.rsplit('/').next().unwrap();
+    let source = out.join(format!("espeak-ng-{commit}"));
     let build = out.join("espeak-build");
     let source_ready = out.join("espeak-source-ready");
-    if !source_ready.exists() {
-        if source.exists() {
-            fs::remove_dir_all(&source)?;
+    if !fs::read_to_string(&source_ready).is_ok_and(|checksum| checksum == SOURCE_SHA256)
+        || !source.is_dir()
+    {
+        for dir in [&source, &build] {
+            if dir.exists() {
+                fs::remove_dir_all(dir)?;
+            }
         }
         let mut response = ureq::get(SOURCE_URL).call()?;
         let archive = response

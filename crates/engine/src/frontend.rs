@@ -3,15 +3,29 @@ use anyhow::Result;
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd};
 use regex::{Captures, Regex};
 use std::collections::HashMap;
+use std::net::Ipv6Addr;
 use std::sync::LazyLock;
 use unicode_normalization::UnicodeNormalization;
 
 static URL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(concat!(
-        r"(?i)\b(?:[a-z][a-z0-9+.-]*://|www\.|mailto:)[^\s<>]+",
-        r"|\b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:com|org|net|edu|gov|io|dev|no|br|co)\b(?:/[^\s<>]*)?"
+    let label = r"[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?";
+    let ipv4 = r"(?:[0-9]{1,3}\.){3}[0-9]{1,3}";
+    let ipv6 = format!(r"(?:[a-f0-9]{{0,4}}:){{2,7}}(?:{ipv4}|[a-f0-9]{{0,4}})(?:%[a-z0-9_.-]+)?");
+    Regex::new(&format!(
+        concat!(
+            r"(?i)\b(?:[a-z][a-z0-9+.-]*://|www\.|mailto:)[^\s<>]+",
+            r"|[\p{{L}}\p{{N}}.!#$%&'*+/=?^_\x60{{|}}~-]+@(?:{label}\.)+{label}\b",
+            r"|\[(?P<bracket_ip>{ipv6})\](?::[0-9]+)?(?:[/?#][^\s<>]*)?",
+            r"|(?P<bare_ip>{ipv6})",
+            r"|\b(?:(?:{label}\.)+[\p{{L}}][\p{{L}}\p{{N}}-]*[\p{{L}}\p{{N}}]|{ipv4})\b(?::[0-9]+)?(?:[/?#][^\s<>]*)?",
+            r"|\b[\p{{L}}][\p{{L}}\p{{N}}-]*:[0-9]+\b(?:[/?#][^\s<>]*)?",
+        ),
+        label = label, ipv4 = ipv4, ipv6 = ipv6,
     )).expect("valid URL pattern")
 });
+
+static REAL_SIGN: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\br\$").expect("valid real currency symbol"));
 
 static LEXICON: LazyLock<HashMap<String, String>> = LazyLock::new(|| {
     let entries: HashMap<String, String> =
@@ -24,7 +38,11 @@ static LEXICON: LazyLock<HashMap<String, String>> = LazyLock::new(|| {
 static NAME: LazyLock<Regex> = LazyLock::new(|| {
     let mut names: Vec<_> = LEXICON.keys().map(|name| regex::escape(name)).collect();
     names.sort_unstable();
-    Regex::new(&format!(r"(?i)\b(?:{})\b", names.join("|"))).expect("valid lexicon names")
+    Regex::new(&format!(
+        r"(?i)\b(?P<name>{})(?P<suffix>[-'’]?s)?\b",
+        names.join("|")
+    ))
+    .expect("valid lexicon names")
 });
 
 static FOREIGN: LazyLock<Regex> = LazyLock::new(|| {
@@ -32,7 +50,7 @@ static FOREIGN: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)\b(?:(?P<en>we need to rerun the tests|the CI pipeline|pull request|quick update|",
         r"one-pager|Tesla Model Y|pipeline|release|deploy|rebase|merge|commit|HTTPS|VPN|CI|",
         r"quick|update|backup|overview|team)(?P<suffix>en|et)?",
-        r"|(?P<nb>Ingrid|Stavanger|Finn)|(?P<pt>Rio|Localiza))\b"
+        r"|(?P<nb>Ingrid|Stavanger|(?-i:FINN))|(?P<pt>Rio|Localiza))\b"
     ))
     .expect("valid language routing pattern")
 });
@@ -75,9 +93,17 @@ fn vocabulary(locale: Locale) -> &'static HashMap<char, i64> {
 
 pub fn speech_ready(text: &str, locale: Locale) -> String {
     let text = normalize::protect_dates(text);
+    // Escaping the dollar sign keeps R$ amounts out of the Markdown math parser.
+    let text = REAL_SIGN.replace_all(&text, |matched: &Captures<'_>| {
+        format!("{}\\$", &matched[0][..1])
+    });
     let mut reader = String::new();
     let mut skip = 0;
-    for event in Parser::new_ext(&text, Options::ENABLE_TABLES) {
+    let options = Options::ENABLE_TABLES
+        | Options::ENABLE_STRIKETHROUGH
+        | Options::ENABLE_FOOTNOTES
+        | Options::ENABLE_MATH;
+    for event in Parser::new_ext(&text, options) {
         match event {
             Event::Start(tag) => {
                 if skip > 0
@@ -87,6 +113,8 @@ pub fn speech_ready(text: &str, locale: Locale) -> String {
                             | Tag::Table(_)
                             | Tag::HtmlBlock
                             | Tag::Image { .. }
+                            | Tag::Strikethrough
+                            | Tag::FootnoteDefinition(_)
                             | Tag::Link {
                                 link_type: LinkType::Autolink | LinkType::Email,
                                 ..
@@ -103,7 +131,15 @@ pub fn speech_ready(text: &str, locale: Locale) -> String {
                 }
             }
             Event::Text(text) if skip == 0 => reader.push_str(&text),
-            Event::SoftBreak | Event::HardBreak | Event::Code(_) | Event::Rule if skip == 0 => {
+            Event::SoftBreak
+            | Event::HardBreak
+            | Event::Code(_)
+            | Event::Rule
+            | Event::FootnoteReference(_)
+            | Event::InlineMath(_)
+            | Event::DisplayMath(_)
+                if skip == 0 =>
+            {
                 reader.push(' ');
             }
             Event::End(TagEnd::Paragraph | TagEnd::Heading(_) | TagEnd::Item) if skip == 0 => {
@@ -114,8 +150,28 @@ pub fn speech_ready(text: &str, locale: Locale) -> String {
     }
     let without_urls = URL.replace_all(&reader, |captures: &Captures<'_>| {
         let url = &captures[0];
+        if let Some(ip) = captures
+            .name("bracket_ip")
+            .or_else(|| captures.name("bare_ip"))
+        {
+            let address = ip.as_str().split('%').next().unwrap();
+            let embedded = captures.name("bare_ip").is_some()
+                && reader[..ip.start()]
+                    .chars()
+                    .next_back()
+                    .is_some_and(char::is_alphanumeric);
+            if embedded || address.parse::<Ipv6Addr>().is_err() {
+                return url.to_owned();
+            }
+            return " ".to_owned();
+        }
         let trimmed = url.trim_end_matches(|symbol| ".,!?;:)".contains(symbol));
-        url[trimmed.len()..].to_owned()
+        let punctuation = &url[trimmed.len()..];
+        if trimmed.eq_ignore_ascii_case("finn.no") {
+            format!("FINN{punctuation}")
+        } else {
+            format!(" {punctuation}")
+        }
     });
     let plain: String = without_urls
         .chars()
@@ -146,6 +202,10 @@ pub fn chunks(text: &str) -> impl Iterator<Item = &str> {
             }
             if symbol.is_ascii_whitespace() {
                 let word = &remainder[last_word_start..index];
+                last_word_start = index + symbol.len_utf8();
+                if abbreviation(word) {
+                    continue;
+                }
                 let sentence = word.ends_with(['.', '!', '?', '…']);
                 let clause = index >= 16 && word.ends_with([';', ':', ',', '—']);
                 if index >= soft || sentence || clause {
@@ -153,7 +213,6 @@ pub fn chunks(text: &str) -> impl Iterator<Item = &str> {
                     break;
                 }
                 last_space = Some(index);
-                last_word_start = index + symbol.len_utf8();
             }
         }
         let chunk = remainder[..end].trim();
@@ -161,6 +220,27 @@ pub fn chunks(text: &str) -> impl Iterator<Item = &str> {
         first = false;
         Some(chunk)
     })
+}
+
+fn abbreviation(word: &str) -> bool {
+    let Some(stem) = word.strip_suffix('.') else {
+        return false;
+    };
+    if stem.is_empty() {
+        return false;
+    }
+    const ABBREVIATIONS: &[&str] = &[
+        "mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "vs", "fig", "no", "etc", "e.g", "i.e",
+        "d.c", "bl.a", "f.eks", "ca", "kl", "n.º", "ex",
+    ];
+    ABBREVIATIONS
+        .iter()
+        .any(|short| stem.eq_ignore_ascii_case(short))
+        || stem.bytes().all(|byte| byte.is_ascii_digit())
+        || (stem.contains('.')
+            && stem
+                .split('.')
+                .all(|part| part.len() == 1 && part.as_bytes()[0].is_ascii_alphabetic()))
 }
 
 pub struct Phones {
@@ -172,10 +252,14 @@ pub fn phonemize(espeak: &Espeak, text: &str, locale: Locale) -> Result<Phones> 
     let text = text.replace(normalize::NUMBER_SPACE, " ");
     let mut ipa = String::new();
     let mut end = 0;
-    for name in NAME.find_iter(&text) {
-        route(espeak, &text[end..name.start()], locale, &mut ipa)?;
-        append(&mut ipa, &LEXICON[&name.as_str().to_lowercase()], false);
-        end = name.end();
+    for entry in NAME.captures_iter(&text) {
+        let full = entry.get(0).unwrap();
+        route(espeak, &text[end..full.start()], locale, &mut ipa)?;
+        append(&mut ipa, &LEXICON[&entry["name"].to_lowercase()], false);
+        if entry.name("suffix").is_some() {
+            ipa.push('s');
+        }
+        end = full.end();
     }
     route(espeak, &text[end..], locale, &mut ipa)?;
     let phoneme_count = ipa.chars().count();
@@ -201,11 +285,16 @@ fn route(espeak: &Espeak, text: &str, locale: Locale, ipa: &mut String) -> Resul
             Locale::Pt
         };
         let suffix = hit.name("suffix");
-        if language == locale || (suffix.is_some() && locale != Locale::Nb) {
+        let finn = span.as_str() == "FINN";
+        if (language == locale && !finn) || (suffix.is_some() && locale != Locale::Nb) {
             continue;
         }
         spell(espeak, &text[end..span.start()], locale, ipa)?;
-        let words = &text[span.start()..suffix.map_or(span.end(), |m| m.start())];
+        let words = if finn {
+            "Finn"
+        } else {
+            &text[span.start()..suffix.map_or(span.end(), |m| m.start())]
+        };
         spell(espeak, words, language, ipa)?;
         if let Some(suffix) = suffix {
             let phones = if suffix.as_str().eq_ignore_ascii_case("en") {
@@ -399,7 +488,7 @@ mod review_tests {
     #[test]
     fn skips_hostnames_whole_emails_ip_addresses_and_ports() {
         let plain = speech_ready(
-            "Keep paper.trondheim ash.smith+notes@example.travel server:8080 192.0.2.12 [2001:db8::1]:443 2001:db8::2 here.",
+            "Keep paper.trondheim public.xn--p1ai paper.x7 ash.smith+notes@example.travel server:8080 192.0.2.12 [2001:db8::1]:443 2001:db8::2 here.",
             Locale::En,
         );
         assert_eq!(plain, "Keep here.");
@@ -412,6 +501,10 @@ mod review_tests {
             Locale::En,
         );
         assert_eq!(plain, "Keep these words with .");
+        assert_eq!(
+            speech_ready("R$2.450 e R$1", Locale::Pt).replace(normalize::NUMBER_SPACE, " "),
+            "dois mil quatrocentos e cinquenta reais e um real"
+        );
     }
 
     #[test]

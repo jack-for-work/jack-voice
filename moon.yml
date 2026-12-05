@@ -28,6 +28,7 @@ tasks:
     inputs: &test-inputs
       - moon.yml
       - .cargo/config.toml
+      - .github/workflows/validate.yml
       - Cargo.toml
       - Cargo.lock
       - crates/engine/Cargo.toml

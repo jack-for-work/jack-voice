@@ -5,21 +5,64 @@ use std::{borrow::Cow, sync::LazyLock};
 
 pub const NUMBER_SPACE: char = '\u{a0}';
 
+const BOKMAL_ORDINALS: [&str; 31] = [
+    "første",
+    "andre",
+    "tredje",
+    "fjerde",
+    "femte",
+    "sjette",
+    "sjuende",
+    "åttende",
+    "niende",
+    "tiende",
+    "ellevte",
+    "tolvte",
+    "trettende",
+    "fjortende",
+    "femtende",
+    "sekstende",
+    "syttende",
+    "attende",
+    "nittende",
+    "tjuende",
+    "tjueførste",
+    "tjueandre",
+    "tjuetredje",
+    "tjuefjerde",
+    "tjuefemte",
+    "tjuesjette",
+    "tjuesjuende",
+    "tjueåttende",
+    "tjueniende",
+    "trettiende",
+    "trettiførste",
+];
+
 static MONTHS: LazyLock<Vec<[String; 3]>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../data/months.json")).expect("valid month names")
 });
-static DATE: LazyLock<Regex> = LazyLock::new(|| {
+static NAMED_DATE: LazyLock<Regex> = LazyLock::new(|| {
     let months: Vec<_> = MONTHS
         .iter()
         .flatten()
         .map(|month| regex::escape(month))
         .collect();
     Regex::new(&format!(
-        r"(?i)\b(?P<day>0?[1-9]|[12][0-9]|3[01])\.\s+(?P<month>{})\b",
+        r"(?i)\b(?P<day>0?[1-9]|[12][0-9]|3[01])(?P<dot>\.)?\s+(?P<month>{})\b",
         months.join("|")
     ))
     .expect("valid date pattern")
 });
+static ISO_DATE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\b([0-9]{4})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])\b")
+        .expect("valid ISO date pattern")
+});
+static NUMERIC_DATE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\b(0?[1-9]|[12][0-9]|3[01])([./])(0?[1-9]|1[0-2])([./])([0-9]{4})\b")
+        .expect("valid numeric date pattern")
+});
+
 static ENGLISH: LazyLock<Regex> = LazyLock::new(|| tokens(Locale::En));
 static BOKMAL: LazyLock<Regex> = LazyLock::new(|| tokens(Locale::Nb));
 static PORTUGUESE: LazyLock<Regex> = LazyLock::new(|| tokens(Locale::Pt));
@@ -32,51 +75,82 @@ fn tokens(locale: Locale) -> Regex {
         hour
     };
     let (group, decimal) = match locale {
-        Locale::En => (r"[, \u00a0\u202f]", r"\."),
+        Locale::En => (",", r"\."),
         Locale::Nb | Locale::Pt => (r"[. \u00a0\u202f]", ","),
+    };
+    let standalone_hour = if locale == Locale::Pt {
+        r"|(?P<hour_only>\b[0-9]{1,2})h\b"
+    } else {
+        ""
     };
     let number = format!(r"(?:[0-9]{{1,3}}(?:{group}[0-9]{{3}})+|[0-9]+)(?:{decimal}[0-9]+)?");
     Regex::new(&format!(
         concat!(
-            r"(?i)(?P<clock>\b{hour}[:h][0-5][0-9]\b|\b{dotted_hour}\.[0-5][0-9]\b)",
-            r"|(?P<prefix>R\$|\bNOK\b|\bkr\.?)\s*(?P<pref_amount>[-+]?{number})\b",
+            r"(?i)(?:(?P<clock>\b{hour}[:h][0-5][0-9]\b|\b{dotted_hour}\.[0-5][0-9]\b){standalone_hour})",
+            r"(?P<clock_tail>(?:\.[0-9]+)+)?",
+            r"|\b(?P<range_start>{number})[-–](?P<range_end>{number})\b",
+            r"|(?P<prefix>R\$|\bNOK\b|\bkr\.?(?:\s+|\b))\s*(?P<pref_amount>[-+]?{number})\b",
             r"|(?P<amount>[-+]?\b{number})\b(?:\s*(?P<suffix>kr|NOK)\b)?"
         ),
-        hour = hour,
-        dotted_hour = dotted_hour,
-        number = number
-    ))
-    .expect("valid number pattern")
+        hour = hour, dotted_hour = dotted_hour, standalone_hour = standalone_hour, number = number
+    )).expect("valid number pattern")
 }
 
 pub fn protect_dates(text: &str) -> Cow<'_, str> {
     // CommonMark otherwise treats a leading date as an ordered-list marker.
-    DATE.replace_all(text, r"${day}\. ${month}")
+    NAMED_DATE.replace_all(text, |date: &Captures<'_>| {
+        if date.name("dot").is_some() {
+            format!("{}\\. {}", &date["day"], &date["month"])
+        } else {
+            date[0].to_owned()
+        }
+    })
+}
+
+fn date(locale: Locale, day: &str, month: &[String; 3], year: Option<&str>) -> String {
+    let day = day.parse::<u32>().expect("matched numeric day");
+    let mut spoken = match locale {
+        Locale::En => format!("the {} of {}", en_us::to_ordinal(day).unwrap(), month[0]),
+        Locale::Nb => format!("{} {}", BOKMAL_ORDINALS[day as usize - 1], month[1]),
+        Locale::Pt => {
+            let day = if day == 1 {
+                "primeiro".to_owned()
+            } else {
+                pt_br::to_cardinal(day).unwrap()
+            };
+            format!("{day} de {}", month[2])
+        }
+    };
+    if let Some(year) = year {
+        spoken.push_str(if locale == Locale::Pt { " de " } else { " " });
+        spoken.push_str(&read_year(year, locale));
+    }
+    bind_words(&spoken)
 }
 
 pub fn normalize(text: &str, locale: Locale) -> String {
-    let dates = DATE.replace_all(text, |matched: &Captures<'_>| {
-        let day = matched["day"].parse::<u32>().expect("matched numeric day");
+    let iso = ISO_DATE.replace_all(text, |matched: &Captures<'_>| {
+        let month = matched[2].parse::<usize>().unwrap();
+        date(locale, &matched[3], &MONTHS[month - 1], Some(&matched[1]))
+    });
+    let numeric = NUMERIC_DATE.replace_all(&iso, |matched: &Captures<'_>| {
+        if matched[2] != matched[4] || (&matched[2] == "/" && locale != Locale::Pt) {
+            return matched[0].to_owned();
+        }
+        let month = matched[3].parse::<usize>().unwrap();
+        date(locale, &matched[1], &MONTHS[month - 1], Some(&matched[5]))
+    });
+    let dates = NAMED_DATE.replace_all(&numeric, |matched: &Captures<'_>| {
+        if locale != Locale::En && matched.name("dot").is_none() {
+            return matched[0].to_owned();
+        }
         let source = matched["month"].to_lowercase();
         let month = MONTHS
             .iter()
             .find(|names| names.iter().any(|name| name.to_lowercase() == source))
             .expect("matched month");
-        let spoken = match locale {
-            Locale::En => format!("{} of {}", en_us::to_ordinal(day).unwrap(), month[0]),
-            Locale::Nb => format!("{} {}", nb_no::to_ordinal(day).unwrap(), month[1]),
-            Locale::Pt => {
-                let day = if day == 1 {
-                    "primeiro".to_owned()
-                } else {
-                    pt_br::to_cardinal(day).unwrap()
-                };
-                format!("{day} de {}", month[2])
-            }
-        };
-        bind_words(&spoken)
+        date(locale, &matched["day"], month, None)
     });
-
     let pattern = match locale {
         Locale::En => &*ENGLISH,
         Locale::Nb => &*BOKMAL,
@@ -84,23 +158,63 @@ pub fn normalize(text: &str, locale: Locale) -> String {
     };
     pattern
         .replace_all(&dates, |matched: &Captures<'_>| {
+            if matched.name("clock_tail").is_some() {
+                return matched[0].to_owned();
+            }
             if let Some(time) = matched.name("clock") {
                 return bind_words(&clock(time.as_str(), locale));
             }
+            if let Some(hour) = matched.name("hour_only") {
+                let spoken = match hour.as_str().parse::<u8>().unwrap() {
+                    1 => "uma hora".to_owned(),
+                    2 => "duas horas".to_owned(),
+                    14 => "catorze horas".to_owned(),
+                    _ => format!("{} horas", cardinal(hour.as_str(), locale)),
+                };
+                return bind_words(&spoken);
+            }
+            if let Some(start) = matched.name("range_start") {
+                let joiner = match locale {
+                    Locale::En => "to",
+                    Locale::Nb => "til",
+                    Locale::Pt => "a",
+                };
+                let left = cardinal(&ungroup(start.as_str(), locale), locale);
+                let right = cardinal(&ungroup(&matched["range_end"], locale), locale);
+                return bind_words(&format!("{left} {joiner} {right}"));
+            }
             let (digits, currency) = if let Some(prefix) = matched.name("prefix") {
-                (&matched["pref_amount"], Some(prefix.as_str()))
+                (matched.name("pref_amount").unwrap(), Some(prefix.as_str()))
             } else {
                 (
-                    &matched["amount"],
+                    matched.name("amount").unwrap(),
                     matched.name("suffix").map(|suffix| suffix.as_str()),
                 )
             };
-            let value = ungroup(digits, locale);
+            let mut raw = digits.as_str();
+            let mut separator = "";
+            if raw.starts_with(['-', '+'])
+                && dates[..digits.start()]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|before| {
+                        !before.is_whitespace() && !matches!(before, '(' | '[' | '{')
+                    })
+            {
+                (separator, raw) = raw.split_at(1);
+            }
+            let value = ungroup(raw, locale);
             let spoken = match currency {
                 Some(currency) => amount(&value, currency.eq_ignore_ascii_case("R$"), locale),
+                None if locale == Locale::En
+                    && raw.len() == 4
+                    && raw.bytes().all(|b| b.is_ascii_digit()) =>
+                {
+                    read_year(raw, locale)
+                }
                 None => cardinal(&value, locale),
             };
-            bind_words(&spoken)
+            format!("{separator}{}", bind_words(&spoken))
         })
         .into_owned()
 }
@@ -112,7 +226,7 @@ fn bind_words(spoken: &str) -> String {
 
 fn ungroup(value: &str, locale: Locale) -> String {
     match locale {
-        Locale::En => value.replace([',', ' ', '\u{a0}', '\u{202f}'], ""),
+        Locale::En => value.replace(',', ""),
         Locale::Nb | Locale::Pt => value
             .replace(['.', ' ', '\u{a0}', '\u{202f}'], "")
             .replace(',', "."),
@@ -138,6 +252,25 @@ fn cardinal(value: &str, locale: Locale) -> String {
         .join(" ")
 }
 
+fn read_year(value: &str, locale: Locale) -> String {
+    let Ok(year @ 1100..=2999) = value.parse::<u32>() else {
+        return cardinal(value, locale);
+    };
+    if locale != Locale::En || (2000..=2009).contains(&year) {
+        return cardinal(value, locale);
+    }
+    let century = en_us::to_cardinal(year / 100).unwrap();
+    let year_in_century = year % 100;
+    match year_in_century {
+        0 => format!("{century} hundred"),
+        1..=9 => format!(
+            "{century} oh {}",
+            en_us::to_cardinal(year_in_century).unwrap()
+        ),
+        _ => format!("{century} {}", en_us::to_cardinal(year_in_century).unwrap()),
+    }
+}
+
 fn clock(time: &str, locale: Locale) -> String {
     let (hour, minute) = time
         .split_once([':', '.', 'h', 'H'])
@@ -155,6 +288,36 @@ fn clock(time: &str, locale: Locale) -> String {
     }
 }
 
+fn portuguese_scale(word: &str) -> bool {
+    word.ends_with("lhão") || word.ends_with("lhões")
+}
+
+fn feminine_portuguese(words: &str) -> String {
+    // Million and larger scales are masculine nouns. Agreement resumes after the last one.
+    let masculine_end = words
+        .split_whitespace()
+        .enumerate()
+        .filter(|(_, word)| portuguese_scale(word))
+        .last()
+        .map(|(index, _)| index);
+    words
+        .split_whitespace()
+        .enumerate()
+        .map(|(index, word)| {
+            if masculine_end.is_some_and(|end| index <= end) {
+                return word.to_owned();
+            }
+            match word {
+                "um" => "uma".into(),
+                "dois" => "duas".into(),
+                word if word.ends_with("entos") => format!("{}as", word.trim_end_matches("os")),
+                word => word.to_owned(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 fn amount(value: &str, reais: bool, locale: Locale) -> String {
     let (major, fractional) = value.split_once('.').unwrap_or((value, ""));
     let (one, many, minor_one, minor_many, and) = match (locale, reais) {
@@ -170,25 +333,47 @@ fn amount(value: &str, reais: bool, locale: Locale) -> String {
     } else {
         many
     };
-    if fractional.len() > 2 {
-        return format!("{} {unit}", cardinal(value, locale));
-    }
-    let words = cardinal(major, locale);
+    let words = cardinal(if fractional.len() > 2 { value } else { major }, locale);
+    let scaled = locale == Locale::Pt
+        && words
+            .split_whitespace()
+            .last()
+            .is_some_and(portuguese_scale);
+    let words = if locale == Locale::Pt && !reais {
+        feminine_portuguese(&words)
+    } else {
+        words
+    };
+    let major_spoken = if scaled {
+        format!("{words} de {unit}")
+    } else {
+        format!("{words} {unit}")
+    };
     let minor = match fractional.parse::<u8>() {
         Ok(minor) if fractional.len() == 1 => minor * 10,
-        Ok(minor) => minor,
-        Err(_) => 0,
+        Ok(minor) if fractional.len() == 2 => minor,
+        _ => 0,
     };
     if minor == 0 {
-        return format!("{words} {unit}");
+        return major_spoken;
     }
+    let only_minor = major
+        .trim_start_matches(['+', '-'])
+        .bytes()
+        .all(|byte| byte == b'0');
     let minor_unit = if minor == 1 { minor_one } else { minor_many };
-    format!(
-        "{words} {unit} {and} {} {minor_unit}",
-        cardinal(&minor.to_string(), locale)
-    )
+    let minor_value = if only_minor && major.starts_with('-') {
+        format!("-{minor}")
+    } else {
+        minor.to_string()
+    };
+    let minor_spoken = format!("{} {minor_unit}", cardinal(&minor_value, locale));
+    if only_minor {
+        minor_spoken
+    } else {
+        format!("{major_spoken} {and} {minor_spoken}")
+    }
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -207,7 +392,7 @@ mod tests {
             (Locale::En, "6:40", "six forty"),
             (Locale::En, "06.40", "six forty"),
             (Locale::En, "6h40", "six forty"),
-            (Locale::En, "15. mars", "fifteenth of March"),
+            (Locale::En, "15. mars", "the fifteenth of March"),
             (
                 Locale::Nb,
                 "11 500 kroner",
