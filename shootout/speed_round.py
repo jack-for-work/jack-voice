@@ -19,7 +19,7 @@ from spot_check import transcribe_file, whisper_model
 
 
 HERE = Path(__file__).resolve().parent
-SPEEDS = (1.0, 1.15, 1.3, 1.45)
+SPEEDS = (1.0, 1.15, 1.3, 1.35, 1.4, 1.45)
 TAKES = {
     "canora-fp32-ingrid:nb-NO": ("02-routed", "05", "08-routed"),
     "kokoro-fp32-af-heart:en": ("02", "05", "07"),
@@ -63,20 +63,32 @@ def summarize(rows):
             for metric in ("ttfa_s", "rtf", "audio_s")}
 
 
-def run_voice(args, key, takes, prompts):
+def clipping_check(chunks, np):
+    over_range = 0
+    peak = 0.0
+    total = 0
+    for chunk in chunks:
+        amplitude = np.abs(chunk)
+        over_range += int(np.count_nonzero(amplitude > 1.0))
+        peak = max(peak, float(amplitude.max(initial=0)))
+        total += len(chunk)
+    return {"float_peak": peak, "over_range_samples": over_range, "total_samples": total}
+
+
+def run_voice(args, key, takes, prompts, render, speeds=SPEEDS):
     import numpy as np
 
-    render, paths = open_voice(args, key)
     config, locale = key.split(":")
     selected = {take: prompt_for(key, take, prompts) for take in takes}
     records = defaultdict(list)
     for run in range(3):
         # Rotate speed order across rounds to reduce sensitivity to host drift.
-        for speed in (*SPEEDS[run:], *SPEEDS[:run]):
-            at_speed = partial(render, speed=speed)
+        offset = run % len(speeds)
+        for speed in (*speeds[offset:], *speeds[:offset]):
             for take, (text, routed) in selected.items():
-                pcm, rate, metrics = measure(at_speed, text, routed)
-                record = {"take": take, **metrics}
+                chunks = []
+                pcm, rate, metrics = measure(partial(render, speed=speed, raw_audio=chunks), text, routed)
+                record = {"take": take, **metrics, "clipping": clipping_check(chunks, np)}
                 if run == 2:
                     relative = Path(config) / locale / f"{take}-s{speed}.mp3"
                     save_mp3(args.ffmpeg, pcm, rate, args.samples / relative)
@@ -84,9 +96,8 @@ def run_voice(args, key, takes, prompts):
                     if routed:
                         record["route_locales"] = [span.locale for span in route(text, locale, "v2")]
                 records[speed].append(record)
-    del render
     rows = []
-    for speed in SPEEDS:
+    for speed in speeds:
         measurements = records[speed]
         runs = []
         for i in range(3):
@@ -98,7 +109,7 @@ def run_voice(args, key, takes, prompts):
         rows.append({"candidate": key, "speed": speed, **summary, "runs": runs})
         print(f"{key} {speed:g}x: TTFA {summary['median_ttfa_s']:.3f}s, RTF {summary['median_rtf']:.3f}, "
               f"audio {summary['median_audio_s']:.3f}s", flush=True)
-    return rows, paths.values()
+    return rows
 
 
 def audit_samples(args):
@@ -134,10 +145,11 @@ def main():
         "graph_speed_checks": checks, "configurations": [],
     }
     for key, takes in TAKES.items():
-        rows, paths = run_voice(args, key, takes, prompts)
-        measurements["configurations"].extend(rows)
+        render, paths = open_voice(args, key)
+        measurements["configurations"].extend(run_voice(args, key, takes, prompts, render))
+        del render
         write_json(args.output, measurements)
-        for path in paths:
+        for path in paths.values():
             path.unlink()
 
 

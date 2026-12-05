@@ -178,29 +178,35 @@ def fold_ipa(phones, kitten=False):
     return phones
 
 
-def onnx_phones(phonemizer, native_g2p, text, locale, routed, kitten=False, prompt_set="v1"):
+def onnx_phones(phonemizer, native_g2p, text, locale, routed, kitten=False, prompt_set="v1", overrides=None):
     def one(words, language):
         if language == locale and native_g2p:
             return native_g2p(words)[0]
         ipa = espeak_ipa(phonemizer, words, language)
         return fold_ipa(ipa, kitten=kitten)
 
-    if not routed:
+    if not routed and overrides is None:
         return [one(sentence, locale) for sentence in SENTENCE_BREAK.split(text)]
 
     result = []
     for sentence in SENTENCE_BREAK.split(text):
         ps = ""
-        for span in route(sentence, locale, prompt_set):
-            prefix, words = span_input(span, prompt_set, locale)
-            if span.suffix:
-                phones = suffix_phones(span.text)
-            elif words:
-                phones = one(words, span.locale)
-                if not phones and words in ".,?!;:":
-                    phones = words
-            else:
-                phones = ""
-            ps = join_phones(ps, " ".join(filter(None, (prefix, phones.strip()))), span)
+        spans = route(sentence, locale, prompt_set) if routed else [Span(locale, sentence)]
+        for span in spans:
+            parts = overrides(span) if overrides is not None else [(span, None)]
+            for part, pronunciation in parts:
+                if pronunciation is not None:
+                    ps = join_phones(ps, pronunciation, part)
+                    continue
+                prefix, words = span_input(part, prompt_set, locale)
+                if part.suffix:
+                    phones = suffix_phones(part.text)
+                elif words:
+                    phones = one(words, part.locale)
+                    if not phones and words in ".,?!;:":
+                        phones = words
+                else:
+                    phones = ""
+                ps = join_phones(ps, " ".join(filter(None, (prefix, phones.strip()))), part)
         result.append(ps)
     return result

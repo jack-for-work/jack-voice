@@ -9,7 +9,7 @@ The page uses relative audio paths and works offline.
 [V1](prompts.json) keeps the 30 software-development prompts byte-for-byte
 from the first TTS spike. [V2](prompts-v2.json) contains the 30 invented
 everyday-work prompts supplied for the follow-up. The listening page starts
-with the speaking-speed comparison and continues with v2 and v1. English
+with the pronunciation lexicon, then shows speaking speed, v2 and v1. English
 ZONOS uses the same PTQ, KEEP-2 and speaker-encoder files,
 Savannah reference codes, seed 42 and portable audio.cpp release. [#4973](https://github.com/jack-for-work/apps/issues/4973)
 · [Original prompt fixture and benchmark](https://github.com/jack-for-work/apps/tree/e8d546df3e6ec4d8c4b0d0a06f83a87c2526e1a3/.spike/4869)
@@ -179,6 +179,32 @@ The round writes [measurements-speed.json](measurements-speed.json) and
 benchmark use `benchmark.py --speed 1.15` with its usual arguments. The
 default is `1.0`. Other rates get their own run directory and, by default,
 their own sample directory.
+
+## Norwegian pronunciation lexicon
+
+[lexicon-nb.json](lexicon-nb.json) gives hand-written IPA for seven public
+Norwegian names and terms. The demo matches them case-insensitively at word
+boundaries, including inside a span in the reply locale. Matches go directly
+to IPA before the vendor front end or eSpeak handles the surrounding text.
+Unknown symbols in a lexicon entry use the first available fallback in
+[pronunciation.py](pronunciation.py). The measurements record every
+fallback, which entries matched, and the phoneme strings after filtering to
+the graph vocabulary. The standard front ends retain their existing behavior.
+
+Run from `shootout/` with the pinned environment and `scope` wrapper above.
+The demo renders prompt 02 in each v2 locale and both English controls. It
+also extends the nine existing speed comparisons at 1.35× and 1.4×. It
+records pre-conversion sample peaks and runs the same recognition spot check
+on the new MP3s.
+
+```bash
+lexicon_dir="$run_dir/lexicon"
+scope 600 "$run_dir/venv/bin/python" lexicon_round.py --scratch "$lexicon_dir"
+scope 480 "$run_dir/venv/bin/python" lexicon_round.py --scratch "$lexicon_dir" --audit-only
+python3 publish.py
+```
+
+[Lexicon measurements](measurements-lexicon.json) · [Speaking speed measurements](measurements-speed.json)
 
 ## V1 language spans
 

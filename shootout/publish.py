@@ -7,6 +7,10 @@ import json
 from pathlib import Path
 
 from frontend import PHONEME_ENGINES
+from lexicon_round import MEASUREMENTS as LEXICON_MEASUREMENTS
+from lexicon_round import MODES as LEXICON_MODES
+from lexicon_round import SAMPLES as LEXICON_SAMPLES
+from lexicon_round import SPEEDS as LEXICON_SPEEDS
 from prompt_sets import has_routed_take, is_mixed, load_prompts, sample_directory
 from speed_round import MEASUREMENTS, SAMPLES, SPEEDS, TAKES
 
@@ -82,6 +86,42 @@ def render_prompt_set(manifest, prompt_set, prompts, available):
     return page
 
 
+def render_lexicon_section(manifest, measurements):
+    clips = {(take["candidate"], take["mode"], take["speed"]): take for take in measurements["takes"]}
+    expected = {(key, mode, speed) for key, modes in LEXICON_MODES.items()
+                for mode in modes for speed in LEXICON_SPEEDS}
+    if set(clips) != expected:
+        raise ValueError("The lexicon measurements must include all selected takes")
+    actual = {path.relative_to(LEXICON_SAMPLES).as_posix() for path in LEXICON_SAMPLES.rglob("*.mp3")}
+    if actual != {clip["file"] for clip in clips.values()}:
+        raise ValueError("The lexicon MP3s do not match the measurements")
+
+    prompts = load_prompts("v2")
+    page = [
+        '<section id="lexicon"><h2 id="title-lexicon">Lexicon</h2>',
+        '<div class="scroll" tabindex="0" role="region" aria-labelledby="title-lexicon">',
+        '<table><thead><tr><th scope="col">V2 prompt 02</th>',
+        *[f'<th scope="col">{speed}×</th>' for speed in LEXICON_SPEEDS],
+        '</tr></thead><tbody>',
+    ]
+    labels = {"span-only": "Spans routed", "lexicon": "Lexicon + span routing"}
+    for key, modes in LEXICON_MODES.items():
+        name = manifest["candidates"][key]["name"]
+        locale = key.split(":")[1]
+        page.append(f'<tr><th scope="row"><span class="take">{escape(name)} · {LOCALE_NAMES[locale]}</span>'
+                    f'<span lang="{locale}">{escape(prompts[locale][1])}</span></th>')
+        for speed in LEXICON_SPEEDS:
+            players = []
+            for mode in modes:
+                clip = clips[key, mode, speed]
+                players.append(player(f"../{LEXICON_SAMPLES.name}/{clip['file']}", labels[mode],
+                                      f"{name}, {labels[mode]}, {speed} times speed"))
+            page.append(f"<td>{''.join(players)}</td>")
+        page.append("</tr>")
+    page.append("</tbody></table></div></section>")
+    return page
+
+
 def render_speed_section(manifest, measurements):
     clips = {(row["candidate"], row["speed"], take["take"]): take
              for row in measurements["configurations"] for take in row["runs"][-1]["takes"]}
@@ -127,7 +167,7 @@ def render_speed_section(manifest, measurements):
     return page
 
 
-def render_html(manifest, prompt_sets, speed_measurements=None):
+def render_html(manifest, prompt_sets, speed_measurements=None, lexicon_measurements=None):
     page = [
         '<!doctype html><html lang="en"><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -136,13 +176,17 @@ def render_html(manifest, prompt_sets, speed_measurements=None):
         '<p>All clips are machine-generated. Routed takes use each span’s language '
         'while keeping the reply voice.</p>',
     ]
-    if len(prompt_sets) > 1 or speed_measurements:
+    if len(prompt_sets) > 1 or speed_measurements or lexicon_measurements:
         page.append('<nav aria-label="Prompt sets">')
+        if lexicon_measurements:
+            page.append('<a href="#lexicon">Lexicon</a>')
         if speed_measurements:
             page.append('<a href="#speaking-speed">Speaking speed</a>')
         if len(prompt_sets) > 1:
             page.append('<a href="#v2">Everyday work and life admin</a>')
         page.append('<a href="#v1">Software development</a></nav>')
+    if lexicon_measurements:
+        page.extend(render_lexicon_section(manifest, lexicon_measurements))
     if speed_measurements:
         page.extend(render_speed_section(manifest, speed_measurements))
     for prompt_set, prompts, available in prompt_sets:
@@ -210,7 +254,9 @@ def main():
     listen = HERE / "listen"
     listen.mkdir(exist_ok=True)
     speed_measurements = json.loads(MEASUREMENTS.read_text()) if MEASUREMENTS.is_file() else None
-    (listen / "index.html").write_text(render_html(manifest, prompt_sets, speed_measurements))
+    lexicon_measurements = (json.loads(LEXICON_MEASUREMENTS.read_text())
+                            if LEXICON_MEASUREMENTS.is_file() else None)
+    (listen / "index.html").write_text(render_html(manifest, prompt_sets, speed_measurements, lexicon_measurements))
 
 
 if __name__ == "__main__":

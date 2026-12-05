@@ -8,6 +8,20 @@ pending. [Phase 1 issue](https://github.com/jack-for-work/apps/issues/4973)
 · [Reproduction and timing definitions](README.md)
 · [Raw measurements](measurements.json)
 
+## Pronunciation lexicon
+
+The Norwegian lexicon goes before the phonemizer at complete word
+boundaries in all three reply locales. The demo uses v2 prompt 02 at
+1.35× and 1.4×. The English span-only control sends `jˈɛnsiːdˌiːɡa` for
+Gjensidige. With the lexicon, English and Brazilian Portuguese send
+`jɛnsiːdiə`. English also sends `kruːnər` for kroner. Ingrid 02 contains
+`quick update` and has zero lexicon matches. The three vocabularies all
+need `ʉ` → `u` for Brukskonto. They cover every symbol in the other six
+entries, including `ç` for Elkjøp. No fallback was needed for the terms
+in the rendered prompts. Whisper still garbled Gjensidige in English
+and Portuguese at both speeds. [Lexicon listening table](listen/index.html#lexicon)
+· [Lexicon measurements](measurements-lexicon.json)
+
 ## Speaking speed
 
 Canora Ingrid, Kokoro af_heart and Canora Beatriz ran their FP32 graphs
@@ -19,13 +33,15 @@ sentence of PCM. RTF divides synthesis time by generated audio duration.
 The third pass supplies the published clips. [Listening page](listen/index.html#speaking-speed)
 · [Per-take measurements and transcripts](measurements-speed.json)
 
-Each cell shows median TTFA in seconds / median RTF.
+Each cell shows median TTFA in seconds / median RTF. The 1.35× and 1.4×
+columns come from a separate run on the same shared host. The one-minute
+load average reached 26 during that run.
 
-| FP32 configuration | 1.0× | 1.15× | 1.3× | 1.45× |
-| --- | ---: | ---: | ---: | ---: |
-| Canora Ingrid · nb-NO | 1.64 / 0.41 | 1.12 / 0.33 | 1.18 / 0.46 | 0.98 / 0.45 |
-| Kokoro af_heart · en | 2.04 / 0.45 | 1.90 / 0.46 | 1.74 / 0.46 | 1.42 / 0.48 |
-| Canora Beatriz · pt-BR | 2.62 / 0.41 | 2.44 / 0.43 | 2.05 / 0.42 | 1.62 / 0.42 |
+| FP32 configuration | 1.0× | 1.15× | 1.3× | 1.35× | 1.4× | 1.45× |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Canora Ingrid · nb-NO | 1.64 / 0.41 | 1.12 / 0.33 | 1.18 / 0.46 | 1.89 / 0.65 | 1.76 / 0.75 | 0.98 / 0.45 |
+| Kokoro af_heart · en | 2.04 / 0.45 | 1.90 / 0.46 | 1.74 / 0.46 | 1.99 / 0.63 | 2.14 / 0.67 | 1.42 / 0.48 |
+| Canora Beatriz · pt-BR | 2.62 / 0.41 | 2.44 / 0.43 | 2.05 / 0.42 | 2.00 / 0.50 | 2.28 / 0.58 | 1.62 / 0.42 |
 
 All nine takes shortened at each step. At 1.3×, median duration fell from
 4.33 s to 3.30 s for Ingrid, 4.53 s to 3.73 s for af_heart and 5.78 s to
@@ -33,6 +49,14 @@ All nine takes shortened at each step. At 1.3×, median duration fell from
 
 Beatriz 08 uses the routed front end. The currency prompt consists of one
 Portuguese span, so the `-routed` filename marks the path used.
+
+At 1.4×, Beatriz 08 clipped in each run. The float waveform exceeded
+full scale on 11, 7 and 2 samples across the three passes. At 1.35× it
+stayed below full scale in all three runs, with a maximum amplitude of
+0.969. All other new takes stayed below full scale. Whisper recovered
+`R$ 2.450` at both speeds and garbled `com seguro incluso` at 1.4×.
+[Beatriz 08 at 1.35×](samples-speed/canora-fp32-beatriz/pt-BR/08-routed-s1.35.mp3)
+· [Beatriz 08 at 1.4×](samples-speed/canora-fp32-beatriz/pt-BR/08-routed-s1.4.mp3)
 
 The waveform check found at least 118 ms of quiet tail in every clip.
 Beatriz 08 at 1.45× reached the PCM ceiling. Three follow-up renders at
@@ -45,9 +69,9 @@ and rendered `savings account` as `Sains account`. The Norwegian names
 were hard to recognize even at 1.0×. [Beatriz 08 at 1.45×](samples-speed/canora-fp32-beatriz/pt-BR/08-routed-s1.45.mp3)
 
 Whisper recovered `quick update` from Ingrid at all speeds and garbled
-`one-pager` throughout. At 1.45× it rendered the ending `før møtet` as
-`for å møte`. Start with 1.15× for the next Ingrid audition. Its median
-clip was 14% shorter, with 1.3× providing a 24% reduction for comparison.
+`one-pager` throughout. At 1.4× and 1.45× it rendered the ending
+`før møtet` as `for å møte`. Ingrid's median clip was 2.98 s at 1.35×
+and 2.90 s at 1.4×, compared with 4.33 s at 1.0×.
 The waveform and recognition checks flag passages for listening. Native
 evaluation of fluency and swallowed syllables is pending.
 [Ingrid listening table](listen/index.html#speed-canora-fp32-ingrid)

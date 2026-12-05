@@ -282,13 +282,26 @@ def onnx_renderer(args, candidate, paths):
         output = run_command(command, input=text + "\n", capture_output=True, text=True)
         return " ".join(output.stdout.split())
 
-    def render(text, routed, *, speed=args.speed):
+    def render(text, routed, *, speed=args.speed, lexicon=None, raw_audio=None):
+        lexicon_hits = []
+
+        def overrides(span):
+            for part, matched in lexicon.parts(span):
+                pronunciation = None
+                if matched:
+                    hit = lexicon.resolve(part.text, vocab)
+                    lexicon_hits.append(hit)
+                    pronunciation = hit["phones_sent"]
+                yield part, pronunciation
+
         speed_tensor = np.array([speed], dtype=np.float32)
-        phones = onnx_phones(espeak, g2p, text, locale, routed, kitten, args.prompt_set)
+        phones = onnx_phones(espeak, g2p, text, locale, routed, kitten, args.prompt_set,
+                             overrides if lexicon is not None else None)
+        sent = ["".join(char for char in phrase if char in vocab) for phrase in phones]
 
         def blocks():
             for position, phrase in enumerate(phones):
-                tokens = [vocab[char] for char in phrase if char in vocab]
+                tokens = [vocab[char] for char in sent[position]]
                 if not tokens:
                     raise ValueError(f"No usable phonemes in {phrase!r}")
                 ids = [0, *tokens, 10, 0] if kitten else [0, *tokens, 0]
@@ -309,9 +322,13 @@ def onnx_renderer(args, candidate, paths):
                     if fade:
                         audio[:fade] *= np.linspace(0, 1, fade, dtype=np.float32)
                         audio[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)
+                if raw_audio is not None:
+                    raw_audio.append(audio)
                 yield to_pcm(audio)
 
         diagnostics = {"phonemes": phones, "out_of_vocab": sorted(set("".join(phones)).difference(vocab))}
+        if raw_audio is not None or lexicon is not None:
+            diagnostics.update(phones_sent=sent, lexicon_hits=lexicon_hits)
         if args.prompt_set == "v2" and normalize and not routed:
             diagnostics["normalizer_preview"] = lambda: normalize(text)
         return blocks(), 24000, diagnostics

@@ -1,0 +1,412 @@
+{
+  "host": "cc-jack",
+  "kernel": "7.0.14-28-pve",
+  "threads": 4,
+  "prompt_set": "v2",
+  "takes": [
+    {
+      "candidate": "canora-fp32-ingrid:nb-NO",
+      "mode": "lexicon",
+      "speed": 1.35,
+      "prompt": 2,
+      "file": "canora-fp32-ingrid/nb-NO/02-lexicon-s1.35.mp3",
+      "ttfa_s": 1.7231517980108038,
+      "audio_s": 2.75,
+      "synthesis_s": 1.723176792031154,
+      "rtf": 0.6266097425567833,
+      "phonemes": [
+        "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+      ],
+      "lexicon_hits": [],
+      "leading_silence_s": 0.03183333333333333,
+      "trailing_silence_s": 0.11804166666666667,
+      "peak_dbfs": -4.873560138481765,
+      "clipping": {
+        "float_peak": 0.5706339478492737,
+        "over_range_samples": 0,
+        "total_samples": 66000
+      },
+      "transcript": "Kondesene maj en quick update for møter."
+    },
+    {
+      "candidate": "canora-fp32-ingrid:nb-NO",
+      "mode": "lexicon",
+      "speed": 1.4,
+      "prompt": 2,
+      "file": "canora-fp32-ingrid/nb-NO/02-lexicon-s1.4.mp3",
+      "ttfa_s": 1.574240421061404,
+      "audio_s": 2.55,
+      "synthesis_s": 1.5742585730040446,
+      "rtf": 0.617356303138841,
+      "phonemes": [
+        "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+      ],
+      "lexicon_hits": [],
+      "leading_silence_s": 0.03166666666666667,
+      "trailing_silence_s": 0.11804166666666667,
+      "peak_dbfs": -5.441787745719028,
+      "clipping": {
+        "float_peak": 0.5344997048377991,
+        "over_range_samples": 0,
+        "total_samples": 61200
+      },
+      "transcript": "Kondesene min en quick update for å møte."
+    },
+    {
+      "candidate": "kokoro-fp32-af-heart:en",
+      "mode": "span-only",
+      "speed": 1.35,
+      "prompt": 2,
+      "file": "kokoro-fp32-af-heart/en/02-span-only-s1.35.mp3",
+      "ttfa_s": 2.797040357021615,
+      "audio_s": 4.55,
+      "synthesis_s": 2.7970652850344777,
+      "rtf": 0.6147396230845006,
+      "phonemes": [
+        "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jˈɛnsiːdˌiːɡa wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd krˈuːnər ɐ jˈɪɹ."
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jˈɛnsiːdˌiːɡa wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd krˈuːnər ɐ jˈɪɹ."
+      ],
+      "lexicon_hits": [],
+      "leading_silence_s": 0.2522083333333333,
+      "trailing_silence_s": 0.36904166666666666,
+      "peak_dbfs": -6.297460164097394,
+      "clipping": {
+        "float_peak": 0.48434776067733765,
+        "over_range_samples": 0,
+        "total_samples": 109200
+      },
+      "transcript": "Your car insurance at Yen Sidega would cost around 11,500 kounor a year."
+    },
+    {
+      "candidate": "kokoro-fp32-af-heart:en",
+      "mode": "span-only",
+      "speed": 1.4,
+      "prompt": 2,
+      "file": "kokoro-fp32-af-heart/en/02-span-only-s1.4.mp3",
+      "ttfa_s": 6.1768850879743695,
+      "audio_s": 4.425,
+      "synthesis_s": 6.176895989920013,
+      "rtf": 1.3959086982870086,
+      "phonemes": [
+        "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jˈɛnsiːdˌiːɡa wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd krˈuːnər ɐ jˈɪɹ."
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jˈɛnsiːdˌiːɡa wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd krˈuːnər ɐ jˈɪɹ."
+      ],
+      "lexicon_hits": [],
+      "leading_silence_s": 0.2522083333333333,
+      "trailing_silence_s": 0.36904166666666666,
+      "peak_dbfs": -5.648568559440487,
+      "clipping": {
+        "float_peak": 0.5219213962554932,
+        "over_range_samples": 0,
+        "total_samples": 106200
+      },
+      "transcript": "Their car insurance at Yancidiga would cost around 11,500 Kooner a year."
+    },
+    {
+      "candidate": "kokoro-fp32-af-heart:en",
+      "mode": "lexicon",
+      "speed": 1.35,
+      "prompt": 2,
+      "file": "kokoro-fp32-af-heart/en/02-lexicon-s1.35.mp3",
+      "ttfa_s": 5.512006788980216,
+      "audio_s": 4.25,
+      "synthesis_s": 5.516106495982967,
+      "rtf": 1.2979074108195217,
+      "phonemes": [
+        "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+      ],
+      "lexicon_hits": [
+        {
+          "word": "Gjensidige",
+          "ipa": "jɛnsiːdiə",
+          "phones_sent": "jɛnsiːdiə",
+          "substitutions": {}
+        },
+        {
+          "word": "kroner",
+          "ipa": "kruːnər",
+          "phones_sent": "kruːnər",
+          "substitutions": {}
+        }
+      ],
+      "leading_silence_s": 0.2522083333333333,
+      "trailing_silence_s": 0.3842083333333333,
+      "peak_dbfs": -6.8167558613799715,
+      "clipping": {
+        "float_peak": 0.45623624324798584,
+        "over_range_samples": 0,
+        "total_samples": 102000
+      },
+      "transcript": "Her car insurance at Insidia would cost around 11,500 Kunaida year."
+    },
+    {
+      "candidate": "kokoro-fp32-af-heart:en",
+      "mode": "lexicon",
+      "speed": 1.4,
+      "prompt": 2,
+      "file": "kokoro-fp32-af-heart/en/02-lexicon-s1.4.mp3",
+      "ttfa_s": 4.566356813069433,
+      "audio_s": 4.15,
+      "synthesis_s": 4.566370059037581,
+      "rtf": 1.1003301347078507,
+      "phonemes": [
+        "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+      ],
+      "lexicon_hits": [
+        {
+          "word": "Gjensidige",
+          "ipa": "jɛnsiːdiə",
+          "phones_sent": "jɛnsiːdiə",
+          "substitutions": {}
+        },
+        {
+          "word": "kroner",
+          "ipa": "kruːnər",
+          "phones_sent": "kruːnər",
+          "substitutions": {}
+        }
+      ],
+      "leading_silence_s": 0.2522083333333333,
+      "trailing_silence_s": 0.37716666666666665,
+      "peak_dbfs": -6.599288864504976,
+      "clipping": {
+        "float_peak": 0.46779975295066833,
+        "over_range_samples": 0,
+        "total_samples": 99600
+      },
+      "transcript": "Your car insurance at Insidia would cost around 11,500 kounor a year."
+    },
+    {
+      "candidate": "canora-fp32-beatriz:pt-BR",
+      "mode": "lexicon",
+      "speed": 1.35,
+      "prompt": 2,
+      "file": "canora-fp32-beatriz/pt-BR/02-lexicon-s1.35.mp3",
+      "ttfa_s": 1.7900597209809348,
+      "audio_s": 3.925,
+      "synthesis_s": 1.79007594299037,
+      "rtf": 0.45607030394659115,
+      "phonemes": [
+        "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+      ],
+      "lexicon_hits": [
+        {
+          "word": "Gjensidige",
+          "ipa": "jɛnsiːdiə",
+          "phones_sent": "jɛnsiːdiə",
+          "substitutions": {}
+        }
+      ],
+      "leading_silence_s": 0.09,
+      "trailing_silence_s": 0.3145833333333333,
+      "peak_dbfs": -3.043529965385176,
+      "clipping": {
+        "float_peak": 0.7044296860694885,
+        "over_range_samples": 0,
+        "total_samples": 94200
+      },
+      "transcript": "O seguronaia se deifica em torno de 11.000 e quinhenas coroas por ano."
+    },
+    {
+      "candidate": "canora-fp32-beatriz:pt-BR",
+      "mode": "lexicon",
+      "speed": 1.4,
+      "prompt": 2,
+      "file": "canora-fp32-beatriz/pt-BR/02-lexicon-s1.4.mp3",
+      "ttfa_s": 2.0449991170316935,
+      "audio_s": 3.675,
+      "synthesis_s": 2.045013976050541,
+      "rtf": 0.5564663880409635,
+      "phonemes": [
+        "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+      ],
+      "lexicon_hits": [
+        {
+          "word": "Gjensidige",
+          "ipa": "jɛnsiːdiə",
+          "phones_sent": "jɛnsiːdiə",
+          "substitutions": {}
+        }
+      ],
+      "leading_silence_s": 0.1425,
+      "trailing_silence_s": 0.3125,
+      "peak_dbfs": -2.90391963997368,
+      "clipping": {
+        "float_peak": 0.7158488631248474,
+        "over_range_samples": 0,
+        "total_samples": 88200
+      },
+      "transcript": "O segurna é se de ficar em torno de 11.000 e quem as coroço por ano."
+    }
+  ],
+  "vocabulary": {
+    "canora-fp32-ingrid:nb-NO": [
+      {
+        "word": "Gjensidige",
+        "ipa": "jɛnsiːdiə",
+        "phones_sent": "jɛnsiːdiə",
+        "substitutions": {}
+      },
+      {
+        "word": "Elkjøp",
+        "ipa": "ɛlçøːp",
+        "phones_sent": "ɛlçøːp",
+        "substitutions": {}
+      },
+      {
+        "word": "Brukskonto",
+        "ipa": "brʉːkskʊntʊ",
+        "phones_sent": "bruːkskʊntʊ",
+        "substitutions": {
+          "ʉ": "u"
+        }
+      },
+      {
+        "word": "Tromsø",
+        "ipa": "trʊmsøː",
+        "phones_sent": "trʊmsøː",
+        "substitutions": {}
+      },
+      {
+        "word": "Altinn",
+        "ipa": "ɑltɪn",
+        "phones_sent": "ɑltɪn",
+        "substitutions": {}
+      },
+      {
+        "word": "BankID",
+        "ipa": "bɑŋkiːdeː",
+        "phones_sent": "bɑŋkiːdeː",
+        "substitutions": {}
+      },
+      {
+        "word": "kroner",
+        "ipa": "kruːnər",
+        "phones_sent": "kruːnər",
+        "substitutions": {}
+      }
+    ],
+    "kokoro-fp32-af-heart:en": [
+      {
+        "word": "Gjensidige",
+        "ipa": "jɛnsiːdiə",
+        "phones_sent": "jɛnsiːdiə",
+        "substitutions": {}
+      },
+      {
+        "word": "Elkjøp",
+        "ipa": "ɛlçøːp",
+        "phones_sent": "ɛlçøːp",
+        "substitutions": {}
+      },
+      {
+        "word": "Brukskonto",
+        "ipa": "brʉːkskʊntʊ",
+        "phones_sent": "bruːkskʊntʊ",
+        "substitutions": {
+          "ʉ": "u"
+        }
+      },
+      {
+        "word": "Tromsø",
+        "ipa": "trʊmsøː",
+        "phones_sent": "trʊmsøː",
+        "substitutions": {}
+      },
+      {
+        "word": "Altinn",
+        "ipa": "ɑltɪn",
+        "phones_sent": "ɑltɪn",
+        "substitutions": {}
+      },
+      {
+        "word": "BankID",
+        "ipa": "bɑŋkiːdeː",
+        "phones_sent": "bɑŋkiːdeː",
+        "substitutions": {}
+      },
+      {
+        "word": "kroner",
+        "ipa": "kruːnər",
+        "phones_sent": "kruːnər",
+        "substitutions": {}
+      }
+    ],
+    "canora-fp32-beatriz:pt-BR": [
+      {
+        "word": "Gjensidige",
+        "ipa": "jɛnsiːdiə",
+        "phones_sent": "jɛnsiːdiə",
+        "substitutions": {}
+      },
+      {
+        "word": "Elkjøp",
+        "ipa": "ɛlçøːp",
+        "phones_sent": "ɛlçøːp",
+        "substitutions": {}
+      },
+      {
+        "word": "Brukskonto",
+        "ipa": "brʉːkskʊntʊ",
+        "phones_sent": "bruːkskʊntʊ",
+        "substitutions": {
+          "ʉ": "u"
+        }
+      },
+      {
+        "word": "Tromsø",
+        "ipa": "trʊmsøː",
+        "phones_sent": "trʊmsøː",
+        "substitutions": {}
+      },
+      {
+        "word": "Altinn",
+        "ipa": "ɑltɪn",
+        "phones_sent": "ɑltɪn",
+        "substitutions": {}
+      },
+      {
+        "word": "BankID",
+        "ipa": "bɑŋkiːdeː",
+        "phones_sent": "bɑŋkiːdeː",
+        "substitutions": {}
+      },
+      {
+        "word": "kroner",
+        "ipa": "kruːnər",
+        "phones_sent": "kruːnər",
+        "substitutions": {}
+      }
+    ]
+  }
+}
