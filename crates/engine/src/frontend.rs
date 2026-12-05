@@ -391,3 +391,78 @@ mod tests {
         }));
     }
 }
+
+#[cfg(test)]
+mod review_tests {
+    use super::*;
+
+    #[test]
+    fn skips_hostnames_whole_emails_ip_addresses_and_ports() {
+        let plain = speech_ready(
+            "Keep paper.trondheim ash.smith+notes@example.travel server:8080 192.0.2.12 [2001:db8::1]:443 2001:db8::2 here.",
+            Locale::En,
+        );
+        assert_eq!(plain, "Keep here.");
+    }
+
+    #[test]
+    fn skips_strikethrough_footnotes_and_both_math_forms() {
+        let plain = speech_ready(
+            "Keep ~~deleted words~~ **these words**[^note] with $inline math$.\n\n$$display math$$\n\n[^note]: Do not say this.",
+            Locale::En,
+        );
+        assert_eq!(plain, "Keep these words with .");
+    }
+
+    #[test]
+    fn uses_lexicon_for_inflected_names_and_keeps_the_s() {
+        let espeak = Espeak::new().unwrap();
+        for locale in [Locale::En, Locale::Nb, Locale::Pt] {
+            for name in ["Gjensidige", "Elkjøp", "Tromsø"] {
+                let mut expected = phonemize(&espeak, name, locale).unwrap().ids;
+                expected.push(vocabulary(locale)[&'s']);
+                for suffix in ["s", "-s", "'s", "’s"] {
+                    let inflected = format!("{name}{suffix}");
+                    assert_eq!(
+                        phonemize(&espeak, &inflected, locale).unwrap().ids,
+                        expected,
+                        "{inflected}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn finn_stays_english_except_for_the_norwegian_brand() {
+        let espeak = Espeak::new().unwrap();
+        let ids = |language| {
+            let mut ipa = String::new();
+            spell(&espeak, "Finn", language, &mut ipa).unwrap();
+            encode(&ipa, Locale::En, |_, _| {})
+        };
+        assert_eq!(
+            phonemize(&espeak, "Finn", Locale::En).unwrap().ids,
+            ids(Locale::En)
+        );
+        assert_eq!(
+            phonemize(&espeak, "FINN", Locale::En).unwrap().ids,
+            ids(Locale::Nb)
+        );
+        assert_eq!(speech_ready("finn.no", Locale::En), "FINN");
+    }
+
+    #[test]
+    fn abbreviations_and_ordinals_do_not_end_a_chunk() {
+        for text in [
+            "Mr. Finn spoke. He left.",
+            "Use e.g. paper. Keep it.",
+            "Try D.C. first. Then go.",
+            "On 1. mars we left. It rained.",
+        ] {
+            let parts: Vec<_> = chunks(text).collect();
+            assert_eq!(parts.len(), 2, "{parts:?}");
+            assert!(parts[0].matches('.').count() > 1, "{parts:?}");
+        }
+    }
+}

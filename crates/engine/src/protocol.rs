@@ -537,3 +537,237 @@ mod tests {
         assert!(reader.is_empty());
     }
 }
+
+#[cfg(test)]
+mod review_tests {
+    use super::*;
+    use serde_json::json;
+    use std::io::BufReader;
+    use std::net::Shutdown;
+    use std::os::unix::net::UnixStream;
+    use std::time::{Duration, Instant};
+
+    struct HeldSynth {
+        started: mpsc::Sender<()>,
+        proceed: mpsc::Receiver<()>,
+    }
+
+    impl Synthesizer for HeldSynth {
+        fn load(&mut self, _locale: Locale, _model: &Path, _voice: &Path) -> Result<()> {
+            anyhow::bail!("missing model")
+        }
+
+        fn speak(
+            &mut self,
+            _: Locale,
+            _: &str,
+            speed: Speed,
+            _: &Cancellation,
+            emit: &mut dyn FnMut(&[f32]) -> bool,
+        ) -> Result<()> {
+            if matches!(speed, Speed::Slow) {
+                self.started.send(())?;
+                self.proceed.recv_timeout(Duration::from_secs(2))?;
+            }
+            emit(&[0.125; 960]);
+            Ok(())
+        }
+    }
+
+    fn held() -> (HeldSynth, mpsc::Receiver<()>, mpsc::Sender<()>) {
+        let (started, entered) = mpsc::channel();
+        let (release, proceed) = mpsc::channel();
+        (HeldSynth { started, proceed }, entered, release)
+    }
+
+    fn speak(id: &str, speed: &str) -> Value {
+        json!({"version": 1, "type": "speak", "id": id, "speed": speed,
+            "locale": "en", "text": "Give me a moment, I'm reading the contract."})
+    }
+
+    fn send(io: &mut impl Write, request: &Value) {
+        writeln!(io, "{request}").unwrap();
+        io.flush().unwrap();
+    }
+
+    fn packet(reader: &mut impl BufRead) -> Value {
+        let mut line = String::new();
+        assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+        let packet: Value = serde_json::from_str(&line).unwrap();
+        if packet["type"] == "audio" {
+            let mut len = [0; 4];
+            reader.read_exact(&mut len).unwrap();
+            let mut pcm = vec![0; u32::from_le_bytes(len) as usize];
+            reader.read_exact(&mut pcm).unwrap();
+        }
+        packet
+    }
+
+    #[test]
+    fn two_live_ids_and_a_queued_cancellation_stay_independent() {
+        let (mut client, server) = UnixStream::pair().unwrap();
+        client
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        let mut reader = BufReader::new(client.try_clone().unwrap());
+        let input = BufReader::new(server.try_clone().unwrap());
+        let (synth, entered, release) = held();
+        let worker = std::thread::spawn(move || serve(input, server, synth));
+        send(&mut client, &speak("active", "slow"));
+        entered.recv_timeout(Duration::from_secs(2)).unwrap();
+        send(&mut client, &speak("keep", "normal"));
+        send(&mut client, &speak("discard", "normal"));
+        send(
+            &mut client,
+            &json!({"version": 1, "type": "cancel", "id": "discard"}),
+        );
+        assert_eq!(
+            packet(&mut reader),
+            json!({"version": 1, "type": "cancelled", "id": "discard"})
+        );
+        release.send(()).unwrap();
+        client.shutdown(Shutdown::Write).unwrap();
+        for id in ["active", "keep"] {
+            let mut seq = 0;
+            loop {
+                let response = packet(&mut reader);
+                assert_eq!(response["id"], id);
+                if response["type"] == "done" {
+                    break;
+                }
+                assert_eq!(response["type"], "audio");
+                assert_eq!(response["seq"], seq);
+                seq += 1;
+            }
+            assert!(seq > 0);
+        }
+        worker.join().unwrap().unwrap();
+    }
+
+    #[test]
+    fn load_failure_echoes_locale_and_optional_id() {
+        let (synth, _, _) = held();
+        let input = concat!(
+            "{\"version\":1,\"type\":\"load\",\"id\":\"load-1\",\"locale\":\"nb-NO\",\"model_path\":\"missing\",\"voice_path\":\"missing\"}\n",
+            "{\"version\":1,\"type\":\"load\",\"locale\":\"pt-BR\",\"model_path\":\"missing\",\"voice_path\":\"missing\"}\n"
+        );
+        let mut output = Vec::new();
+        serve(input.as_bytes(), &mut output, synth).unwrap();
+        let mut reader = output.as_slice();
+        for (locale, id) in [("nb-NO", Some("load-1")), ("pt-BR", None)] {
+            let response = packet(&mut reader);
+            assert_eq!(response["code"], "load_failed");
+            assert_eq!(response["locale"], locale);
+            assert_eq!(response.get("id").and_then(Value::as_str), id);
+        }
+    }
+
+    #[test]
+    fn skips_blanks_and_recovers_after_malformed_input() {
+        let (synth, _, _) = held();
+        let mut input = b"\n  \r\n\t\n\xff\n".to_vec();
+        input.extend(std::iter::repeat_n(b'X', MAX_LINE_BYTES as usize + 2));
+        input.extend_from_slice(concat!(
+            "\n{\"version\":1,\"type\":\"speak\",\"id\":\"bad\",\"locale\":\"fr\",\"text\":\"\",\"speed\":\"normal\"}\n",
+            "{\"version\":1,\"type\":\"load\",\"id\":17,\"locale\":\"en\",\"model_path\":\"missing\",\"voice_path\":\"missing\"}\n",
+            "{\"version\":1,\"type\":\"cancel\",\"id\":\"\"}\n",
+            "{\"version\":1,\"type\":\"cancel\",\"id\":\"missing\"}\n"
+        ).as_bytes());
+        let mut output = Vec::new();
+        serve(input.as_slice(), &mut output, synth).unwrap();
+        let mut reader = output.as_slice();
+        for code in [
+            "invalid_json",
+            "request_too_large",
+            "invalid_request",
+            "invalid_request",
+            "invalid_id",
+            "unknown_id",
+        ] {
+            assert_eq!(packet(&mut reader)["code"], code);
+        }
+        assert!(reader.is_empty());
+    }
+
+    struct OutputGate<W> {
+        inner: W,
+        blocked: mpsc::Sender<()>,
+        resume: mpsc::Receiver<()>,
+    }
+
+    impl<W: Write> Write for OutputGate<W> {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.inner.write(bytes)
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            self.blocked.send(()).ok();
+            self.resume.recv_timeout(Duration::from_secs(2)).ok();
+            self.inner.flush()
+        }
+    }
+
+    struct ObservedSynth {
+        watch: mpsc::Receiver<()>,
+        observed: mpsc::Sender<bool>,
+    }
+
+    impl Synthesizer for ObservedSynth {
+        fn load(&mut self, _: Locale, _: &Path, _: &Path) -> Result<()> {
+            Ok(())
+        }
+
+        fn speak(
+            &mut self,
+            _: Locale,
+            _: &str,
+            _: Speed,
+            cancellation: &Cancellation,
+            emit: &mut dyn FnMut(&[f32]) -> bool,
+        ) -> Result<()> {
+            std::thread::scope(|scope| {
+                scope.spawn(move || {
+                    self.watch.recv_timeout(Duration::from_secs(2)).unwrap();
+                    let start = Instant::now();
+                    while !cancellation.is_cancelled()
+                        && start.elapsed() < Duration::from_millis(250)
+                    {
+                        std::thread::sleep(Duration::from_millis(1));
+                    }
+                    self.observed.send(cancellation.is_cancelled()).ok();
+                });
+                emit(&[0.125; 960]);
+            });
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn cancellation_reaches_the_synthesizer_while_output_is_blocked() {
+        let (mut client, server) = UnixStream::pair().unwrap();
+        let input = BufReader::new(server.try_clone().unwrap());
+        let (blocked, blocked_rx) = mpsc::channel();
+        let (resume_tx, resume) = mpsc::channel();
+        let (watch_tx, watch) = mpsc::channel();
+        let (observed, observed_rx) = mpsc::channel();
+        let output = OutputGate {
+            inner: server,
+            blocked,
+            resume,
+        };
+        let worker =
+            std::thread::spawn(move || serve(input, output, ObservedSynth { watch, observed }));
+        send(&mut client, &speak("blocked", "normal"));
+        blocked_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        send(
+            &mut client,
+            &json!({"version": 1, "type": "cancel", "id": "blocked"}),
+        );
+        watch_tx.send(()).unwrap();
+        let observed = observed_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        drop(resume_tx);
+        client.shutdown(Shutdown::Write).unwrap();
+        worker.join().unwrap().unwrap();
+        assert!(observed, "cancel token waited for the output lock");
+    }
+}

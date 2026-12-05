@@ -138,6 +138,47 @@ impl Client {
         );
     }
 
+    fn read_pcm(&mut self, pcm: &mut Vec<i16>) {
+        let mut length = [0; 4];
+        self.output.read_exact(&mut length).unwrap();
+        let length = u32::from_le_bytes(length) as usize;
+        assert!((2..=1920).contains(&length) && length.is_multiple_of(2));
+        let mut frame = [0; 1920];
+        self.output.read_exact(&mut frame[..length]).unwrap();
+        pcm.extend(
+            frame[..length]
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|pair| i16::from_le_bytes(*pair)),
+        );
+    }
+
+    fn cancel_in_flight(&mut self, locale: &str, text: &str) {
+        self.send(json!({
+            "version": 1, "type": "speak", "id": "interrupt", "text": text,
+            "locale": locale, "speed": "normal"
+        }));
+        // Let the warm session enter its first inference. A faster host can have frames in flight.
+        std::thread::sleep(Duration::from_millis(60));
+        let start = Instant::now();
+        self.send(json!({"version": 1, "type": "cancel", "id": "interrupt"}));
+        loop {
+            let response = self.read();
+            assert_eq!(response["id"], "interrupt");
+            match response["type"].as_str() {
+                Some("audio") => self.read_pcm(&mut Vec::new()),
+                Some("cancelled") => break,
+                _ => panic!("expected cancellation, received {response}"),
+            }
+        }
+        assert!(
+            start.elapsed() < Duration::from_millis(100),
+            "{locale}: {:?}",
+            start.elapsed()
+        );
+    }
+
     fn speak(&mut self, locale: &str, text: &str, speed: &str) -> Speech {
         let start = Instant::now();
         self.send(json!({
@@ -154,20 +195,8 @@ impl Client {
                     assert_eq!(response["seq"], seq);
                     assert_eq!(response["sample_rate"], 24_000);
                     seq += 1;
-                    let mut length = [0; 4];
-                    self.output.read_exact(&mut length).unwrap();
-                    let length = u32::from_le_bytes(length) as usize;
-                    assert!((2..=1920).contains(&length) && length.is_multiple_of(2));
-                    let mut frame = [0; 1920];
-                    self.output.read_exact(&mut frame[..length]).unwrap();
+                    self.read_pcm(&mut pcm);
                     first.get_or_insert_with(|| start.elapsed());
-                    pcm.extend(
-                        frame[..length]
-                            .as_chunks::<2>()
-                            .0
-                            .iter()
-                            .map(|pair| i16::from_le_bytes(*pair)),
-                    );
                 }
                 Some("done") => break,
                 _ => panic!("unexpected response {response}"),
@@ -250,6 +279,16 @@ fn release_streams_the_pinned_voices() {
             median(normal.each_ref().map(Speech::rtf)),
             median(normal.each_ref().map(Speech::audio_seconds)),
             cold.ttfa.as_secs_f64(),
+        );
+        let idle_ceiling = normal.iter().map(|run| run.ttfa).max().unwrap();
+        client.cancel_in_flight(&model.locale, &cases[0]);
+        let after_cancel = client.speak(&model.locale, &cases[1], "normal");
+        assert!(
+            after_cancel.ttfa <= idle_ceiling + Duration::from_millis(150),
+            "{} TTFA after cancellation {:?} exceeded idle baseline {:?} plus 150 ms",
+            model.locale,
+            after_cancel.ttfa,
+            idle_ceiling,
         );
         let slow = client.speak(&model.locale, &cases[1], "slow");
         let fast = client.speak(&model.locale, &cases[1], "fast");

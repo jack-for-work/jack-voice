@@ -249,3 +249,100 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod review_tests {
+    use super::*;
+
+    fn check(locale: Locale, input: &str, expected: &str) {
+        assert_eq!(
+            normalize(input, locale).replace(NUMBER_SPACE, " "),
+            expected,
+            "{input}"
+        );
+    }
+
+    #[test]
+    fn bokmal_ordinals_through_the_end_of_the_month() {
+        for (day, spoken) in [
+            (20, "tjuende"),
+            (21, "tjueførste"),
+            (30, "trettiende"),
+            (31, "trettiførste"),
+        ] {
+            check(
+                Locale::Nb,
+                &format!("{day}. mars"),
+                &format!("{spoken} mars"),
+            );
+        }
+    }
+
+    #[test]
+    fn distinguishes_signs_and_numeric_ranges() {
+        check(Locale::En, "10-12", "ten to twelve");
+        check(Locale::Nb, "10–12", "ti til tolv");
+        check(Locale::Pt, "10-12", "dez a doze");
+        check(Locale::En, "-12 and (-5)", "minus twelve and (minus five)");
+        check(Locale::En, "A-12", "A-twelve");
+    }
+
+    #[test]
+    fn reads_iso_dates() {
+        check(
+            Locale::En,
+            "2026-12-05",
+            "the fifth of December twenty twenty-six",
+        );
+        check(
+            Locale::Nb,
+            "2026-12-05",
+            "femte desember to tusen og tjue-seks",
+        );
+        check(
+            Locale::Pt,
+            "2026-12-05",
+            "cinco de dezembro de dois mil e vinte e seis",
+        );
+    }
+
+    #[test]
+    fn recognizes_dotted_and_slashed_dates_before_times() {
+        check(
+            Locale::Nb,
+            "05.12.2026",
+            "femte desember to tusen og tjue-seks",
+        );
+        for input in ["05.12.2026", "05/12/2026"] {
+            check(
+                Locale::Pt,
+                input,
+                "cinco de dezembro de dois mil e vinte e seis",
+            );
+        }
+        check(Locale::Nb, "06.40.7", "06.40.7");
+        check(Locale::Pt, "6:40.5", "6:40.5");
+    }
+
+    #[test]
+    fn reads_portuguese_hours_without_minutes() {
+        check(Locale::Pt, "14h", "catorze horas");
+        check(Locale::Pt, "1h", "uma hora");
+    }
+
+    #[test]
+    fn agrees_with_portuguese_currency_and_omits_zero_major_units() {
+        check(Locale::Pt, "1 kr", "uma coroa norueguesa");
+        check(Locale::Pt, "2 NOK", "duas coroas norueguesas");
+        check(Locale::Pt, "R$ 1.000.000", "um milhão de reais");
+        check(Locale::Pt, "R$ 0,99", "noventa e nove centavos");
+        check(Locale::Nb, "0,5 kr", "femti øre");
+    }
+
+    #[test]
+    fn reads_english_dates_and_years_and_keeps_separate_numbers() {
+        check(Locale::En, "15 March", "the fifteenth of March");
+        check(Locale::En, "2026", "twenty twenty-six");
+        check(Locale::En, "12 500", "twelve five hundred");
+    }
+}
