@@ -36,7 +36,7 @@ The opt-in test uses the same release executable through stdio. It downloads abs
 
 See [PROTOCOL.md](PROTOCOL.md) for the versioned `load`, `speak` and `cancel` requests and PCM framing. The engine omits code, URLs, emails, network addresses, tables, struck text, footnotes and math. The bare brand domain `finn.no` is pronounced as FINN. It expands numbers, amounts, clock times and dates in the reply locale before applying the Norwegian pronunciation lexicon. Part 1 uses the shootout's word and phrase list for code switching. General word-level language detection is planned for part 2. The tokenizer folds eSpeak IPA into the selected graph's vocabulary and logs substitutions such as `ʉ → u` on stderr. A sample-level limiter uses 5 ms of look-ahead, a 75 ms release and a 0.98 full-scale ceiling across the entire request.
 
-Bare names ending in a delegated top-level domain are treated as links. Common dotted code names and abbreviations remain available to eSpeak. The engine uses a checked-in [IANA TLD snapshot](crates/engine/data/iana-tlds.txt).
+Bare hostnames must be lowercase and end in a delegated top-level domain, including when they have a path or port. The engine preserves common file extensions and expands supported abbreviations before passing text to eSpeak. Domain checks use a checked-in [IANA TLD snapshot](crates/engine/data/iana-tlds.txt).
 
 ## Licences
 

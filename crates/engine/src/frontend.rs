@@ -7,25 +7,24 @@ use std::net::Ipv6Addr;
 use std::sync::LazyLock;
 use unicode_normalization::UnicodeNormalization;
 
-static URL: LazyLock<Regex> =
-    LazyLock::new(|| {
-        let label = r"[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?";
-        let ipv4 = r"(?:[0-9]{1,3}\.){3}[0-9]{1,3}";
-        let ipv6 =
-            format!(r"(?:[a-f0-9]{{0,4}}:){{2,7}}(?:{ipv4}|[a-f0-9]{{0,4}})(?:%[a-z0-9_.-]+)?");
-        Regex::new(&format!(
+static URL: LazyLock<Regex> = LazyLock::new(|| {
+    let label = r"[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?";
+    let ipv4 = r"(?:[0-9]{1,3}\.){3}[0-9]{1,3}";
+    let ipv6 = format!(r"(?:[a-f0-9]{{0,4}}:){{2,7}}(?:{ipv4}|[a-f0-9]{{0,4}})(?:%[a-z0-9_.-]+)?");
+    Regex::new(&format!(
         concat!(
             r"(?i)\b(?:[a-z][a-z0-9+.-]*://|www\.|mailto:)[^\s<>]+",
             r"|[\p{{L}}\p{{N}}.!#$%&'*+/=?^_\x60{{|}}~-]+@(?:{label}\.)+{label}\b",
             r"|\[(?P<bracket_ip>{ipv6})\](?::[0-9]+)?(?:[/?#][^\s<>]*)?",
             r"|(?P<bare_ip>{ipv6})",
-            r"|\b(?P<host>(?:{label}\.)+[\p{{L}}](?:[\p{{L}}\p{{N}}-]*[\p{{L}}\p{{N}}])?|{ipv4})\b",
-            r"(?P<port>:[0-9]+\b)?(?P<path>/[^\s<>]*)?(?:[?#][^\s<>]*)?",
-            r"|\blocalhost:[0-9]+\b(?:[/?#][^\s<>]*)?",
+            r"|\b(?P<host>(?:{label}\.)+{label})\b(?::[0-9]+\b)?(?:[/?#][^\s<>]*)?",
+            r"|\blocalhost(?::[0-9]+\b(?:[/?#][^\s<>]*)?|/[^\s<>]*)",
         ),
-        label = label, ipv4 = ipv4, ipv6 = ipv6,
-    )).expect("valid URL pattern")
-    });
+        label = label,
+        ipv6 = ipv6,
+    ))
+    .expect("valid URL pattern")
+});
 
 static TLDS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
     include_str!("../data/iana-tlds.txt")
@@ -84,8 +83,9 @@ const ABBREVIATIONS: &[&str] = &[
     "mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "vs", "fig", "no", "etc", "e.g", "i.e",
     "d.c", "bl.a", "f.eks", "ca", "kl", "n.º", "ex",
 ];
-// These bare identifiers also happen to end in delegated TLDs.
-const DOTTED_CODE_NAMES: &[&str] = &["asp.net", "main.rs", "lib.rs", "mod.rs", "build.rs"];
+const FILE_EXTENSIONS: &[&str] = &[
+    "md", "py", "sh", "pl", "pm", "cc", "so", "rs", "ps", "am", "ml", "ai", "js", "ts", "go",
+];
 const TIED_IPA: &[(&str, &str)] = &[
     ("a^ɪ", "I"),
     ("a^ʊ", "W"),
@@ -172,10 +172,10 @@ pub fn speech_ready(text: &str, locale: Locale) -> String {
         {
             let address = ip.as_str().split('%').next().unwrap();
             let embedded = captures.name("bare_ip").is_some()
-                && reader[..ip.start()]
-                    .chars()
-                    .next_back()
-                    .is_some_and(char::is_alphanumeric);
+                && (reader[..ip.start()].ends_with(char::is_alphanumeric)
+                    || reader[ip.end()..]
+                        .strip_prefix('.')
+                        .is_some_and(|tail| tail.starts_with(|c: char| c.is_ascii_digit())));
             if embedded || address.parse::<Ipv6Addr>().is_err() {
                 return url.to_owned();
             }
@@ -184,14 +184,13 @@ pub fn speech_ready(text: &str, locale: Locale) -> String {
         let trimmed = url.trim_end_matches(|symbol| ".,!?;:)".contains(symbol));
         let punctuation = &url[trimmed.len()..];
         if let Some(host) = captures.name("host") {
-            let host = host.as_str().to_lowercase();
+            let host = host.as_str();
             let label = host.rsplit('.').next().unwrap();
-            let has_port_or_path =
-                captures.name("port").is_some() || captures.name("path").is_some();
-            if named_abbreviation(&host)
-                || (!has_port_or_path
-                    && (DOTTED_CODE_NAMES.contains(&host.as_str())
-                        || (!TLDS.contains(label) && host.parse::<std::net::Ipv4Addr>().is_err())))
+            if host.parse::<std::net::Ipv4Addr>().is_err()
+                && (host != host.to_lowercase()
+                    || named_abbreviation(host, locale)
+                    || FILE_EXTENSIONS.contains(&label)
+                    || !TLDS.contains(label))
             {
                 return url.to_owned();
             }
@@ -251,10 +250,11 @@ pub fn chunks(text: &str, locale: Locale) -> impl Iterator<Item = &str> {
     })
 }
 
-fn named_abbreviation(stem: &str) -> bool {
+fn named_abbreviation(stem: &str, locale: Locale) -> bool {
     ABBREVIATIONS
         .iter()
         .any(|short| stem.eq_ignore_ascii_case(short))
+        || normalize::is_abbreviation(stem, locale)
 }
 
 fn abbreviation(word: &str, following: &str, locale: Locale) -> bool {
@@ -268,7 +268,7 @@ fn abbreviation(word: &str, following: &str, locale: Locale) -> bool {
     if stem.eq_ignore_ascii_case("no") {
         return next.starts_with(|c: char| c.is_ascii_digit());
     }
-    named_abbreviation(stem)
+    named_abbreviation(stem, locale)
         || (locale == Locale::Nb
             && stem.bytes().all(|byte| byte.is_ascii_digit())
             && normalize::bokmal_ordinal_next(next))
@@ -538,7 +538,7 @@ mod review_tests {
     #[test]
     fn skips_hostnames_whole_emails_ip_addresses_and_ports() {
         let plain = speech_ready(
-            "Keep paper.berlin public.xn--p1ai paper.x7/path private.invalid:8080 ash.smith+notes@example.travel localhost:8080 192.0.2.12 [2001:db8::1]:443 2001:db8::2 here.",
+            "Keep paper.berlin public.xn--p1ai paper.dev/path private.dev:8080 ash.smith+notes@example.travel localhost:8080 192.0.2.12 [2001:db8::1]:443 2001:db8::2 here.",
             Locale::En,
         );
         assert_eq!(plain, "Keep here.");
@@ -619,7 +619,7 @@ mod round_two_tests {
     fn retains_abbreviations_code_names_and_prose_with_colons() {
         assert_eq!(
             speech_ready("Ring f.eks. Gjensidige", Locale::Nb),
-            "Ring f.eks. Gjensidige"
+            "Ring for eksempel Gjensidige"
         );
         let identifiers = "Node.js ASP.NET Vue.js main.rs package.json";
         for locale in [Locale::En, Locale::Nb, Locale::Pt] {
