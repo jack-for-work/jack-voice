@@ -1,0 +1,43 @@
+--- a/crates/engine/src/engine.rs
++++ b/crates/engine/src/engine.rs
+@@ -94,6 +94,10 @@
+             .as_ref()
+             .expect("a loaded voice has a phonemizer");
+         let text = frontend::speech_ready(text, locale);
++        eprintln!(
++            "jack-voice audit {}",
++            serde_json::json!({"event": "normalized", "text": text})
++        );
+         for chunk in frontend::chunks(&text) {
+             if cancellation.is_cancelled() {
+                 break;
+@@ -124,7 +128,16 @@
+             if cancellation.is_cancelled() {
+                 break;
+             }
+-            if !emit(&result?) {
++            let samples = result?;
++            eprintln!(
++                "jack-voice audit {}",
++                serde_json::json!({
++                    "event": "raw_pcm",
++                    "float_peak": samples.iter().map(|sample| sample.abs()).fold(0.0_f32, f32::max),
++                    "over_range_samples": samples.iter().filter(|sample| sample.abs() > 1.0).count()
++                })
++            );
++            if !emit(&samples) {
+                 break;
+             }
+         }
+--- a/crates/engine/src/frontend.rs
++++ b/crates/engine/src/frontend.rs
+@@ -270,5 +270,9 @@
+             eprintln!("jack-voice: {locale:?} unsupported phoneme {from:?}");
+         }
+     });
++    eprintln!(
++        "jack-voice audit {}",
++        serde_json::json!({"event": "phonemes", "ipa": ipa, "ids": ids})
++    );
+     Ok(Phones { ids, phoneme_count })
+ }

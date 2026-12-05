@@ -6,6 +6,9 @@ from html import escape
 import json
 from pathlib import Path
 
+from engine_round import MEASUREMENTS as ENGINE_MEASUREMENTS
+from engine_round import PANEL as ENGINE_PANEL
+from engine_round import SAMPLES as ENGINE_SAMPLES
 from frontend import PHONEME_ENGINES
 from lexicon_round import MEASUREMENTS as LEXICON_MEASUREMENTS
 from lexicon_round import MODES as LEXICON_MODES
@@ -88,6 +91,31 @@ def render_prompt_set(manifest, prompt_set, prompts, available):
             page.append('</tr>')
         page.append('</tbody></table></div></section>')
     page.append('</section>')
+    return page
+
+
+def render_engine_section(measurements):
+    clips = measurements["takes"]
+    expected = {f"{voice}-{number:02d}" for voice, (_, _, numbers) in ENGINE_PANEL.items() for number in numbers}
+    actual = {path.relative_to(ENGINE_SAMPLES).as_posix() for path in ENGINE_SAMPLES.rglob("*.mp3")}
+    if set(clips) != expected or actual != {clip["file"] for clip in clips.values()}:
+        raise ValueError("The engine MP3s do not match the selected takes")
+
+    page = [
+        '<section id="through-the-engine"><h2 id="title-through-the-engine">Through the engine</h2>',
+        '<div class="scroll" tabindex="0" role="region" aria-labelledby="title-through-the-engine">',
+        '<table><thead><tr><th scope="col">V2 prompt</th><th scope="col">Voice</th>',
+        '<th scope="col">Audio</th><th scope="col">PCM16 peak</th></tr></thead><tbody>',
+    ]
+    for voice, (locale, speed, numbers) in ENGINE_PANEL.items():
+        for number in sorted(numbers):
+            clip = clips[f"{voice}-{number:02d}"]
+            source = f"../{ENGINE_SAMPLES.name}/{clip['file']}"
+            content = player(source, f"Normal {speed}×", f"{voice}, {locale}, prompt {number}, engine")
+            page.append(f'<tr><th scope="row"><span class="prompt-id">{number:02d}</span>'
+                        f'<span lang="{locale}">{escape(clip["text"])}</span></th>'
+                        f'<td>{escape(voice)} · {locale}</td><td>{content}</td><td>{clip["peak_pcm16"]}</td></tr>')
+    page.append("</tbody></table></div></section>")
     return page
 
 
@@ -211,7 +239,8 @@ def render_speed_section(manifest, measurements):
     return page
 
 
-def render_html(manifest, prompt_sets, speed_measurements=None, lexicon_measurements=None, male_measurements=None):
+def render_html(manifest, prompt_sets, speed_measurements=None, lexicon_measurements=None,
+                male_measurements=None, engine_measurements=None):
     page = [
         '<!doctype html><html lang="en"><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -220,8 +249,10 @@ def render_html(manifest, prompt_sets, speed_measurements=None, lexicon_measurem
         '<p>All clips are machine-generated. Routed takes use each span’s language '
         'while keeping the reply voice.</p>',
     ]
-    if len(prompt_sets) > 1 or speed_measurements or lexicon_measurements or male_measurements:
+    if len(prompt_sets) > 1 or speed_measurements or lexicon_measurements or male_measurements or engine_measurements:
         page.append('<nav aria-label="Prompt sets">')
+        if engine_measurements:
+            page.append('<a href="#through-the-engine">Through the engine</a>')
         if male_measurements:
             page.append('<a href="#male-voices">Male voices</a>')
         if lexicon_measurements:
@@ -231,6 +262,8 @@ def render_html(manifest, prompt_sets, speed_measurements=None, lexicon_measurem
         if len(prompt_sets) > 1:
             page.append('<a href="#v2">Everyday work and life admin</a>')
         page.append('<a href="#v1">Software development</a></nav>')
+    if engine_measurements:
+        page.extend(render_engine_section(engine_measurements))
     if male_measurements:
         page.extend(render_male_section(male_measurements))
     if lexicon_measurements:
@@ -305,8 +338,10 @@ def main():
     lexicon_measurements = (json.loads(LEXICON_MEASUREMENTS.read_text())
                             if LEXICON_MEASUREMENTS.is_file() else None)
     male_measurements = json.loads(MALE_MEASUREMENTS.read_text()) if MALE_MEASUREMENTS.is_file() else None
+    engine_measurements = json.loads(ENGINE_MEASUREMENTS.read_text()) if ENGINE_MEASUREMENTS.is_file() else None
     (listen / "index.html").write_text(
-        render_html(manifest, prompt_sets, speed_measurements, lexicon_measurements, male_measurements)
+        render_html(manifest, prompt_sets, speed_measurements, lexicon_measurements, male_measurements,
+                    engine_measurements)
     )
 
 

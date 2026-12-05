@@ -8,6 +8,42 @@ pending. [Phase 1 issue](https://github.com/jack-for-work/apps/issues/4973)
 · [Reproduction and timing definitions](README.md)
 · [Raw measurements](measurements.json)
 
+## Through the engine
+
+The five MP3s use the unchanged release binary built on cc-jack with
+`moon run :build` at PR #1 head `3ad2e9eb260d8310eecce144c8e222069ba78250`.
+Each stdio request used Normal speed and the pinned Kokoro FP32 graph.
+The diagnostic replay adds stderr logging to the same source so the
+normalizer text, phoneme chunks, graph tokens and pre-limiter peaks can
+be compared with the release build's PCM. The recorded output peaks use
+the signed 16-bit PCM returned by the engine before MP3 encoding.
+[PR #1](https://github.com/jack-for-work/jack-voice/pull/1)
+· [Listening table](listen/index.html#through-the-engine)
+· [Normalized text, phonemes and peaks](measurements-engine.json)
+
+On Portuguese prompt 08, the engine expands `R$ 2.450` to
+`dois mil quatrocentos e cinquenta reais`. The graph input contains
+`xeˈIs` for `reais`, with no `dólar` in the text or phones. On prompt 05,
+it expands `6h40` to `seis e quarenta`. On prompt 02 it sends the
+lexicon's `jɛnsiːdiə` for Gjensidige and expands `11.500` to
+`onze mil e quinhentos`. All five diagnostic replays matched the
+unchanged release binary's output byte for byte.
+
+| Voice | Locale · Normal | Prompt | Peak PCM16 | Fraction of full scale |
+| --- | --- | ---: | ---: | ---: |
+| `pm_alex` | pt-BR · 1.35× | 02 | 15,947 | 0.4867 |
+| `pm_alex` | pt-BR · 1.35× | 05 | 15,412 | 0.4704 |
+| `pm_alex` | pt-BR · 1.35× | 08 | 20,412 | 0.6229 |
+| `am_puck` | en · 1.3× | 02 | 31,557 | 0.9631 |
+| `am_puck` | en · 1.3× | 05 | 30,763 | 0.9388 |
+
+All five waveforms stayed below full scale before limiting, in the
+returned PCM and after decoding the MP3s. `am_puck` prompt 02 had clipped
+in the earlier harness round. The engine's returned peak on that prompt
+was 31,557 out of 32,767. Whisper recovered `R$ 2.450` on prompt 08 and
+`6:40` on prompt 05. It garbled Gjensidige and the amount on Portuguese
+prompt 02. [Recognition transcripts](measurements-engine.json)
+
 ## Male voices
 
 Ten voices ran their FP32 graphs on cc-jack with four inference threads

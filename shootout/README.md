@@ -9,8 +9,8 @@ The page uses relative audio paths and works offline.
 [V1](prompts.json) keeps the 30 software-development prompts byte-for-byte
 from the first TTS spike. [V2](prompts-v2.json) contains the 30 invented
 everyday-work prompts supplied for the follow-up. The listening page starts
-with the male-voice comparison, then shows the lexicon, speaking speed, v2 and v1. English
-ZONOS uses the same PTQ, KEEP-2 and speaker-encoder files,
+with the engine comparison, then shows male voices, the lexicon, speaking
+speed, v2 and v1. English ZONOS uses the same PTQ, KEEP-2 and speaker-encoder files,
 Savannah reference codes, seed 42 and portable audio.cpp release. [#4973](https://github.com/jack-for-work/apps/issues/4973)
 · [Original prompt fixture and benchmark](https://github.com/jack-for-work/apps/tree/e8d546df3e6ec4d8c4b0d0a06f83a87c2526e1a3/.spike/4869)
 · [D1501](https://github.com/jack-for-work/apps/issues/693#issuecomment-7440727150)
@@ -179,6 +179,45 @@ The round writes [measurements-speed.json](measurements-speed.json) and
 benchmark use `benchmark.py --speed 1.15` with its usual arguments. The
 default is `1.0`. Other rates get their own run directory and, by default,
 their own sample directory.
+
+## Through the engine
+
+Build PR #1 at `3ad2e9eb260d8310eecce144c8e222069ba78250` in a detached
+worktree with its pinned toolchain. The script sends v2 prompts to the
+unchanged release binary over the version 1 stdio protocol. The diagnostic
+replay uses a second build that logs the normalizer result, phonemes, graph
+token IDs and waveform peaks before the limiter. The harness checks that
+the replay returns byte-identical PCM. [PR #1](https://github.com/jack-for-work/jack-voice/pull/1)
+· [Engine measurements](measurements-engine.json)
+
+Run these commands from `shootout/` with the dependencies and `scope` wrapper above.
+
+```bash
+trace_patch="$(realpath engine-trace.patch)"
+proof_dir="$(realpath -m ../.scratch/engine-voices)"
+engine_tree="$proof_dir/pr1"
+engine_head=3ad2e9eb260d8310eecce144c8e222069ba78250
+git fetch origin pull/1/head
+test "$(git rev-parse FETCH_HEAD)" = "$engine_head"
+mkdir -p "$proof_dir"
+git worktree add --detach "$engine_tree" "$engine_head"
+(
+  set -e
+  cd "$engine_tree"
+  binary=target/x86_64-unknown-linux-gnu/release/jack-voice
+  scope 1200 env CARGO_BUILD_JOBS=4 moon run :build
+  cp "$binary" "$proof_dir/jack-voice-pr1"
+  git apply "$trace_patch"
+  trap 'git apply -R "$trace_patch"' EXIT
+  scope 600 env CARGO_BUILD_JOBS=4 moon run :build
+  cp "$binary" "$proof_dir/jack-voice-trace"
+  cp "$proof_dir/jack-voice-pr1" "$binary"
+)
+scope 600 "$run_dir/venv/bin/python" engine_round.py --scratch "$proof_dir" \
+  --engine "$proof_dir/jack-voice-pr1" --trace-engine "$proof_dir/jack-voice-trace"
+scope 480 "$run_dir/venv/bin/python" engine_round.py --scratch "$proof_dir" --audit-only
+python3 publish.py
+```
 
 ## Male-voice round
 
