@@ -11,6 +11,11 @@ from lexicon_round import MEASUREMENTS as LEXICON_MEASUREMENTS
 from lexicon_round import MODES as LEXICON_MODES
 from lexicon_round import SAMPLES as LEXICON_SAMPLES
 from lexicon_round import SPEEDS as LEXICON_SPEEDS
+from male_voice_round import MEASUREMENTS as MALE_MEASUREMENTS
+from male_voice_round import NORMAL as MALE_NORMAL
+from male_voice_round import PROMPTS as MALE_PROMPTS
+from male_voice_round import SAMPLES as MALE_SAMPLES
+from male_voice_round import configurations as male_configurations
 from prompt_sets import has_routed_take, is_mixed, load_prompts, sample_directory
 from speed_round import MEASUREMENTS, SAMPLES, SPEEDS, TAKES
 
@@ -83,6 +88,45 @@ def render_prompt_set(manifest, prompt_set, prompts, available):
             page.append('</tr>')
         page.append('</tbody></table></div></section>')
     page.append('</section>')
+    return page
+
+
+def render_male_section(measurements):
+    prompts = load_prompts("v2")
+    panel = list(male_configurations())
+    clips = {(row["candidate"], take["take"]): take for row in measurements["configurations"]
+             for take in row["runs"][-1]["takes"]}
+    actual = {path.relative_to(MALE_SAMPLES).as_posix() for path in MALE_SAMPLES.rglob("*.mp3")}
+    if len(clips) != len(panel) * len(MALE_PROMPTS) or actual != {clip["file"] for clip in clips.values()}:
+        raise ValueError("The male voice MP3s do not match the selected takes")
+
+    page = ['<section id="male-voices"><h2>Male voices</h2>']
+    for locale, name in LOCALE_NAMES.items():
+        heading = f"male-voices-{locale}"
+        voices = [(key, candidate, f'{candidate["engine"].title()} · {voice}' + (" · reference" if reference else ""))
+                  for key, candidate, voice, _, reference in panel if candidate["locale"] == locale]
+        page.extend([
+            f'<h3 id="{heading}">{name} · Normal {MALE_NORMAL[locale]}×</h3>',
+            f'<div class="scroll" tabindex="0" role="region" aria-labelledby="{heading}">',
+            '<table><thead><tr><th scope="col">V2 prompt</th>',
+            *[f'<th scope="col">{escape(label)}</th>' for _, _, label in voices],
+            '</tr></thead><tbody>',
+        ])
+        for number in MALE_PROMPTS:
+            prompt = prompts[locale][number - 1]
+            page.append(f'<tr><th scope="row"><span class="prompt-id">{number:02d}</span>'
+                        f'<span lang="{locale}">{escape(prompt)}</span></th>')
+            for key, candidate, label in voices:
+                routed = has_routed_take(candidate, "v2", number, prompt)
+                take = f"{number:02d}-routed" if routed else f"{number:02d}"
+                clip = clips[key, take]
+                method = "Lexicon + span routing" if routed else "Lexicon"
+                content = player(f"../{MALE_SAMPLES.name}/{clip['file']}", method,
+                                 f"{label}, prompt {number}, {method}")
+                page.append(f"<td>{content}</td>")
+            page.append("</tr>")
+        page.append("</tbody></table></div>")
+    page.append("</section>")
     return page
 
 
@@ -167,7 +211,7 @@ def render_speed_section(manifest, measurements):
     return page
 
 
-def render_html(manifest, prompt_sets, speed_measurements=None, lexicon_measurements=None):
+def render_html(manifest, prompt_sets, speed_measurements=None, lexicon_measurements=None, male_measurements=None):
     page = [
         '<!doctype html><html lang="en"><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -176,8 +220,10 @@ def render_html(manifest, prompt_sets, speed_measurements=None, lexicon_measurem
         '<p>All clips are machine-generated. Routed takes use each span’s language '
         'while keeping the reply voice.</p>',
     ]
-    if len(prompt_sets) > 1 or speed_measurements or lexicon_measurements:
+    if len(prompt_sets) > 1 or speed_measurements or lexicon_measurements or male_measurements:
         page.append('<nav aria-label="Prompt sets">')
+        if male_measurements:
+            page.append('<a href="#male-voices">Male voices</a>')
         if lexicon_measurements:
             page.append('<a href="#lexicon">Lexicon</a>')
         if speed_measurements:
@@ -185,6 +231,8 @@ def render_html(manifest, prompt_sets, speed_measurements=None, lexicon_measurem
         if len(prompt_sets) > 1:
             page.append('<a href="#v2">Everyday work and life admin</a>')
         page.append('<a href="#v1">Software development</a></nav>')
+    if male_measurements:
+        page.extend(render_male_section(male_measurements))
     if lexicon_measurements:
         page.extend(render_lexicon_section(manifest, lexicon_measurements))
     if speed_measurements:
@@ -256,7 +304,10 @@ def main():
     speed_measurements = json.loads(MEASUREMENTS.read_text()) if MEASUREMENTS.is_file() else None
     lexicon_measurements = (json.loads(LEXICON_MEASUREMENTS.read_text())
                             if LEXICON_MEASUREMENTS.is_file() else None)
-    (listen / "index.html").write_text(render_html(manifest, prompt_sets, speed_measurements, lexicon_measurements))
+    male_measurements = json.loads(MALE_MEASUREMENTS.read_text()) if MALE_MEASUREMENTS.is_file() else None
+    (listen / "index.html").write_text(
+        render_html(manifest, prompt_sets, speed_measurements, lexicon_measurements, male_measurements)
+    )
 
 
 if __name__ == "__main__":

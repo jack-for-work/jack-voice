@@ -276,7 +276,10 @@ def onnx_renderer(args, candidate, paths):
         normalize = getattr(module, "normalize", None)
 
     def espeak(text, language, ties):
-        command = [args.espeak, "-q", "--ipa", "-v", ESPEAK[language], "-b", "1"]
+        voice = ESPEAK[language]
+        if language == locale:
+            voice = candidate.get("espeak_voice", voice)
+        command = [args.espeak, "-q", "--ipa", "-v", voice, "-b", "1"]
         if ties:
             command.append("--tie=^")
         output = run_command(command, input=text + "\n", capture_output=True, text=True)

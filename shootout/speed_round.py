@@ -37,8 +37,8 @@ def open_voice(args, key):
 
 def prompt_for(key, take, prompts):
     number = int(take.split("-")[0])
-    candidate = MANIFEST["candidates"][key]
-    text = prompts[candidate["locale"]][number - 1]
+    locale = key.split(":")[1]
+    text = prompts[locale][number - 1]
     routed = take.endswith("-routed")
     return text, routed
 

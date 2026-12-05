@@ -8,6 +8,57 @@ pending. [Phase 1 issue](https://github.com/jack-for-work/apps/issues/4973)
 · [Reproduction and timing definitions](README.md)
 · [Raw measurements](measurements.json)
 
+## Male voices
+
+Ten voices ran their FP32 graphs on cc-jack with four inference threads
+at their D1508 Normal speeds. All takes used the Norwegian lexicon. The
+v2 router selected English 02 and 05, Bokmål 02 and 08, and Portuguese 02.
+English used eSpeak `en-us`, with `en-gb` for `bm_george`. The table uses
+the median across three passes of the within-pass median over prompts
+02, 05 and 08. TTFA is the time to first complete-sentence PCM.
+[D1508](https://github.com/jack-for-work/apps/issues/693#issuecomment-7445472380)
+· [Listening table](listen/index.html#male-voices)
+· [Measurements and transcripts](measurements-male-voices.json)
+
+All ten voice files are Apache-2.0 and pinned by revision and SHA-256.
+The six Kokoro voice files come from the same ONNX Community revision
+as `af_heart`. The publisher grades estimate the training data quality
+and quantity. The catalog gives `pm_alex` no grade. Canora uses its own
+voice catalog. [Voice file pins](models.json)
+· [Kokoro voice licence](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md)
+· [Canora Norwegian licence](https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE)
+· [Canora Portuguese licence](https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE)
+· [Pinned Kokoro publisher grades](https://huggingface.co/hexgrad/Kokoro-82M/blob/f3ff3571791e39611d31c381e3a41a3af07b4987/VOICES.md)
+
+| Locale · Normal | FP32 voice | Kokoro grade | Voice KiB | TTFA s | RTF | Clipped takes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| en · 1.3× | Kokoro `am_michael` | C+ | 510 | 2.32 | 0.64 | 0/9 |
+| en · 1.3× | Kokoro `am_fenrir` | C+ | 510 | 3.80 | 1.19 | 3/9 |
+| en · 1.3× | Kokoro `am_puck` | C+ | 510 | 1.99 | 0.68 | 3/9 |
+| en · 1.3× | Kokoro `bm_george` | C | 510 | 2.20 | 0.62 | 0/9 |
+| en · 1.3× | Kokoro `af_heart` (ref.) | A | 510 | 1.72 | 0.52 | 0/9 |
+| nb-NO · 1.4× | Canora `lars` | — | 510 | 1.42 | 0.59 | 0/9 |
+| nb-NO · 1.4× | Canora `ingrid` (ref.) | — | 510 | 1.67 | 0.65 | 0/9 |
+| pt-BR · 1.35× | Canora `rafael` | — | 510 | 1.84 | 0.47 | 0/9 |
+| pt-BR · 1.35× | Canora `beatriz` (ref.) | — | 510 | 2.46 | 0.59 | 0/9 |
+| pt-BR · 1.35× | Kokoro `pm_alex` | — | 510 | 1.91 | 0.62 | 0/9 |
+
+Clipping counts refer to the nine timed takes per voice. `am_fenrir` had
+two out-of-range float samples on prompt 05 in each pass. `am_puck` had
+nine on prompt 02 in each pass. The other voices stayed below full scale,
+including Beatriz at 1.35×. Every MP3 retained a quiet tail. The one-minute
+load average at the per-voice snapshots ranged from 10.6 to 29.8.
+`am_fenrir` was the only voice with median RTF above 1.0 in this run.
+
+The `pm_alex` phonemes spell out the `h` in `6h40` as `agá` and read
+`R$` as `real dólar`. Canora's Portuguese front end expands both
+expressions for the reply locale. Whisper recovered 6:40 and R$ 2,450
+from Rafael and garbled the 11,500 amount in prompt 02. In Bokmål, it
+recovered `quick update` and `one-pager` from Lars and garbled Elkjøp
+and 15 March. In English, all five transcripts garbled Gjensidige.
+`am_michael` kept the intended wording on prompts 05 and 08.
+[Whisper transcripts and phonemes](measurements-male-voices.json)
+
 ## Pronunciation lexicon
 
 The Norwegian lexicon goes before the phonemizer at complete word

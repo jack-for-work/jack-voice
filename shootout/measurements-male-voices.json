@@ -1,0 +1,2801 @@
+{
+  "host": "cc-jack",
+  "kernel": "7.0.14-28-pve",
+  "threads": 4,
+  "host_load_average_start": [
+    16.5341796875,
+    10.68896484375,
+    7.1416015625
+  ],
+  "prompt_set": "v2",
+  "lexicon": "lexicon-nb.json",
+  "normal_speed_decision": "https://github.com/jack-for-work/apps/issues/693#issuecomment-7445472380",
+  "kokoro_grade_source": "https://huggingface.co/hexgrad/Kokoro-82M/blob/f3ff3571791e39611d31c381e3a41a3af07b4987/VOICES.md",
+  "configurations": [
+    {
+      "candidate": "kokoro-fp32-am-michael:en",
+      "speed": 1.3,
+      "median_ttfa_s": 2.3213136029662564,
+      "median_rtf": 0.6359045465137357,
+      "median_audio_s": 3.675,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 4.023649489041418,
+              "audio_s": 5.7,
+              "synthesis_s": 4.023675726028159,
+              "rtf": 0.7059080221102033,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.5094450116157532,
+                "over_range_samples": 0,
+                "total_samples": 136800
+              }
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 2.3213136029662564,
+              "audio_s": 3.675,
+              "synthesis_s": 2.321336674038321,
+              "rtf": 0.6316562378335567,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5354308485984802,
+                "over_range_samples": 0,
+                "total_samples": 88200
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.7010159379569814,
+              "audio_s": 2.675,
+              "synthesis_s": 1.701044661924243,
+              "rtf": 0.6359045465137357,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5712975263595581,
+                "over_range_samples": 0,
+                "total_samples": 64200
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 5.253422735957429,
+              "audio_s": 5.7,
+              "synthesis_s": 5.253435566904955,
+              "rtf": 0.9216553626149043,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.5094450116157532,
+                "over_range_samples": 0,
+                "total_samples": 136800
+              }
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 2.854521858971566,
+              "audio_s": 3.675,
+              "synthesis_s": 2.8545340929413214,
+              "rtf": 0.7767439708683869,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5354308485984802,
+                "over_range_samples": 0,
+                "total_samples": 88200
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.6875798699911684,
+              "audio_s": 2.675,
+              "synthesis_s": 1.6875907690264285,
+              "rtf": 0.6308750538416555,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5712975263595581,
+                "over_range_samples": 0,
+                "total_samples": 64200
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 3.5818481480237097,
+              "audio_s": 5.7,
+              "synthesis_s": 3.581861173035577,
+              "rtf": 0.6283966970237854,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.5094450116157532,
+                "over_range_samples": 0,
+                "total_samples": 136800
+              },
+              "file": "kokoro-fp32-am-michael/en/02-routed-s1.3.mp3",
+              "leading_silence_s": 0.342625,
+              "trailing_silence_s": 0.5271666666666667,
+              "peak_dbfs": -5.8588311784009335,
+              "route_locales": [
+                "en",
+                "nb-NO",
+                "en",
+                "nb-NO",
+                "en"
+              ],
+              "transcript": "A car insurance at Yincedia would cost around 11,500 crooner a year."
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 2.060291078989394,
+              "audio_s": 3.675,
+              "synthesis_s": 2.060301327961497,
+              "rtf": 0.5606262116902033,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5354308485984802,
+                "over_range_samples": 0,
+                "total_samples": 88200
+              },
+              "file": "kokoro-fp32-am-michael/en/05-routed-s1.3.mp3",
+              "leading_silence_s": 0.3089166666666667,
+              "trailing_silence_s": 0.449375,
+              "peak_dbfs": -5.426426325805029,
+              "route_locales": [
+                "en",
+                "nb-NO",
+                "en"
+              ],
+              "transcript": "Should I send the summary to the whole team or just to Ingrid?"
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.5775598250329494,
+              "audio_s": 2.675,
+              "synthesis_s": 1.5775709780864418,
+              "rtf": 0.5897461600323147,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5712975263595581,
+                "over_range_samples": 0,
+                "total_samples": 64200
+              },
+              "file": "kokoro-fp32-am-michael/en/08-s1.3.mp3",
+              "leading_silence_s": 0.3285,
+              "trailing_silence_s": 0.4035,
+              "peak_dbfs": -4.863345813377055,
+              "transcript": "Give me a moment I'm reading the contract."
+            }
+          ]
+        }
+      ],
+      "voice": "am_michael",
+      "voice_file": "Kokoro-82M-v1.0-ONNX/voices/am_michael.bin",
+      "voice_bytes": 522240,
+      "voice_sha256": "1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed09bc9e1b1225eb95ba1",
+      "voice_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_michael.bin",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "graph": "Kokoro-82M-v1.0-ONNX/onnx/model.onnx",
+      "publisher_grade": "C+",
+      "reference": false,
+      "locale": "en",
+      "espeak_voice": "en-us",
+      "host_load_average": [
+        14.0244140625,
+        11.1435546875,
+        7.57373046875
+      ]
+    },
+    {
+      "candidate": "kokoro-fp32-am-fenrir:en",
+      "speed": 1.3,
+      "median_ttfa_s": 3.802349605015479,
+      "median_rtf": 1.1882386490469798,
+      "median_audio_s": 3.2,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 3.2100126650184393,
+              "audio_s": 5.2,
+              "synthesis_s": 3.2100236570695415,
+              "rtf": 0.6173122417441426,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.8765572905540466,
+                "over_range_samples": 0,
+                "total_samples": 124800
+              }
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 2.2290115020005032,
+              "audio_s": 3.2,
+              "synthesis_s": 2.229022476938553,
+              "rtf": 0.6965695240432979,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 1.0131685733795166,
+                "over_range_samples": 2,
+                "total_samples": 76800
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.822323667933233,
+              "audio_s": 2.275,
+              "synthesis_s": 1.8223362589487806,
+              "rtf": 0.8010269270104531,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.8283681273460388,
+                "over_range_samples": 0,
+                "total_samples": 54600
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 4.31403200305067,
+              "audio_s": 5.2,
+              "synthesis_s": 4.314043406047858,
+              "rtf": 0.8296237319322805,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.8765572905540466,
+                "over_range_samples": 0,
+                "total_samples": 124800
+              }
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 5.4037544060265645,
+              "audio_s": 3.2,
+              "synthesis_s": 5.403767865034752,
+              "rtf": 1.6886774578233599,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 1.0131685733795166,
+                "over_range_samples": 2,
+                "total_samples": 76800
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 6.038578029023483,
+              "audio_s": 2.275,
+              "synthesis_s": 6.038590774056502,
+              "rtf": 2.654325614969891,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.8283681273460388,
+                "over_range_samples": 0,
+                "total_samples": 54600
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 9.25804034806788,
+              "audio_s": 5.2,
+              "synthesis_s": 9.258055121055804,
+              "rtf": 1.7803952155876546,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.8765572905540466,
+                "over_range_samples": 0,
+                "total_samples": 124800
+              },
+              "file": "kokoro-fp32-am-fenrir/en/02-routed-s1.3.mp3",
+              "leading_silence_s": 0.206625,
+              "trailing_silence_s": 0.43783333333333335,
+              "peak_dbfs": -1.1447051418825145,
+              "route_locales": [
+                "en",
+                "nb-NO",
+                "en",
+                "nb-NO",
+                "en"
+              ],
+              "transcript": "The car insurance at YenCedia would cost around 11,500 crew-know-to-year."
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 3.802349605015479,
+              "audio_s": 3.2,
+              "synthesis_s": 3.8023636769503355,
+              "rtf": 1.1882386490469798,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 1.0131685733795166,
+                "over_range_samples": 2,
+                "total_samples": 76800
+              },
+              "file": "kokoro-fp32-am-fenrir/en/05-routed-s1.3.mp3",
+              "leading_silence_s": 0.20920833333333333,
+              "trailing_silence_s": 0.408625,
+              "peak_dbfs": -0.00026507636037961915,
+              "route_locales": [
+                "en",
+                "nb-NO",
+                "en"
+              ],
+              "transcript": "But I send the summary to the whole team or just to Ingrid."
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.460717520909384,
+              "audio_s": 2.275,
+              "synthesis_s": 1.4607283209916204,
+              "rtf": 0.6420783828534595,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.8283681273460388,
+                "over_range_samples": 0,
+                "total_samples": 54600
+              },
+              "file": "kokoro-fp32-am-fenrir/en/08-s1.3.mp3",
+              "leading_silence_s": 0.2015,
+              "trailing_silence_s": 0.37254166666666666,
+              "peak_dbfs": -1.6358417653345971,
+              "transcript": "Give me a moment I'm reading the contract."
+            }
+          ]
+        }
+      ],
+      "voice": "am_fenrir",
+      "voice_file": "Kokoro-82M-v1.0-ONNX/voices/am_fenrir.bin",
+      "voice_bytes": 522240,
+      "voice_sha256": "c27989f741f7ee34d273a39d8a595cc0837d35f5ced9a29b7cc162614616df43",
+      "voice_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_fenrir.bin",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "graph": "Kokoro-82M-v1.0-ONNX/onnx/model.onnx",
+      "publisher_grade": "C+",
+      "reference": false,
+      "locale": "en",
+      "espeak_voice": "en-us",
+      "host_load_average": [
+        29.841796875,
+        15.458984375,
+        9.16796875
+      ]
+    },
+    {
+      "candidate": "kokoro-fp32-am-puck:en",
+      "speed": 1.3,
+      "median_ttfa_s": 1.9879480210365728,
+      "median_rtf": 0.6800059073094207,
+      "median_audio_s": 3.275,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 4.157232942990959,
+              "audio_s": 5.2,
+              "synthesis_s": 4.157244957983494,
+              "rtf": 0.799470184227595,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 1.0652978420257568,
+                "over_range_samples": 9,
+                "total_samples": 124800
+              }
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 2.314699176000431,
+              "audio_s": 3.275,
+              "synthesis_s": 2.314709061058238,
+              "rtf": 0.7067813926895384,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.8666676878929138,
+                "over_range_samples": 0,
+                "total_samples": 78600
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.537975711049512,
+              "audio_s": 2.3,
+              "synthesis_s": 1.5379878720268607,
+              "rtf": 0.6686903791421134,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.8231828808784485,
+                "over_range_samples": 0,
+                "total_samples": 55200
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 3.536020550993271,
+              "audio_s": 5.2,
+              "synthesis_s": 3.5360307180089876,
+              "rtf": 0.6800059073094207,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 1.0652978420257568,
+                "over_range_samples": 9,
+                "total_samples": 124800
+              }
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 1.9879480210365728,
+              "audio_s": 3.275,
+              "synthesis_s": 1.9879592220531777,
+              "rtf": 0.6070104494818863,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.8666676878929138,
+                "over_range_samples": 0,
+                "total_samples": 78600
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.6106859339633957,
+              "audio_s": 2.3,
+              "synthesis_s": 1.6106954329879954,
+              "rtf": 0.7003023621686937,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.8231828808784485,
+                "over_range_samples": 0,
+                "total_samples": 55200
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.8657392639433965,
+              "audio_s": 5.2,
+              "synthesis_s": 2.8657497309613973,
+              "rtf": 0.5511057174925764,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 1.0652978420257568,
+                "over_range_samples": 9,
+                "total_samples": 124800
+              },
+              "file": "kokoro-fp32-am-puck/en/02-routed-s1.3.mp3",
+              "leading_silence_s": 0.20216666666666666,
+              "trailing_silence_s": 0.39858333333333335,
+              "peak_dbfs": -0.00026507636037961915,
+              "route_locales": [
+                "en",
+                "nb-NO",
+                "en",
+                "nb-NO",
+                "en"
+              ],
+              "transcript": "Their car insurance at YenCedia would cost around 11,500 Krunau a year."
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 1.9725249820621684,
+              "audio_s": 3.275,
+              "synthesis_s": 1.972536273067817,
+              "rtf": 0.6023011520817763,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.8666676878929138,
+                "over_range_samples": 0,
+                "total_samples": 78600
+              },
+              "file": "kokoro-fp32-am-puck/en/05-routed-s1.3.mp3",
+              "leading_silence_s": 0.214375,
+              "trailing_silence_s": 0.4387916666666667,
+              "peak_dbfs": -1.2432436021616056,
+              "route_locales": [
+                "en",
+                "nb-NO",
+                "en"
+              ],
+              "transcript": "but I send the summary to the whole team or just to angry."
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.5864226169651374,
+              "audio_s": 2.3,
+              "synthesis_s": 1.5864438539138064,
+              "rtf": 0.6897581973538289,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.8231828808784485,
+                "over_range_samples": 0,
+                "total_samples": 55200
+              },
+              "file": "kokoro-fp32-am-puck/en/08-s1.3.mp3",
+              "leading_silence_s": 0.19829166666666667,
+              "trailing_silence_s": 0.3730833333333333,
+              "peak_dbfs": -1.6904136514949661,
+              "transcript": "Give me a moment, I'm reading the contract."
+            }
+          ]
+        }
+      ],
+      "voice": "am_puck",
+      "voice_file": "Kokoro-82M-v1.0-ONNX/voices/am_puck.bin",
+      "voice_bytes": 522240,
+      "voice_sha256": "fcf73c989033e9233e0b98713eca600c8c74dcc1614b37009d5450ff4a2274a0",
+      "voice_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/am_puck.bin",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "graph": "Kokoro-82M-v1.0-ONNX/onnx/model.onnx",
+      "publisher_grade": "C+",
+      "reference": false,
+      "locale": "en",
+      "espeak_voice": "en-us",
+      "host_load_average": [
+        23.28173828125,
+        15.09375,
+        9.2158203125
+      ]
+    },
+    {
+      "candidate": "kokoro-fp32-bm-george:en",
+      "speed": 1.3,
+      "median_ttfa_s": 2.2008243380114436,
+      "median_rtf": 0.6151846971094481,
+      "median_audio_s": 3.6,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 3.6295789459254593,
+              "audio_s": 5.9,
+              "synthesis_s": 3.6295897129457444,
+              "rtf": 0.6151846971094481,
+              "phonemes": [
+                "jɔː kˈɑːɹ ɪnʃˈʊəɹəns at jɛnsiːdiə wʊd kˈɒst ɐɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈiə."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jɔː kˈɑːɹ ɪnʃˈʊəɹəns at jɛnsiːdiə wʊd kˈɒst ɐɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈiə."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.5186887383460999,
+                "over_range_samples": 0,
+                "total_samples": 141600
+              }
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 2.2008243380114436,
+              "audio_s": 3.6,
+              "synthesis_s": 2.20085249398835,
+              "rtf": 0.6113479149967639,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌməɹi tə ðə hˈQl tˈiːm, ɔː ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌməɹi tə ðə hˈQl tˈiːm, ɔː ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.43925315141677856,
+                "over_range_samples": 0,
+                "total_samples": 86400
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.6583057739771903,
+              "audio_s": 2.625,
+              "synthesis_s": 1.6583162030437961,
+              "rtf": 0.6317395059214461,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈQmənt, Im ɹˈiːdɪŋ ðə kˈɒntɹakt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈQmənt, Im ɹˈiːdɪŋ ðə kˈɒntɹakt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.40558698773384094,
+                "over_range_samples": 0,
+                "total_samples": 63000
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 3.621434036991559,
+              "audio_s": 5.9,
+              "synthesis_s": 3.6214439149480313,
+              "rtf": 0.6138040533810222,
+              "phonemes": [
+                "jɔː kˈɑːɹ ɪnʃˈʊəɹəns at jɛnsiːdiə wʊd kˈɒst ɐɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈiə."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jɔː kˈɑːɹ ɪnʃˈʊəɹəns at jɛnsiːdiə wʊd kˈɒst ɐɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈiə."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.5186887383460999,
+                "over_range_samples": 0,
+                "total_samples": 141600
+              }
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 1.842931271996349,
+              "audio_s": 3.6,
+              "synthesis_s": 1.842944014002569,
+              "rtf": 0.5119288927784914,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌməɹi tə ðə hˈQl tˈiːm, ɔː ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌməɹi tə ðə hˈQl tˈiːm, ɔː ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.43925315141677856,
+                "over_range_samples": 0,
+                "total_samples": 86400
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.5290873791091144,
+              "audio_s": 2.625,
+              "synthesis_s": 1.5290993771050125,
+              "rtf": 0.5825140484209571,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈQmənt, Im ɹˈiːdɪŋ ðə kˈɒntɹakt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈQmənt, Im ɹˈiːdɪŋ ðə kˈɒntɹakt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.40558698773384094,
+                "over_range_samples": 0,
+                "total_samples": 63000
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 3.7247893860330805,
+              "audio_s": 5.9,
+              "synthesis_s": 3.724805442034267,
+              "rtf": 0.6313229562769943,
+              "phonemes": [
+                "jɔː kˈɑːɹ ɪnʃˈʊəɹəns at jɛnsiːdiə wʊd kˈɒst ɐɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈiə."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jɔː kˈɑːɹ ɪnʃˈʊəɹəns at jɛnsiːdiə wʊd kˈɒst ɐɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈiə."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.5186887383460999,
+                "over_range_samples": 0,
+                "total_samples": 141600
+              },
+              "file": "kokoro-fp32-bm-george/en/02-routed-s1.3.mp3",
+              "leading_silence_s": 0.25404166666666667,
+              "trailing_silence_s": 0.423375,
+              "peak_dbfs": -5.702575320812788,
+              "route_locales": [
+                "en",
+                "nb-NO",
+                "en",
+                "nb-NO",
+                "en"
+              ],
+              "transcript": "Your car insurance at Yincidia would cost around 11,500 Kruner a year."
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 2.3062315999995917,
+              "audio_s": 3.6,
+              "synthesis_s": 2.3062427120748907,
+              "rtf": 0.6406229755763585,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌməɹi tə ðə hˈQl tˈiːm, ɔː ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌməɹi tə ðə hˈQl tˈiːm, ɔː ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.43925315141677856,
+                "over_range_samples": 0,
+                "total_samples": 86400
+              },
+              "file": "kokoro-fp32-bm-george/en/05-routed-s1.3.mp3",
+              "leading_silence_s": 0.22991666666666666,
+              "trailing_silence_s": 0.41675,
+              "peak_dbfs": -7.145972191340304,
+              "route_locales": [
+                "en",
+                "nb-NO",
+                "en"
+              ],
+              "transcript": "Could I send the summary to the whole team or just to Inglid?"
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.6002964590443298,
+              "audio_s": 2.625,
+              "synthesis_s": 1.6003084760159254,
+              "rtf": 0.609641324196543,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈQmənt, Im ɹˈiːdɪŋ ðə kˈɒntɹakt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈQmənt, Im ɹˈiːdɪŋ ðə kˈɒntɹakt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.40558698773384094,
+                "over_range_samples": 0,
+                "total_samples": 63000
+              },
+              "file": "kokoro-fp32-bm-george/en/08-s1.3.mp3",
+              "leading_silence_s": 0.21616666666666667,
+              "trailing_silence_s": 0.3895416666666667,
+              "peak_dbfs": -7.839152670741326,
+              "transcript": "Give me a moment I'm reading the contract."
+            }
+          ]
+        }
+      ],
+      "voice": "bm_george",
+      "voice_file": "Kokoro-82M-v1.0-ONNX/voices/bm_george.bin",
+      "voice_bytes": 522240,
+      "voice_sha256": "c4b235a4c1f2cd3b939fed08b899ce9385638b763f7b73a59616c4fc9bd6c9bc",
+      "voice_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bm_george.bin",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "graph": "Kokoro-82M-v1.0-ONNX/onnx/model.onnx",
+      "publisher_grade": "C",
+      "reference": false,
+      "locale": "en",
+      "espeak_voice": "en-gb",
+      "host_load_average": [
+        18.93603515625,
+        14.73095703125,
+        9.2529296875
+      ]
+    },
+    {
+      "candidate": "kokoro-fp32-af-heart:en",
+      "speed": 1.3,
+      "median_ttfa_s": 1.717503716936335,
+      "median_rtf": 0.5204589163644635,
+      "median_audio_s": 3.3,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 3.3509855669690296,
+              "audio_s": 5.075,
+              "synthesis_s": 3.3509978250367567,
+              "rtf": 0.6602951379382772,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.44706791639328003,
+                "over_range_samples": 0,
+                "total_samples": 121800
+              }
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 2.01263155892957,
+              "audio_s": 3.3,
+              "synthesis_s": 2.0126396940322593,
+              "rtf": 0.6098908163734119,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5552988052368164,
+                "over_range_samples": 0,
+                "total_samples": 79200
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.3356828929390758,
+              "audio_s": 2.425,
+              "synthesis_s": 1.3356923969695345,
+              "rtf": 0.5508009884410452,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.38261792063713074,
+                "over_range_samples": 0,
+                "total_samples": 58200
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.5836649941047654,
+              "audio_s": 5.075,
+              "synthesis_s": 2.583673265064135,
+              "rtf": 0.509098180308204,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.44706791639328003,
+                "over_range_samples": 0,
+                "total_samples": 121800
+              }
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 1.717503716936335,
+              "audio_s": 3.3,
+              "synthesis_s": 1.7175144240027294,
+              "rtf": 0.5204589163644635,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5552988052368164,
+                "over_range_samples": 0,
+                "total_samples": 79200
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.39454917202238,
+              "audio_s": 2.425,
+              "synthesis_s": 1.3945604539476335,
+              "rtf": 0.5750764758546942,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.38261792063713074,
+                "over_range_samples": 0,
+                "total_samples": 58200
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.7034126489888877,
+              "audio_s": 5.075,
+              "synthesis_s": 2.7034238149644807,
+              "rtf": 0.5326943477762524,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt jɛnsiːdiə wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kruːnər ɐ jˈɪɹ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                },
+                {
+                  "word": "kroner",
+                  "ipa": "kruːnər",
+                  "phones_sent": "kruːnər",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.44706791639328003,
+                "over_range_samples": 0,
+                "total_samples": 121800
+              },
+              "file": "kokoro-fp32-af-heart/en/02-routed-s1.3.mp3",
+              "leading_silence_s": 0.27279166666666665,
+              "trailing_silence_s": 0.4068333333333333,
+              "peak_dbfs": -6.99283911911864,
+              "route_locales": [
+                "en",
+                "nb-NO",
+                "en",
+                "nb-NO",
+                "en"
+              ],
+              "transcript": "Your car insurance at YenCedia would cost around 11,500 crooner a year."
+            },
+            {
+              "take": "05-routed",
+              "ttfa_s": 1.6813844830030575,
+              "audio_s": 3.3,
+              "synthesis_s": 1.6813949230127037,
+              "rtf": 0.5095136130341527,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tuː ˈɪŋriːd?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5552988052368164,
+                "over_range_samples": 0,
+                "total_samples": 79200
+              },
+              "file": "kokoro-fp32-af-heart/en/05-routed-s1.3.mp3",
+              "leading_silence_s": 0.23829166666666668,
+              "trailing_silence_s": 0.384,
+              "peak_dbfs": -5.109957500749274,
+              "route_locales": [
+                "en",
+                "nb-NO",
+                "en"
+              ],
+              "transcript": "Should I send the summary to the whole team or just to ingread?"
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.148562634945847,
+              "audio_s": 2.425,
+              "synthesis_s": 1.1485707130050287,
+              "rtf": 0.47363740742475413,
+              "phonemes": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ɡˈɪv mˌiː ɐ mˈOmənt, Im ɹˈiːdɪŋ ðə kˈɑːntɹækt."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.38261792063713074,
+                "over_range_samples": 0,
+                "total_samples": 58200
+              },
+              "file": "kokoro-fp32-af-heart/en/08-s1.3.mp3",
+              "leading_silence_s": 0.25775,
+              "trailing_silence_s": 0.3445,
+              "peak_dbfs": -8.345126181928592,
+              "transcript": "Give me a moment, I'm reading the contract."
+            }
+          ]
+        }
+      ],
+      "voice": "af_heart",
+      "voice_file": "Kokoro-82M-v1.0-ONNX/voices/af_heart.bin",
+      "voice_bytes": 522240,
+      "voice_sha256": "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b",
+      "voice_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_heart.bin",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "graph": "Kokoro-82M-v1.0-ONNX/onnx/model.onnx",
+      "publisher_grade": "A",
+      "reference": true,
+      "locale": "en",
+      "espeak_voice": "en-us",
+      "host_load_average": [
+        15.8427734375,
+        14.34814453125,
+        9.27197265625
+      ]
+    },
+    {
+      "candidate": "kokoro-fp32-pm-alex:pt-BR",
+      "speed": 1.35,
+      "median_ttfa_s": 1.9090732450131327,
+      "median_rtf": 0.6158344551635485,
+      "median_audio_s": 3.175,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.744740579975769,
+              "audio_s": 3.175,
+              "synthesis_s": 1.7447706499369815,
+              "rtf": 0.5495340629722777,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤy ˈoŋzy mˈiʊ kˌiɲˈAŋtʊz kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤy ˈoŋzy mˈiʊ kˌiɲˈAŋtʊz kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.658409595489502,
+                "over_range_samples": 0,
+                "total_samples": 76200
+              }
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.7590441349893808,
+              "audio_s": 3.1,
+              "synthesis_s": 1.759054527967237,
+              "rtf": 0.5674369445055603,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz aɡˈa kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz aɡˈa kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.6276078224182129,
+                "over_range_samples": 0,
+                "total_samples": 74400
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 2.214282628032379,
+              "audio_s": 3.975,
+              "synthesis_s": 2.214308032998815,
+              "rtf": 0.55705862465379,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ xeˈW dˈolar dˈoɪz mˈiʊ kwˈatrʊsˈAŋtʊzˌi siŋkwˈAŋtæ por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ xeˈW dˈolar dˈoɪz mˈiʊ kwˈatrʊsˈAŋtʊzˌi siŋkwˈAŋtæ por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.6261669993400574,
+                "over_range_samples": 0,
+                "total_samples": 95400
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.9772593239322305,
+              "audio_s": 3.175,
+              "synthesis_s": 1.9772839549696073,
+              "rtf": 0.6227665999904275,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤy ˈoŋzy mˈiʊ kˌiɲˈAŋtʊz kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤy ˈoŋzy mˈiʊ kˌiɲˈAŋtʊz kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.658409595489502,
+                "over_range_samples": 0,
+                "total_samples": 76200
+              }
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.9363092220155522,
+              "audio_s": 3.1,
+              "synthesis_s": 1.9363241469254717,
+              "rtf": 0.6246206925566038,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz aɡˈa kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz aɡˈa kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.6276078224182129,
+                "over_range_samples": 0,
+                "total_samples": 74400
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 2.512673249002546,
+              "audio_s": 3.975,
+              "synthesis_s": 2.5126850809901953,
+              "rtf": 0.6321220329535082,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ xeˈW dˈolar dˈoɪz mˈiʊ kwˈatrʊsˈAŋtʊzˌi siŋkwˈAŋtæ por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ xeˈW dˈolar dˈoɪz mˈiʊ kwˈatrʊsˈAŋtʊzˌi siŋkwˈAŋtæ por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.6261669993400574,
+                "over_range_samples": 0,
+                "total_samples": 95400
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.8300831340020522,
+              "audio_s": 3.175,
+              "synthesis_s": 1.8300948789110407,
+              "rtf": 0.5764078358774932,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤy ˈoŋzy mˈiʊ kˌiɲˈAŋtʊz kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤy ˈoŋzy mˈiʊ kˌiɲˈAŋtʊz kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.658409595489502,
+                "over_range_samples": 0,
+                "total_samples": 76200
+              },
+              "file": "kokoro-fp32-pm-alex/pt-BR/02-routed-s1.35.mp3",
+              "leading_silence_s": 0.18283333333333332,
+              "trailing_silence_s": 0.181375,
+              "peak_dbfs": -3.6303852112612116,
+              "route_locales": [
+                "pt-BR",
+                "nb-NO",
+                "pt-BR"
+              ],
+              "transcript": "Segura na incidifica em torno de 11.500 coroais por ano."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.9090732450131327,
+              "audio_s": 3.1,
+              "synthesis_s": 1.9090868110070005,
+              "rtf": 0.6158344551635485,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz aɡˈa kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz aɡˈa kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.6276078224182129,
+                "over_range_samples": 0,
+                "total_samples": 74400
+              },
+              "file": "kokoro-fp32-pm-alex/pt-BR/05-s1.35.mp3",
+              "leading_silence_s": 0.18320833333333333,
+              "trailing_silence_s": 0.15808333333333333,
+              "peak_dbfs": -4.0468467952944325,
+              "transcript": "Vou chegar no galhão a 6h40 e a locadora abre a 7."
+            },
+            {
+              "take": "08",
+              "ttfa_s": 2.459695221972652,
+              "audio_s": 3.975,
+              "synthesis_s": 2.4597073870245367,
+              "rtf": 0.6187943112011413,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ xeˈW dˈolar dˈoɪz mˈiʊ kwˈatrʊsˈAŋtʊzˌi siŋkwˈAŋtæ por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ xeˈW dˈolar dˈoɪz mˈiʊ kwˈatrʊsˈAŋtʊzˌi siŋkwˈAŋtæ por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.6261669993400574,
+                "over_range_samples": 0,
+                "total_samples": 95400
+              },
+              "file": "kokoro-fp32-pm-alex/pt-BR/08-s1.35.mp3",
+              "leading_silence_s": 0.18295833333333333,
+              "trailing_silence_s": 0.18091666666666667,
+              "peak_dbfs": -4.066721530140512,
+              "transcript": "O aluguel do Calfiquem real dólar 2450 por mês, consigo o incluso."
+            }
+          ]
+        }
+      ],
+      "voice": "pm_alex",
+      "voice_file": "Kokoro-82M-v1.0-ONNX/voices/pm_alex.bin",
+      "voice_bytes": 522240,
+      "voice_sha256": "0175c753f59c54e7fd5a995bedef0c5ff2fb67e0043dd3dcb2ae74ec2acbeb2a",
+      "voice_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/pm_alex.bin",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "graph": "Kokoro-82M-v1.0-ONNX/onnx/model.onnx",
+      "publisher_grade": null,
+      "reference": false,
+      "locale": "pt-BR",
+      "espeak_voice": "pt-br",
+      "host_load_average": [
+        14.40771484375,
+        14.115234375,
+        9.3037109375
+      ]
+    },
+    {
+      "candidate": "canora-fp32-lars:nb-NO",
+      "speed": 1.4,
+      "median_ttfa_s": 1.4243521180469543,
+      "median_rtf": 0.5872826849020296,
+      "median_audio_s": 2.75,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.4243521180469543,
+              "audio_s": 2.35,
+              "synthesis_s": 1.42438032804057,
+              "rtf": 0.6061192885279021,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5582219362258911,
+                "over_range_samples": 0,
+                "total_samples": 56400
+              }
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.6491447240114212,
+              "audio_s": 2.75,
+              "synthesis_s": 1.6491605329792947,
+              "rtf": 0.599694739265198,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "fˈɑktɨːrˌaːn frɑ ɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Elkjøp",
+                  "ipa": "ɛlçøːp",
+                  "phones_sent": "ɛlçøːp",
+                  "substitutions": {}
+                }
+              ],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars.",
+              "clipping": {
+                "float_peak": 0.8977949023246765,
+                "over_range_samples": 0,
+                "total_samples": 66000
+              }
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.8911810300778598,
+              "audio_s": 3.875,
+              "synthesis_s": 2.2678080680780113,
+              "rtf": 0.5852407917620674,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.7579149603843689,
+                "over_range_samples": 0,
+                "total_samples": 93000
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.429385733907111,
+              "audio_s": 2.35,
+              "synthesis_s": 1.4294031219324097,
+              "rtf": 0.6082566476308127,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5553258061408997,
+                "over_range_samples": 0,
+                "total_samples": 56400
+              }
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.6109281830722466,
+              "audio_s": 2.75,
+              "synthesis_s": 1.610941549995914,
+              "rtf": 0.5857969272712414,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "fˈɑktɨːrˌaːn frɑ ɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Elkjøp",
+                  "ipa": "ɛlçøːp",
+                  "phones_sent": "ɛlçøːp",
+                  "substitutions": {}
+                }
+              ],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars.",
+              "clipping": {
+                "float_peak": 0.9154924154281616,
+                "over_range_samples": 0,
+                "total_samples": 66000
+              }
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.9307308389106765,
+              "audio_s": 3.875,
+              "synthesis_s": 2.275720403995365,
+              "rtf": 0.5872826849020296,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.7579923272132874,
+                "over_range_samples": 0,
+                "total_samples": 93000
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.3862162469886243,
+              "audio_s": 2.35,
+              "synthesis_s": 1.386241276981309,
+              "rtf": 0.5898899050984293,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5512597560882568,
+                "over_range_samples": 0,
+                "total_samples": 56400
+              },
+              "file": "canora-fp32-lars/nb-NO/02-routed-s1.4.mp3",
+              "leading_silence_s": 0.10529166666666667,
+              "trailing_silence_s": 0.11808333333333333,
+              "peak_dbfs": -5.17320106065815,
+              "route_locales": [
+                "nb-NO",
+                "en",
+                "nb-NO"
+              ],
+              "transcript": "Kondesen med en quick update for å møte."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.5460906199878082,
+              "audio_s": 2.75,
+              "synthesis_s": 1.5461061199894175,
+              "rtf": 0.5622204072688791,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "fˈɑktɨːrˌaːn frɑ ɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Elkjøp",
+                  "ipa": "ɛlçøːp",
+                  "phones_sent": "ɛlçøːp",
+                  "substitutions": {}
+                }
+              ],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars.",
+              "clipping": {
+                "float_peak": 0.9308883547782898,
+                "over_range_samples": 0,
+                "total_samples": 66000
+              },
+              "file": "canora-fp32-lars/nb-NO/05-s1.4.mp3",
+              "leading_silence_s": 0.106625,
+              "trailing_silence_s": 0.11804166666666667,
+              "peak_dbfs": -0.6224323643984944,
+              "transcript": "Faktur her for at jeg er hjøp for faller femt nym og s."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.7349587799981236,
+              "audio_s": 3.875,
+              "synthesis_s": 1.7178530170349404,
+              "rtf": 0.4433169076219201,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.7520167231559753,
+                "over_range_samples": 0,
+                "total_samples": 93000
+              },
+              "file": "canora-fp32-lars/nb-NO/08-routed-s1.4.mp3",
+              "leading_silence_s": 0.08145833333333333,
+              "trailing_silence_s": 0.14308333333333334,
+              "peak_dbfs": -2.475832124744858,
+              "route_locales": [
+                "nb-NO",
+                "en",
+                "nb-NO"
+              ],
+              "transcript": "Reporten er klar. Jeg har lagt den 1 pager i dokumentet."
+            }
+          ]
+        }
+      ],
+      "voice": "lars",
+      "voice_file": "canora-norwegian/voices/lars.bin",
+      "voice_bytes": 522240,
+      "voice_sha256": "0c178596a1412713f012d663a11ac8359d8c80975268682dc4b0b1210a5362b6",
+      "voice_url": "https://huggingface.co/empiriolabsai/canora-norwegian/resolve/1beb26bfd5ed3669614e02c874ac1d5209225490/voices/lars.bin",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE",
+      "graph": "canora-norwegian/onnx/model.onnx",
+      "publisher_grade": null,
+      "reference": false,
+      "locale": "nb-NO",
+      "espeak_voice": "nb",
+      "host_load_average": [
+        12.02978515625,
+        13.54931640625,
+        9.26806640625
+      ]
+    },
+    {
+      "candidate": "canora-fp32-ingrid:nb-NO",
+      "speed": 1.4,
+      "median_ttfa_s": 1.6658795709954575,
+      "median_rtf": 0.6476677681813128,
+      "median_audio_s": 2.9,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.5317003630334511,
+              "audio_s": 2.55,
+              "synthesis_s": 1.5317176230018958,
+              "rtf": 0.6006735776478024,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5242772698402405,
+                "over_range_samples": 0,
+                "total_samples": 61200
+              }
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.6688385111046955,
+              "audio_s": 2.9,
+              "synthesis_s": 1.6688544281059876,
+              "rtf": 0.5754670441744785,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "fˈɑktɨːrˌaːn frɑ ɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Elkjøp",
+                  "ipa": "ɛlçøːp",
+                  "phones_sent": "ɛlçøːp",
+                  "substitutions": {}
+                }
+              ],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars.",
+              "clipping": {
+                "float_peak": 0.6572020649909973,
+                "over_range_samples": 0,
+                "total_samples": 69600
+              }
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.9745349839795381,
+              "audio_s": 4.15,
+              "synthesis_s": 2.672116701025516,
+              "rtf": 0.6438835424157869,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.6662765145301819,
+                "over_range_samples": 0,
+                "total_samples": 99600
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.6658795709954575,
+              "audio_s": 2.55,
+              "synthesis_s": 1.6658972679870203,
+              "rtf": 0.6532930462694198,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5264210104942322,
+                "over_range_samples": 0,
+                "total_samples": 61200
+              }
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.0415054130135104,
+              "audio_s": 2.9,
+              "synthesis_s": 2.0415209430502728,
+              "rtf": 0.7039727389828527,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "fˈɑktɨːrˌaːn frɑ ɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Elkjøp",
+                  "ipa": "ɛlçøːp",
+                  "phones_sent": "ɛlçøːp",
+                  "substitutions": {}
+                }
+              ],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars.",
+              "clipping": {
+                "float_peak": 0.6526104211807251,
+                "over_range_samples": 0,
+                "total_samples": 69600
+              }
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 1.1154654850251973,
+              "audio_s": 4.15,
+              "synthesis_s": 2.6917750099673867,
+              "rtf": 0.6486204843294907,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.6619933843612671,
+                "over_range_samples": 0,
+                "total_samples": 99600
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.6975316680036485,
+              "audio_s": 2.55,
+              "synthesis_s": 1.697547292103991,
+              "rtf": 0.6657048204329377,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.5263033509254456,
+                "over_range_samples": 0,
+                "total_samples": 61200
+              },
+              "file": "canora-fp32-ingrid/nb-NO/02-routed-s1.4.mp3",
+              "leading_silence_s": 0.03166666666666667,
+              "trailing_silence_s": 0.11804166666666667,
+              "peak_dbfs": -5.575734725126168,
+              "route_locales": [
+                "nb-NO",
+                "en",
+                "nb-NO"
+              ],
+              "transcript": "Kondesene my en quick update for å møte."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.8179124249145389,
+              "audio_s": 2.9,
+              "synthesis_s": 1.8179290369153023,
+              "rtf": 0.6268720816949318,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "fˈɑktɨːrˌaːn frɑ ɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Elkjøp",
+                  "ipa": "ɛlçøːp",
+                  "phones_sent": "ɛlçøːp",
+                  "substitutions": {}
+                }
+              ],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars.",
+              "clipping": {
+                "float_peak": 0.6509513854980469,
+                "over_range_samples": 0,
+                "total_samples": 69600
+              },
+              "file": "canora-fp32-ingrid/nb-NO/05-s1.4.mp3",
+              "leading_silence_s": 0.04020833333333333,
+              "trailing_silence_s": 0.143,
+              "peak_dbfs": -3.7295888144557496,
+              "transcript": "Faktoren fra Elisjøp for faller femte nymos."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.9803246589144692,
+              "audio_s": 4.15,
+              "synthesis_s": 2.6878212379524484,
+              "rtf": 0.6476677681813128,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "lexicon_hits": [],
+              "clipping": {
+                "float_peak": 0.6619669795036316,
+                "over_range_samples": 0,
+                "total_samples": 99600
+              },
+              "file": "canora-fp32-ingrid/nb-NO/08-routed-s1.4.mp3",
+              "leading_silence_s": 0.0015416666666666667,
+              "trailing_silence_s": 0.11804166666666667,
+              "peak_dbfs": -3.5838076589104935,
+              "route_locales": [
+                "nb-NO",
+                "en",
+                "nb-NO"
+              ],
+              "transcript": "Reporten er klar. Jeg har lagt en l one peuge i dokumentet."
+            }
+          ]
+        }
+      ],
+      "voice": "ingrid",
+      "voice_file": "canora-norwegian/voices/ingrid.bin",
+      "voice_bytes": 522240,
+      "voice_sha256": "958604037ab55a023be954f40d11a214cad227fa52342309da9632f61eb554c5",
+      "voice_url": "https://huggingface.co/empiriolabsai/canora-norwegian/resolve/1beb26bfd5ed3669614e02c874ac1d5209225490/voices/ingrid.bin",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE",
+      "graph": "canora-norwegian/onnx/model.onnx",
+      "publisher_grade": null,
+      "reference": true,
+      "locale": "nb-NO",
+      "espeak_voice": "nb",
+      "host_load_average": [
+        14.2978515625,
+        13.9287109375,
+        9.48291015625
+      ]
+    },
+    {
+      "candidate": "canora-fp32-rafael:pt-BR",
+      "speed": 1.35,
+      "median_ttfa_s": 1.8445190159836784,
+      "median_rtf": 0.46599066238850356,
+      "median_audio_s": 3.75,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.6319506029831246,
+              "audio_s": 3.6,
+              "synthesis_s": 1.6319694919511676,
+              "rtf": 0.4533248588753243,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.6452497243881226,
+                "over_range_samples": 0,
+                "total_samples": 86400
+              }
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.0410007550381124,
+              "audio_s": 3.75,
+              "synthesis_s": 2.0410135079873726,
+              "rtf": 0.5442702687966327,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "lexicon_hits": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete.",
+              "clipping": {
+                "float_peak": 0.6160367131233215,
+                "over_range_samples": 0,
+                "total_samples": 90000
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.8445911289891228,
+              "audio_s": 4.25,
+              "synthesis_s": 1.844625751953572,
+              "rtf": 0.4340295886949581,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "lexicon_hits": [],
+              "normalized_text": "O aluguel do carro fica em dois mil quatrocentos e cinquenta reais por mês, com seguro incluso.",
+              "clipping": {
+                "float_peak": 0.8091585636138916,
+                "over_range_samples": 0,
+                "total_samples": 102000
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.701660516904667,
+              "audio_s": 3.6,
+              "synthesis_s": 1.7016779399709776,
+              "rtf": 0.4726883166586049,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.6408299803733826,
+                "over_range_samples": 0,
+                "total_samples": 86400
+              }
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.9157081430312246,
+              "audio_s": 3.75,
+              "synthesis_s": 1.9157203889917582,
+              "rtf": 0.5108587703978021,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "lexicon_hits": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete.",
+              "clipping": {
+                "float_peak": 0.6066269278526306,
+                "over_range_samples": 0,
+                "total_samples": 90000
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 1.8445190159836784,
+              "audio_s": 4.25,
+              "synthesis_s": 1.8445338199380785,
+              "rtf": 0.43400795763248906,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "lexicon_hits": [],
+              "normalized_text": "O aluguel do carro fica em dois mil quatrocentos e cinquenta reais por mês, com seguro incluso.",
+              "clipping": {
+                "float_peak": 0.8021328449249268,
+                "over_range_samples": 0,
+                "total_samples": 102000
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.5359852300025523,
+              "audio_s": 3.6,
+              "synthesis_s": 1.5359967899275944,
+              "rtf": 0.42666577497988734,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.6424649357795715,
+                "over_range_samples": 0,
+                "total_samples": 86400
+              },
+              "file": "canora-fp32-rafael/pt-BR/02-routed-s1.35.mp3",
+              "leading_silence_s": 0.14266666666666666,
+              "trailing_silence_s": 0.31354166666666666,
+              "peak_dbfs": -3.8435440742248,
+              "route_locales": [
+                "pt-BR",
+                "nb-NO",
+                "pt-BR"
+              ],
+              "transcript": "O seguro na S defica em torno de 11.000 e Kim-S coroso por ano."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.747451831935905,
+              "audio_s": 3.75,
+              "synthesis_s": 1.7474649839568883,
+              "rtf": 0.46599066238850356,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "lexicon_hits": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete.",
+              "clipping": {
+                "float_peak": 0.609778881072998,
+                "over_range_samples": 0,
+                "total_samples": 90000
+              },
+              "file": "canora-fp32-rafael/pt-BR/05-s1.35.mp3",
+              "leading_silence_s": 0.13220833333333334,
+              "trailing_silence_s": 0.2845416666666667,
+              "peak_dbfs": -4.297089021395088,
+              "transcript": "O voo chega no galão a 6,40 e a locadora Abria 7."
+            },
+            {
+              "take": "08",
+              "ttfa_s": 2.3125777159584686,
+              "audio_s": 4.25,
+              "synthesis_s": 2.3125931849936023,
+              "rtf": 0.5441395729396712,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "lexicon_hits": [],
+              "normalized_text": "O aluguel do carro fica em dois mil quatrocentos e cinquenta reais por mês, com seguro incluso.",
+              "clipping": {
+                "float_peak": 0.8239357471466064,
+                "over_range_samples": 0,
+                "total_samples": 102000
+              },
+              "file": "canora-fp32-rafael/pt-BR/08-s1.35.mp3",
+              "leading_silence_s": 0.14475,
+              "trailing_silence_s": 0.3095833333333333,
+              "peak_dbfs": -1.6826885684838608,
+              "transcript": "O aluguel do carro fica em R$2.450 por mês, conseguro em clúso."
+            }
+          ]
+        }
+      ],
+      "voice": "rafael",
+      "voice_file": "canora-portuguese/voices/rafael.bin",
+      "voice_bytes": 522240,
+      "voice_sha256": "124e865dee641d8887094fe7ecc1c043e0ee8b38341290a3bb12329902a61a23",
+      "voice_url": "https://huggingface.co/empiriolabsai/canora-portuguese/resolve/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/voices/rafael.bin",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE",
+      "graph": "canora-portuguese/onnx/model.onnx",
+      "publisher_grade": null,
+      "reference": false,
+      "locale": "pt-BR",
+      "espeak_voice": "pt-br",
+      "host_load_average": [
+        10.576171875,
+        12.93359375,
+        9.42041015625
+      ]
+    },
+    {
+      "candidate": "canora-fp32-beatriz:pt-BR",
+      "speed": 1.35,
+      "median_ttfa_s": 2.4572189500322565,
+      "median_rtf": 0.5868303057423253,
+      "median_audio_s": 4.0,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.139559697941877,
+              "audio_s": 3.925,
+              "synthesis_s": 2.1395790739916265,
+              "rtf": 0.5451156876411788,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.7101077437400818,
+                "over_range_samples": 0,
+                "total_samples": 94200
+              }
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.355397672043182,
+              "audio_s": 4.0,
+              "synthesis_s": 2.3554186349501833,
+              "rtf": 0.5888546587375458,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "lexicon_hits": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete.",
+              "clipping": {
+                "float_peak": 0.67827969789505,
+                "over_range_samples": 0,
+                "total_samples": 96000
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 2.506425737054087,
+              "audio_s": 4.95,
+              "synthesis_s": 2.506444296101108,
+              "rtf": 0.5063523830507289,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "lexicon_hits": [],
+              "normalized_text": "O aluguel do carro fica em dois mil quatrocentos e cinquenta reais por mês, com seguro incluso.",
+              "clipping": {
+                "float_peak": 0.9587266445159912,
+                "over_range_samples": 0,
+                "total_samples": 118800
+              }
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.381915131933056,
+              "audio_s": 3.925,
+              "synthesis_s": 2.3819362110225484,
+              "rtf": 0.6068627289229422,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.7127420902252197,
+                "over_range_samples": 0,
+                "total_samples": 94200
+              }
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.475871275062673,
+              "audio_s": 4.0,
+              "synthesis_s": 2.475889348075725,
+              "rtf": 0.6189723370189313,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "lexicon_hits": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete.",
+              "clipping": {
+                "float_peak": 0.6788455247879028,
+                "over_range_samples": 0,
+                "total_samples": 96000
+              }
+            },
+            {
+              "take": "08",
+              "ttfa_s": 3.025173911009915,
+              "audio_s": 4.95,
+              "synthesis_s": 3.0251899369759485,
+              "rtf": 0.6111494822173633,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "lexicon_hits": [],
+              "normalized_text": "O aluguel do carro fica em dois mil quatrocentos e cinquenta reais por mês, com seguro incluso.",
+              "clipping": {
+                "float_peak": 0.9573585391044617,
+                "over_range_samples": 0,
+                "total_samples": 118800
+              }
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.3032940520206466,
+              "audio_s": 3.925,
+              "synthesis_s": 2.303308950038627,
+              "rtf": 0.5868303057423253,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ sˌeɡˈuɾʊ na jɛnsiːdiə fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "lexicon_hits": [
+                {
+                  "word": "Gjensidige",
+                  "ipa": "jɛnsiːdiə",
+                  "phones_sent": "jɛnsiːdiə",
+                  "substitutions": {}
+                }
+              ],
+              "clipping": {
+                "float_peak": 0.7152475118637085,
+                "over_range_samples": 0,
+                "total_samples": 94200
+              },
+              "file": "canora-fp32-beatriz/pt-BR/02-routed-s1.35.mp3",
+              "leading_silence_s": 0.08995833333333333,
+              "trailing_silence_s": 0.31445833333333334,
+              "peak_dbfs": -2.911328912484774,
+              "route_locales": [
+                "pt-BR",
+                "nb-NO",
+                "pt-BR"
+              ],
+              "transcript": "O segurna é cedefica em torno de 11.000 e quinheiras coroas por ano."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.4572189500322565,
+              "audio_s": 4.0,
+              "synthesis_s": 2.457235596026294,
+              "rtf": 0.6143088990065735,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "lexicon_hits": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete.",
+              "clipping": {
+                "float_peak": 0.6837013959884644,
+                "over_range_samples": 0,
+                "total_samples": 96000
+              },
+              "file": "canora-fp32-beatriz/pt-BR/05-s1.35.mp3",
+              "leading_silence_s": 0.11504166666666667,
+              "trailing_silence_s": 0.2987916666666667,
+              "peak_dbfs": -3.3032628412701905,
+              "transcript": "O voo chega no galão a 6,40 e a locadora abre a 7."
+            },
+            {
+              "take": "08",
+              "ttfa_s": 2.816019890946336,
+              "audio_s": 4.95,
+              "synthesis_s": 2.8160367209929973,
+              "rtf": 0.5688963072713126,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "phones_sent": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "lexicon_hits": [],
+              "normalized_text": "O aluguel do carro fica em dois mil quatrocentos e cinquenta reais por mês, com seguro incluso.",
+              "clipping": {
+                "float_peak": 0.9532852172851562,
+                "over_range_samples": 0,
+                "total_samples": 118800
+              },
+              "file": "canora-fp32-beatriz/pt-BR/08-s1.35.mp3",
+              "leading_silence_s": 0.15683333333333332,
+              "trailing_silence_s": 0.30333333333333334,
+              "peak_dbfs": -0.41589041605714744,
+              "transcript": "O aluguel do carro fica em R$2.450 por mês, com seguro incluso."
+            }
+          ]
+        }
+      ],
+      "voice": "beatriz",
+      "voice_file": "canora-portuguese/voices/beatriz.bin",
+      "voice_bytes": 522240,
+      "voice_sha256": "2de1d337b1c2083ce6f2968f25899b87e2f3befd7c13046d47b4b1fd23c6e783",
+      "voice_url": "https://huggingface.co/empiriolabsai/canora-portuguese/resolve/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/voices/beatriz.bin",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE",
+      "graph": "canora-portuguese/onnx/model.onnx",
+      "publisher_grade": null,
+      "reference": true,
+      "locale": "pt-BR",
+      "espeak_voice": "pt-br",
+      "host_load_average": [
+        10.8583984375,
+        12.78076171875,
+        9.48193359375
+      ]
+    }
+  ]
+}

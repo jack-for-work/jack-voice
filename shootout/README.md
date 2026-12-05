@@ -9,7 +9,7 @@ The page uses relative audio paths and works offline.
 [V1](prompts.json) keeps the 30 software-development prompts byte-for-byte
 from the first TTS spike. [V2](prompts-v2.json) contains the 30 invented
 everyday-work prompts supplied for the follow-up. The listening page starts
-with the pronunciation lexicon, then shows speaking speed, v2 and v1. English
+with the male-voice comparison, then shows the lexicon, speaking speed, v2 and v1. English
 ZONOS uses the same PTQ, KEEP-2 and speaker-encoder files,
 Savannah reference codes, seed 42 and portable audio.cpp release. [#4973](https://github.com/jack-for-work/apps/issues/4973)
 · [Original prompt fixture and benchmark](https://github.com/jack-for-work/apps/tree/e8d546df3e6ec4d8c4b0d0a06f83a87c2526e1a3/.spike/4869)
@@ -179,6 +179,29 @@ The round writes [measurements-speed.json](measurements-speed.json) and
 benchmark use `benchmark.py --speed 1.15` with its usual arguments. The
 default is `1.0`. Other rates get their own run directory and, by default,
 their own sample directory.
+
+## Male-voice round
+
+Run from `shootout/` with the pinned environment and `scope` wrapper above.
+The harness runs v2 prompts 02, 05 and 08 for each voice on FP32 graphs at
+the locale's Normal speed. It enables the lexicon on each prompt and adds
+span routing where v2 marks the prompt as mixed. English uses eSpeak
+`en-us`, with `en-gb` for `bm_george`. The graph files and individual voice
+files are verified against [models.json](models.json).
+[D1508](https://github.com/jack-for-work/apps/issues/693#issuecomment-7445472380)
+
+```bash
+male_dir="$run_dir/male-voices"
+scope 600 "$run_dir/venv/bin/python" male_voice_round.py --scratch "$male_dir"
+scope 480 "$run_dir/venv/bin/python" male_voice_round.py --scratch "$male_dir" --audit-only
+python3 publish.py
+```
+
+The harness renders three passes, saves the third pass as MP3, and checks
+the float waveform in all three passes before PCM conversion. The audit
+adds a Whisper transcript for each published clip. Use `--resume` with the
+same scratch and output paths to reuse completed voices after an interruption.
+[Male-voice measurements](measurements-male-voices.json)
 
 ## Norwegian pronunciation lexicon
 
