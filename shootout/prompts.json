@@ -1,0 +1,38 @@
+{
+  "en": [
+    "I reviewed the changes and found one issue. I’ll update the plan and run the tests again.",
+    "We should fix the CI pipeline before release.",
+    "I’ll check the pull request before the deploy.",
+    "The report is ready. You can open it in the side panel.",
+    "The build failed at 3:45 p.m. with exit code 2.",
+    "I’m checking the logs. Give me a moment.",
+    "The new API reduced latency by 12.5 percent.",
+    "Should we rebase, or keep the merge commit?",
+    "I found the cause. Vi må fikse testen.",
+    "The HTTPS request times out when the VPN reconnects."
+  ],
+  "nb-NO": [
+    "Jeg har gått gjennom endringene og funnet ett problem. Jeg oppdaterer planen og kjører testene på nytt.",
+    "Vi må fikse the CI pipeline før release.",
+    "Jeg sjekker pull requesten før vi kjører deploy.",
+    "Rapporten er klar. Du kan åpne den i sidepanelet.",
+    "Bygget feilet klokken 15.45 med feilkode 2.",
+    "Jeg sjekker loggene. Gi meg et øyeblikk.",
+    "Det nye API-et reduserte ventetiden med 12,5 prosent.",
+    "Skal vi kjøre rebase eller beholde merge-commiten?",
+    "Jeg fant årsaken. We need to rerun the tests.",
+    "HTTPS-forespørselen stopper når VPN-et kobler til på nytt."
+  ],
+  "pt-BR": [
+    "Revisei as alterações e encontrei um problema. Vou atualizar o plano e executar os testes de novo.",
+    "Precisamos revisar o pull request antes do deploy.",
+    "Vamos corrigir o pipeline de CI antes da próxima release.",
+    "O relatório está pronto. Você pode abrir no painel lateral.",
+    "A compilação falhou às 15h45 com o código de saída 2.",
+    "Estou verificando os logs. Só um instante.",
+    "A nova API reduziu a latência em 12,5 por cento.",
+    "Devemos fazer o rebase ou manter o commit de merge?",
+    "Encontrei a causa. We need to rerun the tests.",
+    "A requisição HTTPS expira quando a VPN se reconecta."
+  ]
+}

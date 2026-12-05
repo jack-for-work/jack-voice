@@ -1,0 +1,181 @@
+# Brainstorm voice shootout
+
+Run the phase 1 CPU comparison from this directory. The published evidence is in
+[RESULTS.md](RESULTS.md) and [measurements.json](measurements.json). Open
+[listen/index.html](listen/index.html) from a local clone to compare the MP3s.
+The page uses relative audio paths and works offline.
+
+The 30 prompts are byte-for-byte from the first TTS spike. English ZONOS uses
+the same PTQ, KEEP-2 and speaker-encoder files, Savannah reference codes, seed
+42 and portable audio.cpp release. [#4973](https://github.com/jack-for-work/apps/issues/4973)
+· [Original prompt fixture and benchmark](https://github.com/jack-for-work/apps/tree/e8d546df3e6ec4d8c4b0d0a06f83a87c2526e1a3/.spike/4869)
+· [D1501](https://github.com/jack-for-work/apps/issues/693#issuecomment-7440727150)
+· [D1502](https://github.com/jack-for-work/apps/issues/693#issuecomment-7441061712)
+
+## Pins
+
+- [models.json](models.json) records the exact revision, byte count, SHA-256,
+  and licence source for every weight, voice, reference clip and companion
+  file. The harness verifies bytes before use. The Bokmål reference is row 4
+  of the NbAiLab LibriVox dataset at the pinned revision, from L1 narrator
+  Kathrine Engan in *De tolv vildænder*. The signed CDN URL changes. The
+  harness checks the row ID, revision and file hash. The pinned encoder
+  generated the 192-float speaker embedding on cc-jack with SHA-256
+  `313af5c441ee323b753d2fde8ea617889742ed48350b2e67a39f6625ca53301c`.
+  [NbAiLab dataset and CC0 licence](https://huggingface.co/datasets/NbAiLab/nb-librivox/blob/2b3cbf4e20a393d845ab5234dfc1a6867299aa5c/README.md)
+- [Audio.cpp v0.9.7](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.7),
+  commit `b913f2e4cfc731eb97712af5545d80f3dbd68cad`. The Linux asset
+  `audio-v0.9.7-bin-ubuntu-x64-cpu-portable.tar.gz` has SHA-256
+  `32b0e038296de3ebc4aff83d8b24d8cea4f620c9a7420cfacf1914895d7027f5`.
+  The Intel macOS asset `audio-v0.9.7-bin-macos-x64-metal.tar.gz` from the
+  prior spike has SHA-256
+  `0f9a802e43ac100f62704e50858c2d1373b4e7d4803c0f1f7cbdc3485ae3779c`.
+- [Zyphra textnorm v0.3.2](https://github.com/Zyphra/zyphra-textnorm/tree/bc3157c0e213bed7ee608c36c4e102f76994383b),
+  commit `bc3157c0e213bed7ee608c36c4e102f76994383b`. Build its checked-in
+  `normalize` example with Cargo.lock, Rust 1.100.0 and the three language
+  features below. The local executable SHA-256 was
+  `5404ce8ae39d86fddc471854a76be3ff70839d2cc328985ab5fc20d012260015`.
+  A debug binary checksum can differ with the build path.
+- [Python wheel lock for cc-jack](pins/python-linux-x64.txt) includes
+  Python bindings for GPL Piper 1.9.0 and Phonon 0.8.1, ONNX Runtime 1.23.2,
+  NumPy 2.3.5 and their
+  transitive pins. The run used CPython 3.13.5. Piper used the eSpeak NG bridge
+  and data bundled in its wheel. The other phoneme front ends used Debian
+  eSpeak NG 1.52.0+dfsg-5. Debian FFmpeg 7.1.5-0+deb13u1 encoded mono 64 kb/s MP3.
+  [Debian audio package SHA-256](pins/debian-audio.sha256)
+
+## Reproduce on Linux
+
+Use a separate scratch directory for runtime tools, model downloads and logs.
+Commands below assume `python3.13`, `uv`, `gh`, `cargo`, and the pinned
+FFmpeg and eSpeak NG packages are available. A checkout-local extraction of
+the Debian packages also works. In that case point `--ffmpeg` and
+`--espeak` at the extracted executables and export `LD_LIBRARY_PATH` for the
+extracted dependencies and `ESPEAK_DATA_PATH` for the extracted data directory.
+
+```bash
+export run_dir="$(realpath -m ../.scratch/4973)"
+mkdir -p "$run_dir/audio"
+scope() {
+  systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 \
+    -p OOMPolicy=continue sh -c '
+      cg=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)
+      timeout -k 5 "$0" "$@"
+      rc=$?
+      cat "$cg/memory.peak" "$cg/memory.events"
+      exit "$rc"
+    ' "$@"
+}
+archive=audio-v0.9.7-bin-ubuntu-x64-cpu-portable.tar.gz
+scope 300 gh release download v0.9.7 -R 0xShug0/audio.cpp -p "$archive" -D "$run_dir/audio"
+(cd "$run_dir/audio" && printf '%s  %s\n' \
+  32b0e038296de3ebc4aff83d8b24d8cea4f620c9a7420cfacf1914895d7027f5 \
+  "$archive" | sha256sum -c && scope 120 tar -xf "$archive")
+scope 180 git clone --branch v0.3.2 --depth 1 https://github.com/Zyphra/zyphra-textnorm.git "$run_dir/textnorm"
+test "$(git -C "$run_dir/textnorm" rev-parse HEAD)" = bc3157c0e213bed7ee608c36c4e102f76994383b
+(cd "$run_dir/textnorm" && scope 600 cargo build --locked --jobs 4 \
+  --example normalize --no-default-features --features lang-en,lang-nb,lang-pt,prepass)
+uv venv --python 3.13 "$run_dir/venv"
+scope 600 uv pip install --python "$run_dir/venv/bin/python" --require-hashes \
+  -r pins/python-linux-x64.txt
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=4 PYTHONDONTWRITEBYTECODE=1
+scope 1800 "$run_dir/venv/bin/python" run_serial.py --scratch "$run_dir" \
+  --audio-bin "$run_dir/audio" --textnorm "$run_dir/textnorm/target/debug/examples/normalize"
+python3 publish.py "$run_dir/runs"
+```
+
+Run a subset with `--group piper` or `--only piper-vox:nb-NO`. Model files
+are removed once their last selected configuration finishes successfully.
+The largest concurrently used model bundle in this comparison is about
+1.16 GB. Failed runs keep their logs and verified downloads for diagnosis. Pass
+`--resume` with the same scratch directory to continue after the last recorded take.
+The native HTTP server listens on loopback on an ephemeral port and the
+harness only terminates the server PID it started. The Linux RSS code reads
+the kernel's high-water mark for that PID. The macOS Intel run needs a macOS
+RSS collector before comparing ZONOS memory to this table.
+
+## Measurements
+
+Each row starts a fresh model process or creates a fresh session after the
+verified download. File verification can warm the OS page cache. Load is
+launch to HTTP ready for audio.cpp and imports plus session and voice
+initialization for ONNX runners. Peak RSS is the measured process's high-water
+mark through the three prompt-01 repetitions. Audio encoding occurs outside
+those measurements. For ZONOS the RSS comes from the server process and the
+separately invoked normalizer is outside its peak RSS. The ONNX process peak
+includes its Python harness.
+
+Download counts the weights, selected voice assets and model configuration
+needed by each row. It excludes engine executables and the downloaded Canora and Supertonic frontend code.
+Kitten's download includes each selected locale's full stock voice pack.
+ZONOS Bokmål counts the incoming reference MP3. Speaker encoding is a one-time
+preparation step before server launch.
+
+TTFA is elapsed from the harness request to the first 16-bit PCM, including
+leading silence and front-end work. For Piper, Canora, Kokoro and Kitten the first PCM block contains the first
+complete sentence. Supertonic returns the whole request. Phonon streams
+native PCM chunks via its Rust binding. RTF divides elapsed to the last PCM
+byte by generated audio duration and excludes model load. Localized ZONOS
+times include the external debug normalizer's process startup and normalization
+per request. The samples record the exact normalized strings to distinguish
+that route from the original English baseline. The table reports the median
+of three prompt-01 takes. Sample 01 uses take 3, and the remaining prompts
+each use one take. Piper inference can vary with ONNX sampling.
+
+## Language spans
+
+The detector in [frontend.py](frontend.py) uses a longest-first fixture
+wordlist. It preserves the original sequence and routes English jargon,
+initialisms and the English sentence to US English. All other spans use the
+reply locale. The same voice receives every span's phones within a sentence.
+Sentence boundaries are kept for chunk delivery. The splitter keeps the
+Bokmål endings in `requesten`, `commiten` and `VPN-et` and joins them to the
+English stems. The unstressed eSpeak `nb` endings follow `testen` and
+`huset`. The first block of `HTTPS-forespørselen` is English and the second
+block is Bokmål. The hyphen adds no phoneme. In routed spans, eSpeak reads
+CI, HTTPS and VPN as explicit English letter names.
+
+| Locale | Prompt | Spans routed to English |
+| --- | --- | --- |
+| nb-NO | 02 | the CI pipeline, release |
+| nb-NO | 03 | pull request, deploy |
+| nb-NO | 08 | rebase, merge-commit |
+| nb-NO | 09 | We need to rerun the tests |
+| nb-NO | 10 | HTTPS, VPN |
+| pt-BR | 02 | pull request, deploy |
+| pt-BR | 03 | pipeline, CI, release |
+| pt-BR | 08 | rebase, commit, merge |
+| pt-BR | 09 | We need to rerun the tests |
+| pt-BR | 10 | HTTPS, VPN |
+
+The baseline picks one phonemizer locale throughout the reply. The source
+punctuation can split sentences and eSpeak may apply its own dictionary
+rules. The Canora baseline uses the publisher's pinned normalization and
+eSpeak front end. Kokoro and Kitten use the harness eSpeak front end for
+both English and Portuguese, including the English comparison. Kitten's
+published English front end also has a Misaki G2P route, which was outside
+the measured configuration. The logs record resulting phones and symbols
+absent from each synthesis vocabulary. A supported ID can still have weak
+training coverage in a given locale.
+
+Phonon and Supertonic also accept text tokens through their own front ends.
+Supertonic uses 8 denoising steps and speed 1.05 in this run. Its M1 voice is
+fixed across English and Portuguese.
+
+ZONOS uses SuperBPE over text and has no input for language-tagged spans or
+arbitrary IPA in the pinned runtime. Its non-English takes use the vendor
+normalizer and the matched reference with the complete text. The listening
+page marks routed takes as unavailable for the text-only models.
+
+## Speech-recognition spot check
+
+The optional diagnostic uses the same multilingual Whisper base checkpoint
+as the first spike. Install `faster-whisper==1.2.1` and
+`ctranslate2==4.9.2` into the harness environment under the same `scope`
+wrapper. Run `scope 280 "$run_dir/venv/bin/python" spot_check.py "$run_dir"`.
+The script decodes MP3 with FFmpeg and passes mono 16 kHz PCM to Whisper.
+It uses CPU int8, four threads, beam size 1 and the selected reply locale.
+The [Whisper pin](pins/whisper.json) records the model and its MIT licence.
+The diagnostic checks selected prompts for recognizable words. Native
+listeners assess accent, voice quality and acceptance of the five mixed
+prompts.

@@ -1,0 +1,944 @@
+{
+  "files": {
+    "ZONOS3-Mini/gguf/backbone-ptq.gguf": {
+      "url": "https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/2921b8821772b0bd10a04456863d21abf9d2f283/gguf/backbone-ptq.gguf",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Zyphra/ZONOS3-Mini/blob/2921b8821772b0bd10a04456863d21abf9d2f283/README.md",
+      "bytes": 663150624,
+      "sha256": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec"
+    },
+    "ZONOS3-Mini/gguf/zac-keep2.gguf": {
+      "url": "https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/2921b8821772b0bd10a04456863d21abf9d2f283/gguf/zac-keep2.gguf",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Zyphra/ZONOS3-Mini/blob/2921b8821772b0bd10a04456863d21abf9d2f283/README.md",
+      "bytes": 452325440,
+      "sha256": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
+    },
+    "ZONOS3-Mini/gguf/spk-encoder.gguf": {
+      "url": "https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/2921b8821772b0bd10a04456863d21abf9d2f283/gguf/spk-encoder.gguf",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Zyphra/ZONOS3-Mini/blob/2921b8821772b0bd10a04456863d21abf9d2f283/README.md",
+      "bytes": 45385728,
+      "sha256": "9539f340b70be246005403b9c254732e180e85e0b3c57fb1973f0d6bc6c59bdc"
+    },
+    "ZONOS3-Mini/gguf/voices/English/Savannah_en-American_F_1.codes.npy": {
+      "url": "https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/2921b8821772b0bd10a04456863d21abf9d2f283/gguf/voices/English/Savannah_en-American_F_1.codes.npy",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Zyphra/ZONOS3-Mini/blob/2921b8821772b0bd10a04456863d21abf9d2f283/README.md",
+      "bytes": 6968,
+      "sha256": "f6e450fea8fa521c6be32b64fc61f48d6f9fd8301fe5759abd2315ce6ac946fb"
+    },
+    "ZONOS3-Mini/gguf/voices/Portuguese/Thiago_pt_M_1.codes.npy": {
+      "url": "https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/2921b8821772b0bd10a04456863d21abf9d2f283/gguf/voices/Portuguese/Thiago_pt_M_1.codes.npy",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Zyphra/ZONOS3-Mini/blob/2921b8821772b0bd10a04456863d21abf9d2f283/README.md",
+      "bytes": 8848,
+      "sha256": "b63efbc88127b88ad89740eed377a0f1600c4e2ae0deb030e574f8b7b9c6c667"
+    },
+    "nb-librivox/nb-librivox-004.mp3": {
+      "url": "https://datasets-server.huggingface.co/rows?dataset=NbAiLab%2Fnb-librivox&config=default&split=train&offset=4&length=1",
+      "asset_revision": "2b3cbf4e20a393d845ab5234dfc1a6867299aa5c",
+      "asset_id": "skandinaviskaeventyr_05_various_128kb_004",
+      "role": "reference",
+      "bytes": 55533,
+      "sha256": "78f1c93395fe03f7313c2b9ffe8d55b7b24d201a59272416e0c8f5fff5efae85",
+      "license": "CC0-1.0",
+      "license_url": "https://huggingface.co/datasets/NbAiLab/nb-librivox/blob/2b3cbf4e20a393d845ab5234dfc1a6867299aa5c/README.md"
+    },
+    "piper-voices/en/en_US/kathleen/medium/en_US-kathleen-medium.onnx": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0e65c26a78e9a841beb05f417d0240aca74d38cb/en/en_US/kathleen/medium/en_US-kathleen-medium.onnx",
+      "role": "weights and voice",
+      "license": "MIT (catalogue)",
+      "license_url": "https://huggingface.co/rhasspy/piper-voices/blob/0e65c26a78e9a841beb05f417d0240aca74d38cb/en/en_US/kathleen/medium/MODEL_CARD",
+      "bytes": 63221984,
+      "sha256": "173115e17ff8efb7aa895a4957fb0bccf7c6d9048d82f8c5821902a68f959cc3"
+    },
+    "piper-voices/en/en_US/kathleen/medium/en_US-kathleen-medium.onnx.json": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0e65c26a78e9a841beb05f417d0240aca74d38cb/en/en_US/kathleen/medium/en_US-kathleen-medium.onnx.json",
+      "role": "frontend config",
+      "license": "MIT (catalogue)",
+      "license_url": "https://huggingface.co/rhasspy/piper-voices/blob/0e65c26a78e9a841beb05f417d0240aca74d38cb/README.md",
+      "bytes": 6285,
+      "sha256": "9cb87b28715abfe6d73a70df52283fe29849950ecce74d2c36556db91d93c124"
+    },
+    "nb_NO-vox-medium/nb_NO-vox-medium.onnx": {
+      "url": "https://huggingface.co/rasmusjs/nb_NO-vox-medium/resolve/a36ead8f7c914289997e5681a6bbf1386887efab/nb_NO-vox-medium.onnx",
+      "role": "weights and voice",
+      "license": "CC0-1.0",
+      "license_url": "https://huggingface.co/rasmusjs/nb_NO-vox-medium/blob/a36ead8f7c914289997e5681a6bbf1386887efab/README.md",
+      "bytes": 63516050,
+      "sha256": "84efefd38150d87b1d81185a50874d0279d19dd8d1260b7db40091e9b11c5c1f"
+    },
+    "nb_NO-vox-medium/nb_NO-vox-medium.onnx.json": {
+      "url": "https://huggingface.co/rasmusjs/nb_NO-vox-medium/resolve/a36ead8f7c914289997e5681a6bbf1386887efab/nb_NO-vox-medium.onnx.json",
+      "role": "frontend config",
+      "license": "CC0-1.0",
+      "license_url": "https://huggingface.co/rasmusjs/nb_NO-vox-medium/blob/a36ead8f7c914289997e5681a6bbf1386887efab/README.md",
+      "bytes": 4742,
+      "sha256": "1b6ca6624bf09b80733f6115c1f15e87154231fbc76d3d18de71ce0f523a49ca"
+    },
+    "piper-voices/no/no_NO/talesyntese/medium/no_NO-talesyntese-medium.onnx": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0e65c26a78e9a841beb05f417d0240aca74d38cb/no/no_NO/talesyntese/medium/no_NO-talesyntese-medium.onnx",
+      "role": "weights and voice",
+      "license": "MIT (catalogue)",
+      "license_url": "https://huggingface.co/rhasspy/piper-voices/blob/0e65c26a78e9a841beb05f417d0240aca74d38cb/no/no_NO/talesyntese/medium/MODEL_CARD",
+      "bytes": 63221984,
+      "sha256": "f5f33d4e2a67cbef7cc5bab6d4b773a815e6a5cb02438509ea9b7493696f539f"
+    },
+    "piper-voices/no/no_NO/talesyntese/medium/no_NO-talesyntese-medium.onnx.json": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0e65c26a78e9a841beb05f417d0240aca74d38cb/no/no_NO/talesyntese/medium/no_NO-talesyntese-medium.onnx.json",
+      "role": "frontend config",
+      "license": "MIT (catalogue)",
+      "license_url": "https://huggingface.co/rhasspy/piper-voices/blob/0e65c26a78e9a841beb05f417d0240aca74d38cb/README.md",
+      "bytes": 6256,
+      "sha256": "373bcab7364e99f8ab9d4ffc79dfb7599171000e62c010d4354a3268bd2d404c"
+    },
+    "piper-voices/no/no_NO/nvcc/medium/no_NO-nvcc-medium.onnx": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0e65c26a78e9a841beb05f417d0240aca74d38cb/no/no_NO/nvcc/medium/no_NO-nvcc-medium.onnx",
+      "role": "weights and voice",
+      "license": "MIT (catalogue)",
+      "license_url": "https://huggingface.co/rhasspy/piper-voices/blob/0e65c26a78e9a841beb05f417d0240aca74d38cb/no/no_NO/nvcc/medium/MODEL_CARD",
+      "bytes": 76770227,
+      "sha256": "3f51702946d9544898440a1a66906155661a9d680ee103130ff68f73360b512e"
+    },
+    "piper-voices/no/no_NO/nvcc/medium/no_NO-nvcc-medium.onnx.json": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0e65c26a78e9a841beb05f417d0240aca74d38cb/no/no_NO/nvcc/medium/no_NO-nvcc-medium.onnx.json",
+      "role": "frontend config",
+      "license": "MIT (catalogue)",
+      "license_url": "https://huggingface.co/rhasspy/piper-voices/blob/0e65c26a78e9a841beb05f417d0240aca74d38cb/README.md",
+      "bytes": 5397,
+      "sha256": "98410e911e5a9076ac4677a79b08b20f98c54f550c4388e29978f6bafa32b83d"
+    },
+    "piper-voices/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0e65c26a78e9a841beb05f417d0240aca74d38cb/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx",
+      "role": "weights and voice",
+      "license": "MIT (catalogue)",
+      "license_url": "https://huggingface.co/rhasspy/piper-voices/blob/0e65c26a78e9a841beb05f417d0240aca74d38cb/pt/pt_BR/cadu/medium/MODEL_CARD",
+      "bytes": 63221984,
+      "sha256": "d5a662e3f606d5a49dd29ba9ce90c304ae45dd9543f8b0c773bcb0de282499de"
+    },
+    "piper-voices/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0e65c26a78e9a841beb05f417d0240aca74d38cb/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json",
+      "role": "frontend config",
+      "license": "MIT (catalogue)",
+      "license_url": "https://huggingface.co/rhasspy/piper-voices/blob/0e65c26a78e9a841beb05f417d0240aca74d38cb/README.md",
+      "bytes": 6256,
+      "sha256": "28c27ae86debf5e304176c5be533bbb3a483e456f42272eeb7dbfede48dae741"
+    },
+    "piper-voices/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0e65c26a78e9a841beb05f417d0240aca74d38cb/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx",
+      "role": "weights and voice",
+      "license": "MIT (catalogue)",
+      "license_url": "https://huggingface.co/rhasspy/piper-voices/blob/0e65c26a78e9a841beb05f417d0240aca74d38cb/pt/pt_BR/faber/medium/MODEL_CARD",
+      "bytes": 63221984,
+      "sha256": "75e913eb463db0b6ac7ddf68d3e4c9ac19ace36dc3b710a81039b448352b8ffc"
+    },
+    "piper-voices/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0e65c26a78e9a841beb05f417d0240aca74d38cb/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json",
+      "role": "frontend config",
+      "license": "MIT (catalogue)",
+      "license_url": "https://huggingface.co/rhasspy/piper-voices/blob/0e65c26a78e9a841beb05f417d0240aca74d38cb/README.md",
+      "bytes": 6257,
+      "sha256": "6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261"
+    },
+    "piper-voices/pt/pt_BR/jeff/medium/pt_BR-jeff-medium.onnx": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0e65c26a78e9a841beb05f417d0240aca74d38cb/pt/pt_BR/jeff/medium/pt_BR-jeff-medium.onnx",
+      "role": "weights and voice",
+      "license": "MIT (catalogue)",
+      "license_url": "https://huggingface.co/rhasspy/piper-voices/blob/0e65c26a78e9a841beb05f417d0240aca74d38cb/pt/pt_BR/jeff/medium/MODEL_CARD",
+      "bytes": 63221984,
+      "sha256": "82ddcdb01a0342f078bd89ce2815eda27185818d15e15f06fb9a72ac3bce94e1"
+    },
+    "piper-voices/pt/pt_BR/jeff/medium/pt_BR-jeff-medium.onnx.json": {
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0e65c26a78e9a841beb05f417d0240aca74d38cb/pt/pt_BR/jeff/medium/pt_BR-jeff-medium.onnx.json",
+      "role": "frontend config",
+      "license": "MIT (catalogue)",
+      "license_url": "https://huggingface.co/rhasspy/piper-voices/blob/0e65c26a78e9a841beb05f417d0240aca74d38cb/README.md",
+      "bytes": 6256,
+      "sha256": "8dc6e33760a02bc217ae83f8a8ede973c08b0e46c240f48f7f9fb9f0dbe45e0b"
+    },
+    "Kokoro-82M-v1.0-ONNX/onnx/model_quantized.onnx": {
+      "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model_quantized.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "bytes": 92361116,
+      "sha256": "fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478"
+    },
+    "Kokoro-82M-v1.0-ONNX/voices/af_heart.bin": {
+      "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_heart.bin",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "bytes": 522240,
+      "sha256": "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b"
+    },
+    "Kokoro-82M-v1.0-ONNX/voices/pf_dora.bin": {
+      "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/pf_dora.bin",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "bytes": 522240,
+      "sha256": "3da7b5b2d91847ebf5646f57631af6ececae3c29a89cd300f06edf9aa6cfe9ee"
+    },
+    "Kokoro-82M-v1.0-ONNX/voices/pm_alex.bin": {
+      "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/pm_alex.bin",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "bytes": 522240,
+      "sha256": "0175c753f59c54e7fd5a995bedef0c5ff2fb67e0043dd3dcb2ae74ec2acbeb2a"
+    },
+    "Kokoro-82M-v1.0-ONNX/voices/pm_santa.bin": {
+      "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/pm_santa.bin",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "bytes": 522240,
+      "sha256": "8b012db3185778afe2e45a62cbad69db73021774fe68dda634bcc748a982eede"
+    },
+    "canora-norwegian/onnx/model_quantized.onnx": {
+      "url": "https://huggingface.co/empiriolabsai/canora-norwegian/resolve/1beb26bfd5ed3669614e02c874ac1d5209225490/onnx/model_quantized.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE",
+      "bytes": 114660750,
+      "sha256": "2e3b14ecd6e6919ef95f6b20324cdf0610ebaadad5838a01f108f47e5e8f731d"
+    },
+    "canora-norwegian/config.json": {
+      "url": "https://huggingface.co/empiriolabsai/canora-norwegian/resolve/1beb26bfd5ed3669614e02c874ac1d5209225490/config.json",
+      "role": "frontend config",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE",
+      "bytes": 2542,
+      "sha256": "e4da95d48ae0f937adeda8dd99a804941913327e6d7607a7a15de11abb69a120"
+    },
+    "canora-norwegian/g2p_no.py": {
+      "url": "https://huggingface.co/empiriolabsai/canora-norwegian/resolve/1beb26bfd5ed3669614e02c874ac1d5209225490/g2p_no.py",
+      "role": "G2P",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE",
+      "bytes": 32831,
+      "sha256": "cca76faefc3206762d9ac66d18115972ab4753e690c42ca630995e83a9fa4adf"
+    },
+    "canora-norwegian/voices/ingrid.bin": {
+      "url": "https://huggingface.co/empiriolabsai/canora-norwegian/resolve/1beb26bfd5ed3669614e02c874ac1d5209225490/voices/ingrid.bin",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE",
+      "bytes": 522240,
+      "sha256": "958604037ab55a023be954f40d11a214cad227fa52342309da9632f61eb554c5"
+    },
+    "canora-norwegian/voices/lars.bin": {
+      "url": "https://huggingface.co/empiriolabsai/canora-norwegian/resolve/1beb26bfd5ed3669614e02c874ac1d5209225490/voices/lars.bin",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE",
+      "bytes": 522240,
+      "sha256": "0c178596a1412713f012d663a11ac8359d8c80975268682dc4b0b1210a5362b6"
+    },
+    "canora-portuguese/onnx/model_quantized.onnx": {
+      "url": "https://huggingface.co/empiriolabsai/canora-portuguese/resolve/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/onnx/model_quantized.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE",
+      "bytes": 114660749,
+      "sha256": "4ddad42ce656c4f20cb380bc600dc5cbe3083fa49fae126aa1e23d219fe70ab6"
+    },
+    "canora-portuguese/config.json": {
+      "url": "https://huggingface.co/empiriolabsai/canora-portuguese/resolve/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/config.json",
+      "role": "frontend config",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE",
+      "bytes": 2542,
+      "sha256": "e4da95d48ae0f937adeda8dd99a804941913327e6d7607a7a15de11abb69a120"
+    },
+    "canora-portuguese/g2p_pt.py": {
+      "url": "https://huggingface.co/empiriolabsai/canora-portuguese/resolve/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/g2p_pt.py",
+      "role": "G2P",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE",
+      "bytes": 74299,
+      "sha256": "bd9988877cd638589e689cb5ae92d4b86fb529e6f34ebfc588f1e94b6f68d117"
+    },
+    "canora-portuguese/voices/beatriz.bin": {
+      "url": "https://huggingface.co/empiriolabsai/canora-portuguese/resolve/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/voices/beatriz.bin",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE",
+      "bytes": 522240,
+      "sha256": "2de1d337b1c2083ce6f2968f25899b87e2f3befd7c13046d47b4b1fd23c6e783"
+    },
+    "canora-portuguese/voices/rafael.bin": {
+      "url": "https://huggingface.co/empiriolabsai/canora-portuguese/resolve/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/voices/rafael.bin",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE",
+      "bytes": 522240,
+      "sha256": "124e865dee641d8887094fe7ecc1c043e0ee8b38341290a3bb12329902a61a23"
+    },
+    "kitten-tts-2-mini/kitten_tts_2_mini_int4.onnx": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/8e89ae2a718ee4bb893c67d67657e520e6112faf/kitten_tts_2_mini_int4.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-mini/blob/8e89ae2a718ee4bb893c67d67657e520e6112faf/README.md",
+      "bytes": 47468831,
+      "sha256": "1b81e037d2381934d1c3d13dd63b5cbf7243cf78273d4135b5aa7288ff93d2a8"
+    },
+    "kitten-tts-2-mini/vocab.json": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/8e89ae2a718ee4bb893c67d67657e520e6112faf/vocab.json",
+      "role": "frontend config",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-mini/blob/8e89ae2a718ee4bb893c67d67657e520e6112faf/README.md",
+      "bytes": 1324,
+      "sha256": "b007200ac2a7973ac25c509f8346815076b9d9f33758cb0bfe4de99e2f58f851"
+    },
+    "kitten-tts-2-mini/voices_en.npz": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/8e89ae2a718ee4bb893c67d67657e520e6112faf/voices_en.npz",
+      "role": "voice pack",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-mini/blob/8e89ae2a718ee4bb893c67d67657e520e6112faf/README.md",
+      "bytes": 5747328,
+      "sha256": "5c18573d075f53f6f218c2056dfc84ad10e976e81e23d55e5a7a6adc6e9135a4"
+    },
+    "kitten-tts-2-mini/voices_pt.npz": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/8e89ae2a718ee4bb893c67d67657e520e6112faf/voices_pt.npz",
+      "role": "voice pack",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-mini/blob/8e89ae2a718ee4bb893c67d67657e520e6112faf/README.md",
+      "bytes": 6792306,
+      "sha256": "83dc34bca3e2c454548d8d63cda7830aa22748cc1a0643fa5bdac445fe8f4f57"
+    },
+    "Kokoro-82M-v1.0-ONNX/tokenizer.json": {
+      "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer.json",
+      "role": "frontend config",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "bytes": 3497,
+      "sha256": "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34"
+    },
+    "kitten-tts-2-nano/vocab.json": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-nano/resolve/0843ae614780b04e4260c91b601e374c4b81250d/vocab.json",
+      "role": "frontend config",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-nano/blob/0843ae614780b04e4260c91b601e374c4b81250d/README.md#license",
+      "bytes": 1313,
+      "sha256": "f96ba7baac25095152c28d9d23bca33685cd7411aad802f9fb1c9a3d2b06d046"
+    },
+    "kitten-tts-2-nano/kitten_tts_2_nano_en_int4.onnx": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-nano/resolve/0843ae614780b04e4260c91b601e374c4b81250d/kitten_tts_2_nano_en_int4.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-nano/blob/0843ae614780b04e4260c91b601e374c4b81250d/README.md#license",
+      "bytes": 8832023,
+      "sha256": "f6a5c905c0cdc079c224dd569e934dd7aa1a3fd10b045624b34d3128779c21c2"
+    },
+    "kitten-tts-2-nano/voices_en.npz": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-nano/resolve/0843ae614780b04e4260c91b601e374c4b81250d/voices_en.npz",
+      "role": "voice pack",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-nano/blob/0843ae614780b04e4260c91b601e374c4b81250d/README.md#license",
+      "bytes": 5224846,
+      "sha256": "8dd673489b0130f23dd32d8c8b7cd49cf454cad029eaa6f0cd8c0f386c374e3e"
+    },
+    "kitten-tts-2-nano/kitten_tts_2_nano_pt_int4.onnx": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-nano/resolve/0843ae614780b04e4260c91b601e374c4b81250d/kitten_tts_2_nano_pt_int4.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-nano/blob/0843ae614780b04e4260c91b601e374c4b81250d/README.md#license",
+      "bytes": 8832665,
+      "sha256": "5597ba35140af6742793b05be460818bf88782bb6590ed22e7c944b92017436b"
+    },
+    "kitten-tts-2-nano/voices_pt.npz": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-nano/resolve/0843ae614780b04e4260c91b601e374c4b81250d/voices_pt.npz",
+      "role": "voice pack",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-nano/blob/0843ae614780b04e4260c91b601e374c4b81250d/README.md#license",
+      "bytes": 2089960,
+      "sha256": "080d85a7f4d3b3ab5deb83bd7f4ba3278ef040a0be86b743ca80ad4a9e277807"
+    },
+    "kitten-tts-2-pico/vocab.json": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-pico/resolve/a5632deac7d92f6178db814d933eba746a97f2dc/vocab.json",
+      "role": "frontend config",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-pico/blob/a5632deac7d92f6178db814d933eba746a97f2dc/README.md#license",
+      "bytes": 1313,
+      "sha256": "f96ba7baac25095152c28d9d23bca33685cd7411aad802f9fb1c9a3d2b06d046"
+    },
+    "kitten-tts-2-pico/kitten_tts_2_pico_en_int4.onnx": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-pico/resolve/a5632deac7d92f6178db814d933eba746a97f2dc/kitten_tts_2_pico_en_int4.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-pico/blob/a5632deac7d92f6178db814d933eba746a97f2dc/README.md#license",
+      "bytes": 3969655,
+      "sha256": "9751511ba5d5311dd8557967af92bf437f57dfe490bf8a2c135d8f85359b4f58"
+    },
+    "kitten-tts-2-pico/voices_en.npz": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-pico/resolve/a5632deac7d92f6178db814d933eba746a97f2dc/voices_en.npz",
+      "role": "voice pack",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-pico/blob/a5632deac7d92f6178db814d933eba746a97f2dc/README.md#license",
+      "bytes": 2089952,
+      "sha256": "48496124eef320b70ccf741d871e401889597d5e14e15e6b2116bdc6100f1a0c"
+    },
+    "kitten-tts-2-pico/kitten_tts_2_pico_pt_int4.onnx": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-pico/resolve/a5632deac7d92f6178db814d933eba746a97f2dc/kitten_tts_2_pico_pt_int4.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-pico/blob/a5632deac7d92f6178db814d933eba746a97f2dc/README.md#license",
+      "bytes": 3967605,
+      "sha256": "855485098ed1e5151109b6683358c2a1071308d57e98697a1415ba93a17eed2c"
+    },
+    "kitten-tts-2-pico/voices_pt.npz": {
+      "url": "https://huggingface.co/KittenML/kitten-tts-2-pico/resolve/a5632deac7d92f6178db814d933eba746a97f2dc/voices_pt.npz",
+      "role": "voice pack",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/KittenML/kitten-tts-2-pico/blob/a5632deac7d92f6178db814d933eba746a97f2dc/README.md#license",
+      "bytes": 2089960,
+      "sha256": "8fcc5244c6e9a6ba48e7c80bf2de490203b75729f2e905abaabce95d74f36ad7"
+    },
+    "canora-norwegian/onnx/model.onnx": {
+      "url": "https://huggingface.co/empiriolabsai/canora-norwegian/resolve/1beb26bfd5ed3669614e02c874ac1d5209225490/onnx/model.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE",
+      "bytes": 325500111,
+      "sha256": "5cec17e523ba1c38da6a159da74313e1f3b41294dc4aa259f278aa37919e581d"
+    },
+    "canora-portuguese/onnx/model.onnx": {
+      "url": "https://huggingface.co/empiriolabsai/canora-portuguese/resolve/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/onnx/model.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE",
+      "bytes": 325500111,
+      "sha256": "b0c55f6b4125b551159bc13b6d27a31750f670392dacf0c7e829b1a7b304d1c7"
+    },
+    "Kokoro-82M-v1.0-ONNX/onnx/model.onnx": {
+      "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "bytes": 325532232,
+      "sha256": "8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb"
+    },
+    "phonon-31m-en/model.q8.gguf": {
+      "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/8f7a37c94a4c58b04c8287300c53f11d2e208eae/model.q8.gguf",
+      "bytes": 64512352,
+      "sha256": "a7d9aad2cd6dc66473f24a08bc6d2939030ef4d751ef82349361fbef3272dbae",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/gradium/phonon-31m-en/blob/8f7a37c94a4c58b04c8287300c53f11d2e208eae/LICENSE"
+    },
+    "phonon-31m-en/default-voice.safetensors": {
+      "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/8f7a37c94a4c58b04c8287300c53f11d2e208eae/default-voice.safetensors",
+      "bytes": 256136,
+      "sha256": "dc537478eaadc1a5257fcda2e3501ab81e14c111a5d95a5838f350db2afd0f1a",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/gradium/phonon-31m-en/blob/8f7a37c94a4c58b04c8287300c53f11d2e208eae/LICENSE"
+    },
+    "phonon-31m-en/config.json": {
+      "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/8f7a37c94a4c58b04c8287300c53f11d2e208eae/config.json",
+      "bytes": 4634,
+      "sha256": "b5d0f88353638370d94035b7d73d7d6577c0554d78f8d7ecfd40490aae39ae85",
+      "role": "frontend config",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/gradium/phonon-31m-en/blob/8f7a37c94a4c58b04c8287300c53f11d2e208eae/LICENSE"
+    },
+    "phonon-31m-en/tokenizer.json": {
+      "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/8f7a37c94a4c58b04c8287300c53f11d2e208eae/tokenizer.json",
+      "bytes": 277967,
+      "sha256": "691a00068fa7b989f2f3e5ae5daa2d1a5bb319f2d5360deafcfb19a8bb6e7936",
+      "role": "frontend config",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/gradium/phonon-31m-en/blob/8f7a37c94a4c58b04c8287300c53f11d2e208eae/LICENSE"
+    },
+    "supertonic-3/onnx/duration_predictor.onnx": {
+      "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/duration_predictor.onnx",
+      "bytes": 3700147,
+      "sha256": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+      "role": "weights",
+      "license": "BigScience OpenRAIL-M",
+      "license_url": "https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE"
+    },
+    "supertonic-3/onnx/text_encoder.onnx": {
+      "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/text_encoder.onnx",
+      "bytes": 36416150,
+      "sha256": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+      "role": "weights",
+      "license": "BigScience OpenRAIL-M",
+      "license_url": "https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE"
+    },
+    "supertonic-3/onnx/vector_estimator.onnx": {
+      "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/vector_estimator.onnx",
+      "bytes": 256534781,
+      "sha256": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+      "role": "weights",
+      "license": "BigScience OpenRAIL-M",
+      "license_url": "https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE"
+    },
+    "supertonic-3/onnx/vocoder.onnx": {
+      "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/vocoder.onnx",
+      "bytes": 101424195,
+      "sha256": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba",
+      "role": "weights",
+      "license": "BigScience OpenRAIL-M",
+      "license_url": "https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE"
+    },
+    "supertonic-3/onnx/tts.json": {
+      "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/tts.json",
+      "bytes": 8253,
+      "sha256": "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09",
+      "role": "frontend config",
+      "license": "BigScience OpenRAIL-M",
+      "license_url": "https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE"
+    },
+    "supertonic-3/onnx/unicode_indexer.json": {
+      "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/unicode_indexer.json",
+      "bytes": 277676,
+      "sha256": "9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f",
+      "role": "frontend config",
+      "license": "BigScience OpenRAIL-M",
+      "license_url": "https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE"
+    },
+    "supertonic-3/voice_styles/M1.json": {
+      "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/M1.json",
+      "bytes": 291748,
+      "sha256": "e35604687f5d23694b8e91593a93eec0e4eca6c0b02bb8ed69139ab2ea6b0a5b",
+      "role": "voice",
+      "license": "BigScience OpenRAIL-M",
+      "license_url": "https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE"
+    },
+    "supertonic-3/helpers/supertonic_helper.py": {
+      "url": "https://raw.githubusercontent.com/supertone-inc/supertonic/1e9799e964ea4c0dad7cde993b65c3c813a7b373/py/helper.py",
+      "role": "runtime helper",
+      "license": "MIT",
+      "license_url": "https://github.com/supertone-inc/supertonic/blob/1e9799e964ea4c0dad7cde993b65c3c813a7b373/LICENSE",
+      "bytes": 15027,
+      "sha256": "b14b1da8a018aa4db6ca8cbb927c32590bfc889b49116ea344c56e8351d94279"
+    }
+  },
+  "candidates": {
+    "zonos-ptq:en": {
+      "name": "ZONOS3-Mini PTQ · Savannah",
+      "locale": "en",
+      "engine": "zonos",
+      "files": [
+        "ZONOS3-Mini/gguf/backbone-ptq.gguf",
+        "ZONOS3-Mini/gguf/zac-keep2.gguf",
+        "ZONOS3-Mini/gguf/spk-encoder.gguf",
+        "ZONOS3-Mini/gguf/voices/English/Savannah_en-American_F_1.codes.npy"
+      ],
+      "model": "ZONOS3-Mini/gguf/backbone-ptq.gguf",
+      "voice": "ZONOS3-Mini/gguf/voices/English/Savannah_en-American_F_1.codes.npy"
+    },
+    "zonos-ptq:nb-NO": {
+      "name": "ZONOS3-Mini PTQ · L1 Bokmål reference",
+      "locale": "nb-NO",
+      "engine": "zonos",
+      "files": [
+        "ZONOS3-Mini/gguf/backbone-ptq.gguf",
+        "ZONOS3-Mini/gguf/zac-keep2.gguf",
+        "ZONOS3-Mini/gguf/spk-encoder.gguf",
+        "nb-librivox/nb-librivox-004.mp3"
+      ],
+      "model": "ZONOS3-Mini/gguf/backbone-ptq.gguf",
+      "voice": "nb-librivox/nb-librivox-004.mp3"
+    },
+    "zonos-ptq:pt-BR": {
+      "name": "ZONOS3-Mini PTQ · Thiago",
+      "locale": "pt-BR",
+      "engine": "zonos",
+      "files": [
+        "ZONOS3-Mini/gguf/backbone-ptq.gguf",
+        "ZONOS3-Mini/gguf/zac-keep2.gguf",
+        "ZONOS3-Mini/gguf/spk-encoder.gguf",
+        "ZONOS3-Mini/gguf/voices/Portuguese/Thiago_pt_M_1.codes.npy"
+      ],
+      "model": "ZONOS3-Mini/gguf/backbone-ptq.gguf",
+      "voice": "ZONOS3-Mini/gguf/voices/Portuguese/Thiago_pt_M_1.codes.npy"
+    },
+    "piper-kathleen:en": {
+      "name": "Piper · Kathleen medium",
+      "locale": "en",
+      "engine": "piper",
+      "files": [
+        "piper-voices/en/en_US/kathleen/medium/en_US-kathleen-medium.onnx",
+        "piper-voices/en/en_US/kathleen/medium/en_US-kathleen-medium.onnx.json"
+      ],
+      "model": "piper-voices/en/en_US/kathleen/medium/en_US-kathleen-medium.onnx",
+      "config": "piper-voices/en/en_US/kathleen/medium/en_US-kathleen-medium.onnx.json"
+    },
+    "piper-vox:nb-NO": {
+      "name": "Piper · Vox medium",
+      "locale": "nb-NO",
+      "engine": "piper",
+      "files": [
+        "nb_NO-vox-medium/nb_NO-vox-medium.onnx",
+        "nb_NO-vox-medium/nb_NO-vox-medium.onnx.json"
+      ],
+      "model": "nb_NO-vox-medium/nb_NO-vox-medium.onnx",
+      "config": "nb_NO-vox-medium/nb_NO-vox-medium.onnx.json"
+    },
+    "piper-talesyntese:nb-NO": {
+      "name": "Piper · Talesyntese medium",
+      "locale": "nb-NO",
+      "engine": "piper",
+      "files": [
+        "piper-voices/no/no_NO/talesyntese/medium/no_NO-talesyntese-medium.onnx",
+        "piper-voices/no/no_NO/talesyntese/medium/no_NO-talesyntese-medium.onnx.json"
+      ],
+      "model": "piper-voices/no/no_NO/talesyntese/medium/no_NO-talesyntese-medium.onnx",
+      "config": "piper-voices/no/no_NO/talesyntese/medium/no_NO-talesyntese-medium.onnx.json"
+    },
+    "piper-nvcc:nb-NO": {
+      "name": "Piper · NVCC medium",
+      "locale": "nb-NO",
+      "engine": "piper",
+      "files": [
+        "piper-voices/no/no_NO/nvcc/medium/no_NO-nvcc-medium.onnx",
+        "piper-voices/no/no_NO/nvcc/medium/no_NO-nvcc-medium.onnx.json"
+      ],
+      "model": "piper-voices/no/no_NO/nvcc/medium/no_NO-nvcc-medium.onnx",
+      "config": "piper-voices/no/no_NO/nvcc/medium/no_NO-nvcc-medium.onnx.json"
+    },
+    "piper-cadu:pt-BR": {
+      "name": "Piper · Cadu medium",
+      "locale": "pt-BR",
+      "engine": "piper",
+      "files": [
+        "piper-voices/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx",
+        "piper-voices/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json"
+      ],
+      "model": "piper-voices/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx",
+      "config": "piper-voices/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json"
+    },
+    "piper-faber:pt-BR": {
+      "name": "Piper · Faber medium",
+      "locale": "pt-BR",
+      "engine": "piper",
+      "files": [
+        "piper-voices/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx",
+        "piper-voices/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json"
+      ],
+      "model": "piper-voices/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx",
+      "config": "piper-voices/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json"
+    },
+    "piper-jeff:pt-BR": {
+      "name": "Piper · Jeff medium",
+      "locale": "pt-BR",
+      "engine": "piper",
+      "files": [
+        "piper-voices/pt/pt_BR/jeff/medium/pt_BR-jeff-medium.onnx",
+        "piper-voices/pt/pt_BR/jeff/medium/pt_BR-jeff-medium.onnx.json"
+      ],
+      "model": "piper-voices/pt/pt_BR/jeff/medium/pt_BR-jeff-medium.onnx",
+      "config": "piper-voices/pt/pt_BR/jeff/medium/pt_BR-jeff-medium.onnx.json"
+    },
+    "kokoro-af-heart:en": {
+      "name": "Kokoro · af_heart",
+      "locale": "en",
+      "engine": "kokoro",
+      "files": [
+        "Kokoro-82M-v1.0-ONNX/onnx/model_quantized.onnx",
+        "Kokoro-82M-v1.0-ONNX/tokenizer.json",
+        "Kokoro-82M-v1.0-ONNX/voices/af_heart.bin"
+      ],
+      "model": "Kokoro-82M-v1.0-ONNX/onnx/model_quantized.onnx",
+      "voice": "Kokoro-82M-v1.0-ONNX/voices/af_heart.bin",
+      "config": "Kokoro-82M-v1.0-ONNX/tokenizer.json"
+    },
+    "kokoro-pf-dora:pt-BR": {
+      "name": "Kokoro · pf_dora",
+      "locale": "pt-BR",
+      "engine": "kokoro",
+      "files": [
+        "Kokoro-82M-v1.0-ONNX/onnx/model_quantized.onnx",
+        "Kokoro-82M-v1.0-ONNX/tokenizer.json",
+        "Kokoro-82M-v1.0-ONNX/voices/pf_dora.bin"
+      ],
+      "model": "Kokoro-82M-v1.0-ONNX/onnx/model_quantized.onnx",
+      "voice": "Kokoro-82M-v1.0-ONNX/voices/pf_dora.bin",
+      "config": "Kokoro-82M-v1.0-ONNX/tokenizer.json"
+    },
+    "kokoro-pm-alex:pt-BR": {
+      "name": "Kokoro · pm_alex",
+      "locale": "pt-BR",
+      "engine": "kokoro",
+      "files": [
+        "Kokoro-82M-v1.0-ONNX/onnx/model_quantized.onnx",
+        "Kokoro-82M-v1.0-ONNX/tokenizer.json",
+        "Kokoro-82M-v1.0-ONNX/voices/pm_alex.bin"
+      ],
+      "model": "Kokoro-82M-v1.0-ONNX/onnx/model_quantized.onnx",
+      "voice": "Kokoro-82M-v1.0-ONNX/voices/pm_alex.bin",
+      "config": "Kokoro-82M-v1.0-ONNX/tokenizer.json"
+    },
+    "kokoro-pm-santa:pt-BR": {
+      "name": "Kokoro · pm_santa",
+      "locale": "pt-BR",
+      "engine": "kokoro",
+      "files": [
+        "Kokoro-82M-v1.0-ONNX/onnx/model_quantized.onnx",
+        "Kokoro-82M-v1.0-ONNX/tokenizer.json",
+        "Kokoro-82M-v1.0-ONNX/voices/pm_santa.bin"
+      ],
+      "model": "Kokoro-82M-v1.0-ONNX/onnx/model_quantized.onnx",
+      "voice": "Kokoro-82M-v1.0-ONNX/voices/pm_santa.bin",
+      "config": "Kokoro-82M-v1.0-ONNX/tokenizer.json"
+    },
+    "canora-ingrid:nb-NO": {
+      "name": "Canora · ingrid",
+      "locale": "nb-NO",
+      "engine": "canora",
+      "files": [
+        "canora-norwegian/onnx/model_quantized.onnx",
+        "canora-norwegian/config.json",
+        "canora-norwegian/g2p_no.py",
+        "canora-norwegian/voices/ingrid.bin"
+      ],
+      "model": "canora-norwegian/onnx/model_quantized.onnx",
+      "voice": "canora-norwegian/voices/ingrid.bin",
+      "config": "canora-norwegian/config.json",
+      "frontend": "canora-norwegian/g2p_no.py"
+    },
+    "canora-lars:nb-NO": {
+      "name": "Canora · lars",
+      "locale": "nb-NO",
+      "engine": "canora",
+      "files": [
+        "canora-norwegian/onnx/model_quantized.onnx",
+        "canora-norwegian/config.json",
+        "canora-norwegian/g2p_no.py",
+        "canora-norwegian/voices/lars.bin"
+      ],
+      "model": "canora-norwegian/onnx/model_quantized.onnx",
+      "voice": "canora-norwegian/voices/lars.bin",
+      "config": "canora-norwegian/config.json",
+      "frontend": "canora-norwegian/g2p_no.py"
+    },
+    "canora-beatriz:pt-BR": {
+      "name": "Canora · beatriz",
+      "locale": "pt-BR",
+      "engine": "canora",
+      "files": [
+        "canora-portuguese/onnx/model_quantized.onnx",
+        "canora-portuguese/config.json",
+        "canora-portuguese/g2p_pt.py",
+        "canora-portuguese/voices/beatriz.bin"
+      ],
+      "model": "canora-portuguese/onnx/model_quantized.onnx",
+      "voice": "canora-portuguese/voices/beatriz.bin",
+      "config": "canora-portuguese/config.json",
+      "frontend": "canora-portuguese/g2p_pt.py"
+    },
+    "canora-rafael:pt-BR": {
+      "name": "Canora · rafael",
+      "locale": "pt-BR",
+      "engine": "canora",
+      "files": [
+        "canora-portuguese/onnx/model_quantized.onnx",
+        "canora-portuguese/config.json",
+        "canora-portuguese/g2p_pt.py",
+        "canora-portuguese/voices/rafael.bin"
+      ],
+      "model": "canora-portuguese/onnx/model_quantized.onnx",
+      "voice": "canora-portuguese/voices/rafael.bin",
+      "config": "canora-portuguese/config.json",
+      "frontend": "canora-portuguese/g2p_pt.py"
+    },
+    "kitten-mini:en": {
+      "name": "KittenTTS 2 Mini · Eleanor",
+      "locale": "en",
+      "engine": "kitten",
+      "files": [
+        "kitten-tts-2-mini/kitten_tts_2_mini_int4.onnx",
+        "kitten-tts-2-mini/vocab.json",
+        "kitten-tts-2-mini/voices_en.npz"
+      ],
+      "model": "kitten-tts-2-mini/kitten_tts_2_mini_int4.onnx",
+      "voice": "kitten-tts-2-mini/voices_en.npz",
+      "config": "kitten-tts-2-mini/vocab.json",
+      "voice_name": "eleanor"
+    },
+    "kitten-mini:pt-BR": {
+      "name": "KittenTTS 2 Mini · Beatriz",
+      "locale": "pt-BR",
+      "engine": "kitten",
+      "files": [
+        "kitten-tts-2-mini/kitten_tts_2_mini_int4.onnx",
+        "kitten-tts-2-mini/vocab.json",
+        "kitten-tts-2-mini/voices_pt.npz"
+      ],
+      "model": "kitten-tts-2-mini/kitten_tts_2_mini_int4.onnx",
+      "voice": "kitten-tts-2-mini/voices_pt.npz",
+      "config": "kitten-tts-2-mini/vocab.json",
+      "voice_name": "beatriz"
+    },
+    "kitten-nano:en": {
+      "name": "KittenTTS 2 Nano · Eleanor",
+      "locale": "en",
+      "engine": "kitten",
+      "files": [
+        "kitten-tts-2-nano/kitten_tts_2_nano_en_int4.onnx",
+        "kitten-tts-2-nano/vocab.json",
+        "kitten-tts-2-nano/voices_en.npz"
+      ],
+      "model": "kitten-tts-2-nano/kitten_tts_2_nano_en_int4.onnx",
+      "voice": "kitten-tts-2-nano/voices_en.npz",
+      "config": "kitten-tts-2-nano/vocab.json",
+      "voice_name": "eleanor"
+    },
+    "kitten-nano:pt-BR": {
+      "name": "KittenTTS 2 Nano · Juliana",
+      "locale": "pt-BR",
+      "engine": "kitten",
+      "files": [
+        "kitten-tts-2-nano/kitten_tts_2_nano_pt_int4.onnx",
+        "kitten-tts-2-nano/vocab.json",
+        "kitten-tts-2-nano/voices_pt.npz"
+      ],
+      "model": "kitten-tts-2-nano/kitten_tts_2_nano_pt_int4.onnx",
+      "voice": "kitten-tts-2-nano/voices_pt.npz",
+      "config": "kitten-tts-2-nano/vocab.json",
+      "voice_name": "juliana"
+    },
+    "kitten-pico:en": {
+      "name": "KittenTTS 2 Pico · Eleanor",
+      "locale": "en",
+      "engine": "kitten",
+      "files": [
+        "kitten-tts-2-pico/kitten_tts_2_pico_en_int4.onnx",
+        "kitten-tts-2-pico/vocab.json",
+        "kitten-tts-2-pico/voices_en.npz"
+      ],
+      "model": "kitten-tts-2-pico/kitten_tts_2_pico_en_int4.onnx",
+      "voice": "kitten-tts-2-pico/voices_en.npz",
+      "config": "kitten-tts-2-pico/vocab.json",
+      "voice_name": "eleanor"
+    },
+    "kitten-pico:pt-BR": {
+      "name": "KittenTTS 2 Pico · Juliana",
+      "locale": "pt-BR",
+      "engine": "kitten",
+      "files": [
+        "kitten-tts-2-pico/kitten_tts_2_pico_pt_int4.onnx",
+        "kitten-tts-2-pico/vocab.json",
+        "kitten-tts-2-pico/voices_pt.npz"
+      ],
+      "model": "kitten-tts-2-pico/kitten_tts_2_pico_pt_int4.onnx",
+      "voice": "kitten-tts-2-pico/voices_pt.npz",
+      "config": "kitten-tts-2-pico/vocab.json",
+      "voice_name": "juliana"
+    },
+    "canora-fp32-ingrid:nb-NO": {
+      "name": "Canora FP32 · ingrid",
+      "locale": "nb-NO",
+      "engine": "canora",
+      "files": [
+        "canora-norwegian/onnx/model.onnx",
+        "canora-norwegian/config.json",
+        "canora-norwegian/g2p_no.py",
+        "canora-norwegian/voices/ingrid.bin"
+      ],
+      "model": "canora-norwegian/onnx/model.onnx",
+      "voice": "canora-norwegian/voices/ingrid.bin",
+      "config": "canora-norwegian/config.json",
+      "frontend": "canora-norwegian/g2p_no.py"
+    },
+    "canora-fp32-beatriz:pt-BR": {
+      "name": "Canora FP32 · beatriz",
+      "locale": "pt-BR",
+      "engine": "canora",
+      "files": [
+        "canora-portuguese/onnx/model.onnx",
+        "canora-portuguese/config.json",
+        "canora-portuguese/g2p_pt.py",
+        "canora-portuguese/voices/beatriz.bin"
+      ],
+      "model": "canora-portuguese/onnx/model.onnx",
+      "voice": "canora-portuguese/voices/beatriz.bin",
+      "config": "canora-portuguese/config.json",
+      "frontend": "canora-portuguese/g2p_pt.py"
+    },
+    "kokoro-fp32-pf-dora:pt-BR": {
+      "name": "Kokoro FP32 · pf_dora",
+      "locale": "pt-BR",
+      "engine": "kokoro",
+      "files": [
+        "Kokoro-82M-v1.0-ONNX/onnx/model.onnx",
+        "Kokoro-82M-v1.0-ONNX/tokenizer.json",
+        "Kokoro-82M-v1.0-ONNX/voices/pf_dora.bin"
+      ],
+      "model": "Kokoro-82M-v1.0-ONNX/onnx/model.onnx",
+      "voice": "Kokoro-82M-v1.0-ONNX/voices/pf_dora.bin",
+      "config": "Kokoro-82M-v1.0-ONNX/tokenizer.json"
+    },
+    "phonon-31m:en": {
+      "name": "Phonon 31m Q8 · default",
+      "locale": "en",
+      "engine": "phonon",
+      "model": "phonon-31m-en/model.q8.gguf",
+      "files": [
+        "phonon-31m-en/model.q8.gguf",
+        "phonon-31m-en/default-voice.safetensors",
+        "phonon-31m-en/config.json",
+        "phonon-31m-en/tokenizer.json"
+      ]
+    },
+    "supertonic-3:en": {
+      "name": "Supertonic 3 · M1",
+      "locale": "en",
+      "engine": "supertonic",
+      "model": "supertonic-3/onnx/duration_predictor.onnx",
+      "voice": "supertonic-3/voice_styles/M1.json",
+      "frontend": "supertonic-3/helpers/supertonic_helper.py",
+      "files": [
+        "supertonic-3/onnx/duration_predictor.onnx",
+        "supertonic-3/onnx/text_encoder.onnx",
+        "supertonic-3/onnx/vector_estimator.onnx",
+        "supertonic-3/onnx/vocoder.onnx",
+        "supertonic-3/onnx/tts.json",
+        "supertonic-3/onnx/unicode_indexer.json",
+        "supertonic-3/voice_styles/M1.json",
+        "supertonic-3/helpers/supertonic_helper.py"
+      ]
+    },
+    "supertonic-3:pt-BR": {
+      "name": "Supertonic 3 · M1",
+      "locale": "pt-BR",
+      "engine": "supertonic",
+      "model": "supertonic-3/onnx/duration_predictor.onnx",
+      "voice": "supertonic-3/voice_styles/M1.json",
+      "frontend": "supertonic-3/helpers/supertonic_helper.py",
+      "files": [
+        "supertonic-3/onnx/duration_predictor.onnx",
+        "supertonic-3/onnx/text_encoder.onnx",
+        "supertonic-3/onnx/vector_estimator.onnx",
+        "supertonic-3/onnx/vocoder.onnx",
+        "supertonic-3/onnx/tts.json",
+        "supertonic-3/onnx/unicode_indexer.json",
+        "supertonic-3/voice_styles/M1.json",
+        "supertonic-3/helpers/supertonic_helper.py"
+      ]
+    },
+    "kokoro-fp32-af-heart:en": {
+      "name": "Kokoro FP32 · af_heart",
+      "locale": "en",
+      "engine": "kokoro",
+      "files": [
+        "Kokoro-82M-v1.0-ONNX/onnx/model.onnx",
+        "Kokoro-82M-v1.0-ONNX/tokenizer.json",
+        "Kokoro-82M-v1.0-ONNX/voices/af_heart.bin"
+      ],
+      "model": "Kokoro-82M-v1.0-ONNX/onnx/model.onnx",
+      "voice": "Kokoro-82M-v1.0-ONNX/voices/af_heart.bin",
+      "config": "Kokoro-82M-v1.0-ONNX/tokenizer.json"
+    }
+  }
+}

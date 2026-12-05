@@ -1,0 +1,230 @@
+[
+  {
+    "file": "zonos-ptq/en/01.mp3",
+    "transcript": "I reviewed the changes and found one issue. I'll update the plan and run the tests again."
+  },
+  {
+    "file": "zonos-ptq/en/02.mp3",
+    "transcript": "We should fix the CIP pipeline before release."
+  },
+  {
+    "file": "zonos-ptq/en/05.mp3",
+    "transcript": "The build failed at 3.45 pm with exit code 2."
+  },
+  {
+    "file": "phonon-31m/en/01.mp3",
+    "transcript": "I reviewed the changes and found one issue. I'll update the plan and run the tests again."
+  },
+  {
+    "file": "phonon-31m/en/02.mp3",
+    "transcript": "We should fix the CIP pipeline before release."
+  },
+  {
+    "file": "phonon-31m/en/05.mp3",
+    "transcript": "The build failed at 3.45pm with exit code 2."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/01.mp3",
+    "transcript": "I reviewed the changes and found one issue. I'll update the plan and run the tests again."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/02.mp3",
+    "transcript": "We should fix the CI pipeline before release."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/05.mp3",
+    "transcript": "The build failed at 3.45pm with exit code 2."
+  },
+  {
+    "file": "supertonic-3/en/01.mp3",
+    "transcript": "I reviewed the changes and found one issue. I'll update the plan and run the tests again."
+  },
+  {
+    "file": "supertonic-3/en/02.mp3",
+    "transcript": "We should fix the CI pipeline before release."
+  },
+  {
+    "file": "supertonic-3/en/05.mp3",
+    "transcript": "The build failed at 3.45pm with exit code 2."
+  },
+  {
+    "file": "zonos-ptq/nb-NO/02.mp3",
+    "transcript": "BIMO FIXER, The CI Pipeline for release."
+  },
+  {
+    "file": "zonos-ptq/nb-NO/03.mp3",
+    "transcript": "Jeg er søker på requesten for vi kjører de pløy."
+  },
+  {
+    "file": "zonos-ptq/nb-NO/09.mp3",
+    "transcript": "Ja, fundt også. Vi må re-runne testet."
+  },
+  {
+    "file": "piper-vox/nb-NO/02.mp3",
+    "transcript": "Vi må fixe det CIP plane før det ljass."
+  },
+  {
+    "file": "piper-vox/nb-NO/02-routed.mp3",
+    "transcript": "Vi må fixere det si jeg peik ble en ført lise."
+  },
+  {
+    "file": "piper-vox/nb-NO/03.mp3",
+    "transcript": "Jeg er sjekke pul rekken før vi kjører det plå i."
+  },
+  {
+    "file": "piper-vox/nb-NO/03-routed.mp3",
+    "transcript": "Jeg checker polkvesten før vi kjører det plåj."
+  },
+  {
+    "file": "piper-vox/nb-NO/09.mp3",
+    "transcript": "Jeg fannt årsaken, vi ned to rønne det testes."
+  },
+  {
+    "file": "piper-vox/nb-NO/09-routed.mp3",
+    "transcript": "Jeg fannt årsaken i nye tilrande test."
+  },
+  {
+    "file": "piper-nvcc/nb-NO/02.mp3",
+    "transcript": "Du må fixe at det ser i titel i den før jeg løser."
+  },
+  {
+    "file": "piper-nvcc/nb-NO/02-routed.mp3",
+    "transcript": "Du må fixe at sier paperen før ulyst."
+  },
+  {
+    "file": "piper-nvcc/nb-NO/03.mp3",
+    "transcript": "Jeg skjække på det vekkkassen for vi skjære det bløy."
+  },
+  {
+    "file": "piper-nvcc/nb-NO/03-routed.mp3",
+    "transcript": "Jeg skjæk på en vilkesten før vi gjer det der bleu."
+  },
+  {
+    "file": "piper-nvcc/nb-NO/09.mp3",
+    "transcript": "Afantosjukken. Ben at du la dem da testes."
+  },
+  {
+    "file": "piper-nvcc/nb-NO/09-routed.mp3",
+    "transcript": "Alphantos, again. Binietre om tests."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/02.mp3",
+    "transcript": "Vi må fixe til at jeg ser i peplene før det løser."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/02-routed.mp3",
+    "transcript": "Vi må fixere det si jeg har platt en ført rilis."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/03.mp3",
+    "transcript": "Jeg skaker Pull rekosten før vi skjører de ploje."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/03-routed.mp3",
+    "transcript": "Jeg skal ikke på rekosten før vi skjører de plå."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/09.mp3",
+    "transcript": "Jeg er i fannt årsaken, venner jeg to rett rundt hettest."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/09-routed.mp3",
+    "transcript": "Jeg fannt årsjåken, vi skal tøtte den testen."
+  },
+  {
+    "file": "zonos-ptq/pt-BR/02.mp3",
+    "transcript": "Precisamos revisar o pull request antes do deploy."
+  },
+  {
+    "file": "zonos-ptq/pt-BR/03.mp3",
+    "transcript": "Vamos corrir o pipeline de C e a enche da próxima release."
+  },
+  {
+    "file": "zonos-ptq/pt-BR/09.mp3",
+    "transcript": "Encontrei a causa. We need to rerun the tests."
+  },
+  {
+    "file": "piper-jeff/pt-BR/02.mp3",
+    "transcript": "Precisamos revisar por requer e smate depois."
+  },
+  {
+    "file": "piper-jeff/pt-BR/02-routed.mp3",
+    "transcript": "Precisamos realizar um pouco a questão antes da deploy."
+  },
+  {
+    "file": "piper-jeff/pt-BR/03.mp3",
+    "transcript": "Vamos corrigir o patelar em cento e umante da próxima renais."
+  },
+  {
+    "file": "piper-jeff/pt-BR/03-routed.mp3",
+    "transcript": "Vamos corrigir o Opape pra encerrar antes da próxima playlist."
+  },
+  {
+    "file": "piper-jeff/pt-BR/09.mp3",
+    "transcript": "Encontrei a causa. O início tem uma reunir teste."
+  },
+  {
+    "file": "piper-jeff/pt-BR/09-routed.mp3",
+    "transcript": "encontrei a causa, o inditalinando no teste."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/02.mp3",
+    "transcript": "Precisamos revisar o pull-request antes do deploy."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/02-routed.mp3",
+    "transcript": "Precisamos revisar o pull request antes do deploy."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/03.mp3",
+    "transcript": "Vamos corrigir o pipelane de C.I. antes da próxima release."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/03-routed.mp3",
+    "transcript": "Vamos corrigir o pipeline de C ai antes da próxima relêça."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/09.mp3",
+    "transcript": "Encontrei a causa, o ináid torrer um títestice."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/09-routed.mp3",
+    "transcript": "Encontrei a causa. We need to rerun the testes."
+  },
+  {
+    "file": "kitten-nano/pt-BR/02.mp3",
+    "transcript": "Precisamos revisar o pull request antes do deploy."
+  },
+  {
+    "file": "kitten-nano/pt-BR/02-routed.mp3",
+    "transcript": "Precisamos revisar o pull request antes do deploy."
+  },
+  {
+    "file": "kitten-nano/pt-BR/03.mp3",
+    "transcript": "Vamos corrigir o pipelini de 100 e, antes da próxima release."
+  },
+  {
+    "file": "kitten-nano/pt-BR/03-routed.mp3",
+    "transcript": "Vamos corrigir o pipeline de CI antes da próxima relíce."
+  },
+  {
+    "file": "kitten-nano/pt-BR/09.mp3",
+    "transcript": "Encontrei a causa. Nós precisamos de se reforçar."
+  },
+  {
+    "file": "kitten-nano/pt-BR/09-routed.mp3",
+    "transcript": "Encontrei a causa. Nós precisamos de ver as testes."
+  },
+  {
+    "file": "supertonic-3/pt-BR/02.mp3",
+    "transcript": "Precisamos revisar o pulre-castantes do deploy."
+  },
+  {
+    "file": "supertonic-3/pt-BR/03.mp3",
+    "transcript": "Vamos corrigir o pipeline de sei antes da próxima relise."
+  },
+  {
+    "file": "supertonic-3/pt-BR/09.mp3",
+    "transcript": "Encontrei a causa. Nós temos que nos ouvir com os testes."
+  }
+]
