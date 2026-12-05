@@ -2,26 +2,36 @@ use crate::{Locale, espeak::Espeak, normalize};
 use anyhow::Result;
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd};
 use regex::{Captures, Regex};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::net::Ipv6Addr;
 use std::sync::LazyLock;
 use unicode_normalization::UnicodeNormalization;
 
-static URL: LazyLock<Regex> = LazyLock::new(|| {
-    let label = r"[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?";
-    let ipv4 = r"(?:[0-9]{1,3}\.){3}[0-9]{1,3}";
-    let ipv6 = format!(r"(?:[a-f0-9]{{0,4}}:){{2,7}}(?:{ipv4}|[a-f0-9]{{0,4}})(?:%[a-z0-9_.-]+)?");
-    Regex::new(&format!(
+static URL: LazyLock<Regex> =
+    LazyLock::new(|| {
+        let label = r"[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?";
+        let ipv4 = r"(?:[0-9]{1,3}\.){3}[0-9]{1,3}";
+        let ipv6 =
+            format!(r"(?:[a-f0-9]{{0,4}}:){{2,7}}(?:{ipv4}|[a-f0-9]{{0,4}})(?:%[a-z0-9_.-]+)?");
+        Regex::new(&format!(
         concat!(
             r"(?i)\b(?:[a-z][a-z0-9+.-]*://|www\.|mailto:)[^\s<>]+",
             r"|[\p{{L}}\p{{N}}.!#$%&'*+/=?^_\x60{{|}}~-]+@(?:{label}\.)+{label}\b",
             r"|\[(?P<bracket_ip>{ipv6})\](?::[0-9]+)?(?:[/?#][^\s<>]*)?",
             r"|(?P<bare_ip>{ipv6})",
-            r"|\b(?:(?:{label}\.)+[\p{{L}}][\p{{L}}\p{{N}}-]*[\p{{L}}\p{{N}}]|{ipv4})\b(?::[0-9]+)?(?:[/?#][^\s<>]*)?",
-            r"|\b[\p{{L}}][\p{{L}}\p{{N}}-]*:[0-9]+\b(?:[/?#][^\s<>]*)?",
+            r"|\b(?P<host>(?:{label}\.)+[\p{{L}}](?:[\p{{L}}\p{{N}}-]*[\p{{L}}\p{{N}}])?|{ipv4})\b",
+            r"(?P<port>:[0-9]+\b)?(?P<path>/[^\s<>]*)?(?:[?#][^\s<>]*)?",
+            r"|\blocalhost:[0-9]+\b(?:[/?#][^\s<>]*)?",
         ),
         label = label, ipv4 = ipv4, ipv6 = ipv6,
     )).expect("valid URL pattern")
+    });
+
+static TLDS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
+    include_str!("../data/iana-tlds.txt")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .collect()
 });
 
 static REAL_SIGN: LazyLock<Regex> =
@@ -39,7 +49,7 @@ static NAME: LazyLock<Regex> = LazyLock::new(|| {
     let mut names: Vec<_> = LEXICON.keys().map(|name| regex::escape(name)).collect();
     names.sort_unstable();
     Regex::new(&format!(
-        r"(?i)\b(?P<name>{})(?P<suffix>[-'’]?s)?\b",
+        r"(?i)\b(?P<name>{})(?:-?(?P<definite>ene|en|et|a))?(?P<suffix>[-'’]?s)?\b",
         names.join("|")
     ))
     .expect("valid lexicon names")
@@ -70,6 +80,12 @@ static CANORA_VOCAB: LazyLock<HashMap<char, i64>> = LazyLock::new(|| {
 });
 
 const PUNCTUATION: &str = ".,!?;:…—";
+const ABBREVIATIONS: &[&str] = &[
+    "mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "vs", "fig", "no", "etc", "e.g", "i.e",
+    "d.c", "bl.a", "f.eks", "ca", "kl", "n.º", "ex",
+];
+// These bare identifiers also happen to end in delegated TLDs.
+const DOTTED_CODE_NAMES: &[&str] = &["asp.net", "main.rs", "lib.rs", "mod.rs", "build.rs"];
 const TIED_IPA: &[(&str, &str)] = &[
     ("a^ɪ", "I"),
     ("a^ʊ", "W"),
@@ -92,7 +108,7 @@ fn vocabulary(locale: Locale) -> &'static HashMap<char, i64> {
 }
 
 pub fn speech_ready(text: &str, locale: Locale) -> String {
-    let text = normalize::protect_dates(text);
+    let text = normalize::protect_dates(text, locale);
     // Escaping the dollar sign keeps R$ amounts out of the Markdown math parser.
     let text = REAL_SIGN.replace_all(&text, |matched: &Captures<'_>| {
         format!("{}\\$", &matched[0][..1])
@@ -167,6 +183,19 @@ pub fn speech_ready(text: &str, locale: Locale) -> String {
         }
         let trimmed = url.trim_end_matches(|symbol| ".,!?;:)".contains(symbol));
         let punctuation = &url[trimmed.len()..];
+        if let Some(host) = captures.name("host") {
+            let host = host.as_str().to_lowercase();
+            let label = host.rsplit('.').next().unwrap();
+            let has_port_or_path =
+                captures.name("port").is_some() || captures.name("path").is_some();
+            if named_abbreviation(&host)
+                || (!has_port_or_path
+                    && (DOTTED_CODE_NAMES.contains(&host.as_str())
+                        || (!TLDS.contains(label) && host.parse::<std::net::Ipv4Addr>().is_err())))
+            {
+                return url.to_owned();
+            }
+        }
         if trimmed.eq_ignore_ascii_case("finn.no") {
             format!("FINN{punctuation}")
         } else {
@@ -184,7 +213,7 @@ pub fn speech_ready(text: &str, locale: Locale) -> String {
     )
 }
 
-pub fn chunks(text: &str) -> impl Iterator<Item = &str> {
+pub fn chunks(text: &str, locale: Locale) -> impl Iterator<Item = &str> {
     let mut remainder = text.trim();
     let mut first = true;
     std::iter::from_fn(move || {
@@ -203,7 +232,7 @@ pub fn chunks(text: &str) -> impl Iterator<Item = &str> {
             if symbol.is_ascii_whitespace() {
                 let word = &remainder[last_word_start..index];
                 last_word_start = index + symbol.len_utf8();
-                if abbreviation(word) {
+                if abbreviation(word, &remainder[last_word_start..], locale) {
                     continue;
                 }
                 let sentence = word.ends_with(['.', '!', '?', '…']);
@@ -222,21 +251,27 @@ pub fn chunks(text: &str) -> impl Iterator<Item = &str> {
     })
 }
 
-fn abbreviation(word: &str) -> bool {
+fn named_abbreviation(stem: &str) -> bool {
+    ABBREVIATIONS
+        .iter()
+        .any(|short| stem.eq_ignore_ascii_case(short))
+}
+
+fn abbreviation(word: &str, following: &str, locale: Locale) -> bool {
     let Some(stem) = word.strip_suffix('.') else {
         return false;
     };
     if stem.is_empty() {
         return false;
     }
-    const ABBREVIATIONS: &[&str] = &[
-        "mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "vs", "fig", "no", "etc", "e.g", "i.e",
-        "d.c", "bl.a", "f.eks", "ca", "kl", "n.º", "ex",
-    ];
-    ABBREVIATIONS
-        .iter()
-        .any(|short| stem.eq_ignore_ascii_case(short))
-        || stem.bytes().all(|byte| byte.is_ascii_digit())
+    let next = following.split_whitespace().next().unwrap_or_default();
+    if stem.eq_ignore_ascii_case("no") {
+        return next.starts_with(|c: char| c.is_ascii_digit());
+    }
+    named_abbreviation(stem)
+        || (locale == Locale::Nb
+            && stem.bytes().all(|byte| byte.is_ascii_digit())
+            && normalize::bokmal_ordinal_next(next))
         || (stem.contains('.')
             && stem
                 .split('.')
@@ -256,6 +291,14 @@ pub fn phonemize(espeak: &Espeak, text: &str, locale: Locale) -> Result<Phones> 
         let full = entry.get(0).unwrap();
         route(espeak, &text[end..full.start()], locale, &mut ipa)?;
         append(&mut ipa, &LEXICON[&entry["name"].to_lowercase()], false);
+        if let Some(ending) = entry.name("definite") {
+            ipa.push_str(match ending.as_str().to_ascii_lowercase().as_str() {
+                "en" => "ən",
+                "et" => "ət",
+                "a" => "ɑ",
+                _ => "ənə",
+            });
+        }
         if entry.name("suffix").is_some() {
             ipa.push('s');
         }
@@ -314,6 +357,13 @@ fn spell(espeak: &Espeak, text: &str, language: Locale, ipa: &mut String) -> Res
     let mut word_start = 0;
     let mut attached = text.starts_with('-');
     for (index, symbol) in text.char_indices() {
+        if symbol == '.'
+            && text[..index].ends_with(char::is_alphanumeric)
+            && text[index + 1..].starts_with(char::is_alphanumeric)
+        {
+            // Let eSpeak pronounce the complete dotted identifier or abbreviation.
+            continue;
+        }
         if PUNCTUATION.contains(symbol) {
             spell_words(espeak, &text[word_start..index], language, ipa, attached)?;
             if !ipa.is_empty() {
@@ -456,11 +506,11 @@ mod tests {
     #[test]
     fn splits_clauses_and_bounds_long_chunks_at_character_boundaries() {
         assert_eq!(
-            chunks("Give me a moment, I'm reading the contract.").collect::<Vec<_>>(),
+            chunks("Give me a moment, I'm reading the contract.", Locale::En).collect::<Vec<_>>(),
             ["Give me a moment,", "I'm reading the contract."]
         );
         let long = "å".repeat(200);
-        let parts = chunks(&long).collect::<Vec<_>>();
+        let parts = chunks(&long, Locale::Nb).collect::<Vec<_>>();
         assert!(parts[0].len() <= 66);
         assert!(
             parts
@@ -473,10 +523,10 @@ mod tests {
             "O seguro na Gjensidige fica em torno de 11.500 coroas por ano.",
             Locale::Pt,
         );
-        assert!(chunks(&amount).any(|chunk| {
+        assert!(chunks(&amount, Locale::Pt).any(|chunk| {
             chunk
                 .replace(normalize::NUMBER_SPACE, " ")
-                .contains("onze mil e quinhentos")
+                .contains("onze mil e quinhentas coroas")
         }));
     }
 }
@@ -488,7 +538,7 @@ mod review_tests {
     #[test]
     fn skips_hostnames_whole_emails_ip_addresses_and_ports() {
         let plain = speech_ready(
-            "Keep paper.trondheim public.xn--p1ai paper.x7 ash.smith+notes@example.travel server:8080 192.0.2.12 [2001:db8::1]:443 2001:db8::2 here.",
+            "Keep paper.berlin public.xn--p1ai paper.x7/path private.invalid:8080 ash.smith+notes@example.travel localhost:8080 192.0.2.12 [2001:db8::1]:443 2001:db8::2 here.",
             Locale::En,
         );
         assert_eq!(plain, "Keep here.");
@@ -547,13 +597,14 @@ mod review_tests {
 
     #[test]
     fn abbreviations_and_ordinals_do_not_end_a_chunk() {
-        for text in [
-            "Mr. Finn spoke. He left.",
-            "Use e.g. paper. Keep it.",
-            "Try D.C. first. Then go.",
-            "On 1. mars we left. It rained.",
+        for (locale, text) in [
+            (Locale::En, "Mr. Finn spoke. He left."),
+            (Locale::En, "Use e.g. paper. Keep it."),
+            (Locale::En, "Try D.C. first. Then go."),
+            (Locale::Nb, "On 1. Mars we left. It rained."),
+            (Locale::Nb, "Den 1. dagen gikk vi. Det regnet."),
         ] {
-            let parts: Vec<_> = chunks(text).collect();
+            let parts: Vec<_> = chunks(text, locale).collect();
             assert_eq!(parts.len(), 2, "{parts:?}");
             assert!(parts[0].matches('.').count() > 1, "{parts:?}");
         }
@@ -578,6 +629,10 @@ mod round_two_tests {
             speech_ready("Note:5 and ratio:3", Locale::En).replace(normalize::NUMBER_SPACE, " "),
             "Note:five and ratio:three"
         );
+        assert_eq!(
+            speech_ready("It costs $5.", Locale::En).replace(normalize::NUMBER_SPACE, " "),
+            "It costs five dollars."
+        );
     }
 
     #[test]
@@ -592,11 +647,20 @@ mod round_two_tests {
                 "The answer was no.",
             ),
         ] {
-            assert_eq!(chunks(text).next(), Some(first));
+            assert_eq!(chunks(text, Locale::En).next(), Some(first));
         }
         assert_eq!(
-            chunks("Read No. 5 first. Then go.").next(),
+            chunks("Read No. 5 first. Then go.", Locale::En).next(),
             Some("Read No. 5 first.")
+        );
+        let clean = speech_ready("Read No. 5 first. Then go.", Locale::En);
+        assert_eq!(
+            chunks(&clean, Locale::En).next(),
+            Some("Read number five first.")
+        );
+        assert_eq!(
+            chunks("Han ble nummer 1. Så gikk vi.", Locale::Nb).next(),
+            Some("Han ble nummer 1.")
         );
     }
 

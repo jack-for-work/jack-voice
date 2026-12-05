@@ -29,12 +29,14 @@ tasks:
       - moon.yml
       - .cargo/config.toml
       - .github/workflows/validate.yml
+      - PROTOCOL.md
       - Cargo.toml
       - Cargo.lock
       - crates/engine/Cargo.toml
       - crates/engine/build.rs
       - crates/engine/src/**/*.rs
       - crates/engine/data/*.json
+      - crates/engine/data/iana-tlds.txt
       - src/**/*.rs
       - tests/**/*.rs
       - tests/fixtures/*.json
@@ -63,6 +65,7 @@ tasks:
       - crates/engine/build.rs
       - crates/engine/src/**/*.rs
       - crates/engine/data/*.json
+      - crates/engine/data/iana-tlds.txt
       - src/**/*.rs
       - scripts/build-linux.sh
       - $RUSTFLAGS

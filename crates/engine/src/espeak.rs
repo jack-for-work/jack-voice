@@ -66,7 +66,7 @@ struct State {
 
 struct DataDirectory {
     directory: TempDir,
-    _lease: File,
+    _lease: Option<File>,
 }
 
 fn data_directory(base: &Path) -> Result<DataDirectory> {
@@ -79,10 +79,18 @@ fn data_directory(base: &Path) -> Result<DataDirectory> {
         Err(error) => return Err(error.into()),
     }
     let metadata = root.symlink_metadata()?;
-    ensure!(
-        metadata.is_dir() && metadata.uid() == uid && metadata.mode() & 0o077 == 0,
-        "eSpeak NG data root is not a private directory owned by this user"
-    );
+    if !metadata.is_dir() || metadata.uid() != uid || metadata.mode() & 0o077 != 0 {
+        eprintln!(
+            "jack-voice: warning: unsafe shared eSpeak NG data root; using a private temporary directory"
+        );
+        let directory = tempfile::Builder::new()
+            .prefix("jack-voice-espeak-private-")
+            .tempdir_in(base)?;
+        return Ok(DataDirectory {
+            directory,
+            _lease: None,
+        });
+    }
     // A second process cannot scan between creating a directory and taking its lease.
     let startup = File::open(&root)?;
     startup.lock()?;
@@ -118,7 +126,7 @@ fn data_directory(base: &Path) -> Result<DataDirectory> {
     lease.lock()?;
     Ok(DataDirectory {
         directory,
-        _lease: lease,
+        _lease: Some(lease),
     })
 }
 

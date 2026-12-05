@@ -280,12 +280,13 @@ fn release_streams_the_pinned_voices() {
             median(normal.each_ref().map(Speech::audio_seconds)),
             cold.ttfa.as_secs_f64(),
         );
-        let idle_ceiling = normal.iter().map(|run| run.ttfa).max().unwrap();
+        let idle_median = median(normal.each_ref().map(|run| run.ttfa.as_secs_f64()));
+        let idle_ceiling = Duration::from_secs_f64(idle_median * 1.5);
         client.cancel_in_flight(&model.locale, &cases[0]);
         let after_cancel = client.speak(&model.locale, &cases[1], "normal");
         assert!(
-            after_cancel.ttfa <= idle_ceiling + Duration::from_millis(150),
-            "{} TTFA after cancellation {:?} exceeded idle baseline {:?} plus 150 ms",
+            after_cancel.ttfa <= idle_ceiling,
+            "{} TTFA after cancellation {:?} exceeded 1.5× the median idle baseline ({:?})",
             model.locale,
             after_cancel.ttfa,
             idle_ceiling,

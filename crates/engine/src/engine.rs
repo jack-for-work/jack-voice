@@ -94,7 +94,7 @@ impl Synthesizer for Engine {
             .as_ref()
             .expect("a loaded voice has a phonemizer");
         let text = frontend::speech_ready(text, locale);
-        for chunk in frontend::chunks(&text) {
+        for chunk in frontend::chunks(&text, locale) {
             if cancellation.is_cancelled() {
                 break;
             }
