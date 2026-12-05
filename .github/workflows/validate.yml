@@ -33,6 +33,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Set up proto and Moon
         uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
@@ -49,4 +50,8 @@ jobs:
       - name: Validate the Linux engine
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          # A pull request checkout is detached. Moon compares against local main.
+          if ! git show-ref --verify --quiet refs/heads/main; then
+            git branch main refs/remotes/origin/main
+          fi
           moon run :fmt-check :lint :test :build
