@@ -19,6 +19,10 @@ from male_voice_round import NORMAL as MALE_NORMAL
 from male_voice_round import PROMPTS as MALE_PROMPTS
 from male_voice_round import SAMPLES as MALE_SAMPLES
 from male_voice_round import configurations as male_configurations
+from nb_uttale_round import MEASUREMENTS as NB_UTTALE_MEASUREMENTS
+from nb_uttale_round import MODES as NB_UTTALE_MODES
+from nb_uttale_round import PANEL as NB_UTTALE_PANEL
+from nb_uttale_round import SAMPLES as NB_UTTALE_SAMPLES
 from prompt_sets import has_routed_take, is_mixed, load_prompts, sample_directory
 from speed_round import MEASUREMENTS, SAMPLES, SPEEDS, TAKES
 
@@ -91,6 +95,36 @@ def render_prompt_set(manifest, prompt_set, prompts, available):
             page.append('</tr>')
         page.append('</tbody></table></div></section>')
     page.append('</section>')
+    return page
+
+
+def render_nb_uttale_section(manifest, measurements):
+    clips = {(clip["candidate"], clip["mode"]): clip for clip in measurements["clips"]}
+    expected = {(candidate, mode) for candidate in NB_UTTALE_PANEL for mode in NB_UTTALE_MODES}
+    actual = {path.relative_to(NB_UTTALE_SAMPLES).as_posix() for path in NB_UTTALE_SAMPLES.rglob("*.mp3")}
+    if set(clips) != expected or actual != {clip["file"] for clip in clips.values()}:
+        raise ValueError("The Norwegian lexicon MP3s do not match the selected takes")
+    page = [
+        '<section id="norwegian-lexicon"><h2 id="title-norwegian-lexicon">Norwegian lexicon</h2>',
+        '<div class="scroll" tabindex="0" role="region" aria-labelledby="title-norwegian-lexicon">',
+        '<table><thead><tr><th scope="col">Sentence</th>',
+        *[f'<th scope="col">{escape(label)}</th>' for label in NB_UTTALE_MODES.values()],
+        '</tr></thead><tbody>',
+    ]
+    for key in NB_UTTALE_PANEL:
+        candidate = manifest["candidates"][key]
+        locale = candidate["locale"]
+        name = candidate["name"]
+        clip = clips[key, "espeak"]
+        page.append(f'<tr><th scope="row"><span class="take">{escape(name)} · {LOCALE_NAMES[locale]}</span>'
+                    f'<span lang="{locale}">{escape(clip["text"])}</span></th>')
+        for mode, label in NB_UTTALE_MODES.items():
+            clip = clips[key, mode]
+            content = player(f"../{NB_UTTALE_SAMPLES.name}/{clip['file']}", f"Normal {clip['speed']}×",
+                             f"{name}, {label}")
+            page.append(f"<td>{content}</td>")
+        page.append("</tr>")
+    page.append("</tbody></table></div></section>")
     return page
 
 
@@ -240,7 +274,7 @@ def render_speed_section(manifest, measurements):
 
 
 def render_html(manifest, prompt_sets, speed_measurements=None, lexicon_measurements=None,
-                male_measurements=None, engine_measurements=None):
+                male_measurements=None, engine_measurements=None, nb_uttale_measurements=None):
     page = [
         '<!doctype html><html lang="en"><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -249,8 +283,11 @@ def render_html(manifest, prompt_sets, speed_measurements=None, lexicon_measurem
         '<p>All clips are machine-generated. Routed takes use each span’s language '
         'while keeping the reply voice.</p>',
     ]
-    if len(prompt_sets) > 1 or speed_measurements or lexicon_measurements or male_measurements or engine_measurements:
+    if (len(prompt_sets) > 1 or speed_measurements or lexicon_measurements
+            or male_measurements or engine_measurements or nb_uttale_measurements):
         page.append('<nav aria-label="Prompt sets">')
+        if nb_uttale_measurements:
+            page.append('<a href="#norwegian-lexicon">Norwegian lexicon</a>')
         if engine_measurements:
             page.append('<a href="#through-the-engine">Through the engine</a>')
         if male_measurements:
@@ -262,6 +299,8 @@ def render_html(manifest, prompt_sets, speed_measurements=None, lexicon_measurem
         if len(prompt_sets) > 1:
             page.append('<a href="#v2">Everyday work and life admin</a>')
         page.append('<a href="#v1">Software development</a></nav>')
+    if nb_uttale_measurements:
+        page.extend(render_nb_uttale_section(manifest, nb_uttale_measurements))
     if engine_measurements:
         page.extend(render_engine_section(engine_measurements))
     if male_measurements:
@@ -339,9 +378,11 @@ def main():
                             if LEXICON_MEASUREMENTS.is_file() else None)
     male_measurements = json.loads(MALE_MEASUREMENTS.read_text()) if MALE_MEASUREMENTS.is_file() else None
     engine_measurements = json.loads(ENGINE_MEASUREMENTS.read_text()) if ENGINE_MEASUREMENTS.is_file() else None
+    nb_uttale_measurements = (json.loads(NB_UTTALE_MEASUREMENTS.read_text())
+                              if NB_UTTALE_MEASUREMENTS.is_file() else None)
     (listen / "index.html").write_text(
         render_html(manifest, prompt_sets, speed_measurements, lexicon_measurements, male_measurements,
-                    engine_measurements)
+                    engine_measurements, nb_uttale_measurements)
     )
 
 

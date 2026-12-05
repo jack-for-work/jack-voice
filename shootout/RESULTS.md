@@ -8,6 +8,105 @@ pending. [Phase 1 issue](https://github.com/jack-for-work/apps/issues/4973)
 · [Reproduction and timing definitions](README.md)
 · [Raw measurements](measurements.json)
 
+## Norwegian lexicon
+
+NB Uttale v1.0 supplies East, Southwest, West, Central (Trøndelag) and
+North Norwegian, each with written and spoken styles. This round uses
+Standard East Norwegian written style, `e_written_pronunciation_lexicon.csv`.
+The eight CSV fields are `wordform`, `pos`, `feats`, `wordform_id`,
+`update_info`, `nofabet_transcription`, `ipa_transcription` and
+`sampa_transcription`. Språkbanken describes roughly 785,000 words. The
+selected file contains 819,856 pronunciation and grammatical rows,
+682,322 distinct spellings and 678,962 distinct case-folded spellings.
+[Språkbanken catalogue](https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-79/)
+· [NB Uttale documentation](https://www.nb.no/sbfil/uttaleleksikon/NB_Uttale_v_1_0_documentation.pdf)
+
+| Asset | Stored bytes | Uncompressed bytes |
+| --- | ---: | ---: |
+| NB Uttale lexica ZIP, ten CSVs | 165,273,254 | 953,139,696 |
+| East Norwegian written CSV within that ZIP | 16,611,838 | 95,349,682 |
+| NB Uttale supplement ZIP | 34,601,619 | 231,412,593 |
+
+Neither ZIP contains a licence file. The catalogue designates the lexicon
+as “CC Zero (public domain)”. Both ZIP URLs and SHA-256 hashes are pinned.
+[Catalogue licence](https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-79/)
+· [Download pins](nb-uttale-pins.json)
+
+### Coverage and auditions
+
+NB Uttale covered **47 of 66** test spellings. There were 32 exact matches,
+15 capitalization fallbacks and 19 misses. Among the covered spellings,
+34 had a material pronunciation difference, ten had smaller or ambiguous
+differences, and three were close. These are comparisons against dictionary
+entries. A lowercase noun hit such as `vy` may be a different sense
+from the brand. Hand overrides recover Altinn and BankID for a combined
+49 of 66. The test also caught missing forms such as Brukskontoen, Fremtind,
+Helsenorge and trafikkforsikringsavgift. [All 66 IPA comparisons](nb-uttale-coverage.md)
+
+The A/B holds the text, voice and target span boundaries fixed. It compares
+Norwegian eSpeak and NB Uttale on Gjensidige, Skatteetaten, Elkjøp,
+Brukskonto, Tromsø, kommune, Lånekassen, OBOS and forsikringsselskap,
+inside one invented sentence per reply locale. The surrounding text follows
+the same reply-locale front end in each pair. The FP32 voices are af_heart
+at 1.3×, Ingrid at 1.4× and Beatriz at 1.35×. Beatriz's NB Uttale take
+had nine float samples above full scale before PCM conversion. The other
+five takes stayed below full scale. The brand-name readings still need
+native listening.
+[Listen to the six clips](listen/index.html#norwegian-lexicon)
+· [Graph phonemes and signal checks](measurements-nb-uttale.json)
+
+### NoFAbet conversion
+
+The converter uses the documented symbol table and checks its alignment
+against the archive IPA on every East Norwegian written-style row. It
+retains vowel length and the archive's stress placement. Tonemes 1 and 2
+both become primary stress `ˈ`, secondary stress 3 becomes `ˌ`, and 0
+stays unstressed. Syllable dots and diphthong ties are dropped, the
+archive's word break becomes a space, and `G` and `II` use eSpeak-style
+`ɡ` and `iː`. The supplied IPA phoneme values and the mapping code remain
+available for comparison. [Documented symbols](https://www.nb.no/sbfil/uttaleleksikon/NB_Uttale_v_1_0_documentation.pdf)
+· [Converter](nb_uttale.py)
+
+All three pinned graph vocabularies needed the same folds over the whole
+converted file. They were `ʉ → u`, `ʏ → y`, `ɭ → l`, `l̩ → əl`,
+`n̩ → ən`, `ɭ̩ → əl` and `ɳ̩ → əɳ`. The sorted map preserves the
+unfolded phones so the graph-specific substitutions can be made at lookup
+time. [Vocabulary checks](measurements-nb-uttale.json)
+
+### G2P and shipping format
+
+G2P_no v2.0 is **CC0-1.0**. The actual Språkbanken download's
+`G2P-no/LICENSE` starts with “Creative Commons Legal Code” and
+“CC0 1.0 Universal”. The download is a 3,772,119,040-byte tar with ten
+OpenFst models. Its East Norwegian written model is a 120,243,589-byte
+`vector` FST with `standard` arcs. HTTP byte ranges were enough to inspect
+the archive index, licence and selected model header.
+[G2P catalogue](https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-93/)
+· [G2P documentation](https://www.nb.no/sbfil/verktoy/g2p_no/G2P_no-en-2_0.pdf)
+
+The documented runtime is the C++ `phonetisaurus-apply` decoder with
+OpenFst 1.7.2. Phonetisaurus supports a build without Python bindings and
+documents static OpenFst archives. Its BSD-3-Clause licence and OpenFst's
+Apache-2.0 licence are compatible with GPL-3.0. For Linux, a small C ABI
+around the decoder could link the C++ and OpenFst static archives into
+Rust while keeping the FST as a separate data file. Static linking and
+decoder performance remain to be tested. [Phonetisaurus build](https://github.com/AdolfVonKleist/Phonetisaurus/blob/master/README.md)
+· [Phonetisaurus licence](https://github.com/AdolfVonKleist/Phonetisaurus/blob/master/LICENSE)
+· [OpenFst licence](https://github.com/google-research/openfst/blob/main/LICENSE)
+· [GPL-3.0 compatibility](https://www.gnu.org/licenses/quick-guide-gplv3.html)
+
+Ship a gzip-compressed, UTF-8 sorted map with the Norwegian data. The
+prototype preserves case and alternate pronunciations in 22,691,713 bytes,
+or **4,545,268 bytes compressed**. A 32-bit offset per spelling plus a
+sentinel adds 2,729,292 bytes after installation, for a 25,421,005-byte
+memory-mapped index and payload. Build the offsets at install time. Sort
+by folded key, then by original spelling. A binary search locates the
+folded group, where the original spelling gets priority. This keeps
+capitalization-sensitive entries in one map. Keep hand overrides first for
+uncovered names and curated readings. G2P is the proposed miss handler
+ahead of eSpeak. The spike currently uses eSpeak on misses.
+[Measured map sizes](measurements-nb-uttale.json)
+
 ## Through the engine
 
 The five MP3s use the unchanged release binary built on cc-jack with

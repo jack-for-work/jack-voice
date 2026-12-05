@@ -22,8 +22,10 @@ FALLBACKS = {
 
 
 class Lexicon:
-    def __init__(self):
-        self.words = {word.casefold(): ipa for word, ipa in json.loads(LEXICON.read_text()).items()}
+    def __init__(self, entries=None):
+        if entries is None:
+            entries = json.loads(LEXICON.read_text())
+        self.words = {word.casefold(): ipa for word, ipa in entries.items()}
         words = sorted(self.words, key=len, reverse=True)
         self.pattern = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, words)) + r")(?!\w)",
                                   re.IGNORECASE)

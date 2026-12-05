@@ -1,0 +1,67 @@
+term	judgement	note
+Gjensidige	material	NB omits the medial g; eSpeak says ɡ.
+Gjensidiges	material	Both NB variants omit the medial g; eSpeak says ɡ.
+Vipps	review	NB has short p; eSpeak gives pː. Both produce the same syllable.
+Vippsen	missing	Inflected form lacks a row.
+Skatteetaten	material	NB has two schwas and long stressed ɑː; eSpeak lengthens two e vowels.
+Skatteetatens	material	The possessive retains the schwa and stress differences.
+NAV	material	NB has long back ɑː; eSpeak has short front a.
+NAVs	material	NB preserves the long vowel in the possessive; eSpeak shortens it.
+Elkjøp	material	NB uses ç; eSpeak uses x.
+Elkjøps	missing	Possessive lacks a row.
+DNB	material	NB reduces the middle letter name to ən; eSpeak stresses ɛn.
+DNBs	material	NB appends s; eSpeak reads a separate stressed ɛs.
+Altinn	missing	Brand name lacks a row.
+Altinns	missing	Possessive lacks a row.
+BankID	missing	Brand name lacks a row.
+BankID-en	missing	Hyphenated inflection lacks a row.
+Brukskonto	material	NB has long ʉː and short final ʊ; eSpeak ends in long uː.
+Brukskontoen	missing	Definite form lacks a row.
+Tromsø	material	NB uses ʊ in the first syllable; eSpeak uses ɔ.
+Tromsøs	missing	Place-name possessive lacks a row.
+Ruter	review	Segmental reading is close; the lowercase noun and verb rows have two tonemes and no operator tag.
+Ruters	review	NB uses retroflex ʂ; eSpeak uses ʃ. Lowercase noun row.
+Vy	close	Both use long yː; the NB hit is a lowercase noun homograph.
+Vys	close	Both use long yː and s; the NB hit is a lowercase noun homograph.
+Posten	material	NB has open ɔ and syllabic n; eSpeak has ʊ and ən.
+Postens	material	NB retains open ɔ and syllabic n in the possessive.
+Finn	close	Both use ɪ; the exact NB row is tagged as a personal name.
+Finn.no	missing	Dotted brand lacks a row; the engine has a separate domain rule.
+OBOS	material	Exact proper-name entry ends in short ʊ; eSpeak lengthens uː. Lowercase obos has a distinct reading.
+OBOS'	missing	Spelling with the final apostrophe lacks a row.
+Storebrand	review	Vowels agree; eSpeak shows a longer final n sequence than NB.
+Storebrands	missing	Possessive lacks a row.
+Fremtind	missing	Brand name lacks a row.
+Fremtinds	missing	Possessive lacks a row.
+Helsenorge	missing	Service name lacks a row.
+Helsenorges	missing	Possessive lacks a row.
+Lånekassen	material	NB uses medial schwa and syllabic n; eSpeak uses eː and ən.
+Lånekassens	material	The possessive preserves the reduced medial vowel and syllabic ending.
+Husbanken	review	NB lengthens ʉː and provides two secondary-stress variants.
+Husbankens	review	NB preserves long ʉː and secondary compound stress.
+kommune	material	NB stresses the second syllable, with initial ʊ and final ə; eSpeak stresses kɔ and ends in a.
+kommunen	material	NB stresses the second syllable and uses a syllabic final n.
+kommunens	material	NB stresses the second syllable and preserves the syllabic n in the possessive.
+fastlege	material	NB ends in schwa; eSpeak ends in a.
+fastlegen	review	Vowels agree; NB marks secondary stress in the second compound member.
+fastlegens	review	Vowels agree; NB keeps secondary stress in the possessive.
+egenmelding	review	Both preserve the vowels; eSpeak doubles l and NB has one l.
+egenmeldingen	review	Both preserve the vowels; eSpeak doubles l in the definite form.
+dekkhotell	missing	Compound lacks a row.
+dekkhotellet	missing	Definite compound lacks a row.
+trafikkforsikringsavgift	missing	Compound lacks a row.
+trafikkforsikringsavgiften	missing	Definite compound lacks a row.
+forsikringsselskap	material	NB stresses ʂɪ and lengthens ɑː in skap; eSpeak stresses the first vowel and uses short a.
+forsikringsselskapet	material	NB keeps the stress placement, long ɑː and unstressed ending; eSpeak pronounces a final t.
+reiseforsikring	material	NB uses æɪ and schwa in reise; eSpeak uses aɪ and long eː.
+reiseforsikringen	material	The definite form keeps the diphthong and schwa differences.
+skattemelding	material	NB reduces medial e to schwa; eSpeak uses eː.
+skattemeldingen	material	NB keeps the schwa in the definite form.
+arbeidsavtale	material	NB uses æɪ, long ɑː in avtale and final ə; eSpeak uses aɪ and final a.
+arbeidsavtalen	material	NB uses æɪ, long ɑː and syllabic n in the definite form.
+barnehage	material	NB uses retroflex ɳ, short schwa and long ɑː; eSpeak separates rn and uses eː.
+barnehagen	material	NB keeps ɳ, medial schwa and long ɑː with two initial vowel lengths.
+sykmelding	material	NB keeps long yː and stressed ɛ in melding; eSpeak uses short y and ə.
+sykmeldingen	material	The definite NB form keeps long yː and stressed ɛ.
+sparekonto	material	NB uses long ɑː, schwa and short final ʊ; eSpeak lengthens the medial and final vowels.
+sparekontoen	material	NB preserves the vowel qualities and ends in ʊən; eSpeak ends in ɔan.

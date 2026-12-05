@@ -9,8 +9,9 @@ The page uses relative audio paths and works offline.
 [V1](prompts.json) keeps the 30 software-development prompts byte-for-byte
 from the first TTS spike. [V2](prompts-v2.json) contains the 30 invented
 everyday-work prompts supplied for the follow-up. The listening page starts
-with the engine comparison, then shows male voices, the lexicon, speaking
-speed, v2 and v1. English ZONOS uses the same PTQ, KEEP-2 and speaker-encoder files,
+with the Norwegian lexicon comparison, then shows the engine comparison,
+male voices, the earlier lexicon, speaking speed, v2 and v1. English ZONOS
+uses the same PTQ, KEEP-2 and speaker-encoder files,
 Savannah reference codes, seed 42 and portable audio.cpp release. [#4973](https://github.com/jack-for-work/apps/issues/4973)
 · [Original prompt fixture and benchmark](https://github.com/jack-for-work/apps/tree/e8d546df3e6ec4d8c4b0d0a06f83a87c2526e1a3/.spike/4869)
 · [D1501](https://github.com/jack-for-work/apps/issues/693#issuecomment-7440727150)
@@ -179,6 +180,34 @@ The round writes [measurements-speed.json](measurements-speed.json) and
 benchmark use `benchmark.py --speed 1.15` with its usual arguments. The
 default is `1.0`. Other rates get their own run directory and, by default,
 their own sample directory.
+
+## NB Uttale pronunciation spike
+
+The audit reads the East Norwegian written-style CSV directly from the
+verified [NB Uttale ZIP](nb-uttale-pins.json). It writes the per-term
+coverage table, graph-neutral IPA measurements and a scratch-only sorted
+map. The audition reads the audit, applies each target word's Norwegian
+phones at the same boundaries in both takes, and uses the pinned FP32
+voices at D1508 Normal speed. [Coverage audit](nb-uttale-coverage.md)
+· [Invented listening sentences](nb-uttale-prompts.json)
+
+Run from `shootout/` with the pinned tools and `scope` wrapper above.
+
+```bash
+nb_dir="$run_dir/nb-uttale"
+mkdir -p "$nb_dir"
+archive="$nb_dir/nb_uttale_leksika.zip"
+scope 300 curl -fL -o "$archive" https://www.nb.no/sbfil/uttaleleksikon/nb_uttale_leksika.zip
+scope 120 "$run_dir/venv/bin/python" nb_uttale.py --scratch "$nb_dir" --archive "$archive"
+scope 600 "$run_dir/venv/bin/python" nb_uttale_round.py --scratch "$nb_dir"
+python3 publish.py
+```
+
+The measurements preserve published IPA, converted IPA, all matching
+spellings and pronunciations, eSpeak output, and the model inputs for
+both takes. The controlled listening comparison applies neither the
+hand overrides nor a G2P model to the nine target spans.
+[NB Uttale measurements](measurements-nb-uttale.json)
 
 ## Through the engine
 

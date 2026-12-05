@@ -1,0 +1,2030 @@
+{
+  "stats": {
+    "archive_bytes": 165273254,
+    "archive_uncompressed_bytes": 953139696,
+    "members": [
+      "nb_uttale_leksika/sw_written_pronunciation_lexicon.csv",
+      "nb_uttale_leksika/t_spoken_pronunciation_lexicon.csv",
+      "nb_uttale_leksika/t_written_pronunciation_lexicon.csv",
+      "nb_uttale_leksika/w_written_pronunciation_lexicon.csv",
+      "nb_uttale_leksika/w_spoken_pronunciation_lexicon.csv",
+      "nb_uttale_leksika/n_spoken_pronunciation_lexicon.csv",
+      "nb_uttale_leksika/sw_spoken_pronunciation_lexicon.csv",
+      "nb_uttale_leksika/e_written_pronunciation_lexicon.csv",
+      "nb_uttale_leksika/n_written_pronunciation_lexicon.csv",
+      "nb_uttale_leksika/e_spoken_pronunciation_lexicon.csv"
+    ],
+    "east_written_bytes": 95349682,
+    "east_written_zip_member_bytes": 16611838,
+    "east_written_rows": 819856,
+    "east_written_wordforms": 682322,
+    "east_written_casefolded_wordforms": 678962,
+    "fields": [
+      "wordform",
+      "pos",
+      "feats",
+      "wordform_id",
+      "update_info",
+      "nofabet_transcription",
+      "ipa_transcription",
+      "sampa_transcription"
+    ],
+    "sorted_tsv_bytes": 22691713,
+    "sorted_tsv_gzip6_bytes": 4545268,
+    "sorted_tsv_u32_index_bytes": 2729292,
+    "converted_ipa_inventory": [
+      " ",
+      "b",
+      "d",
+      "e",
+      "f",
+      "h",
+      "i",
+      "j",
+      "k",
+      "l",
+      "m",
+      "n",
+      "o",
+      "p",
+      "r",
+      "s",
+      "t",
+      "u",
+      "v",
+      "y",
+      "æ",
+      "ç",
+      "ø",
+      "ŋ",
+      "œ",
+      "ɑ",
+      "ɔ",
+      "ɖ",
+      "ə",
+      "ɛ",
+      "ɡ",
+      "ɪ",
+      "ɭ",
+      "ɳ",
+      "ʂ",
+      "ʃ",
+      "ʈ",
+      "ʉ",
+      "ʊ",
+      "ʏ",
+      "ˈ",
+      "ˌ",
+      "ː",
+      "̩"
+    ],
+    "sorted_tsv_sha256": "1e941ab6a6c8e555368485f662765fc5c80cfb364e57c78caf9ec3f4a1f0e69d"
+  },
+  "coverage": [
+    {
+      "term": "Gjensidige",
+      "judgement": "material",
+      "note": "NB omits the medial g; eSpeak says ɡ.",
+      "match": "casefold",
+      "espeak_ipa": "jˈɛnsiːdˌiːɡa",
+      "variants": [
+        {
+          "wordform": "gjensidige",
+          "pos": "JJ",
+          "nofabet": "J EH2 N S II3 D IH0 AX0",
+          "archive_ipa": "\"jɛn.ˌsɪː.dɪ.ə",
+          "ipa": "ˈjɛnˌsiːdɪə"
+        }
+      ],
+      "selected_ipa": "ˈjɛnˌsiːdɪə"
+    },
+    {
+      "term": "Gjensidiges",
+      "judgement": "material",
+      "note": "Both NB variants omit the medial g; eSpeak says ɡ.",
+      "match": "exact",
+      "espeak_ipa": "jˈɛnsiːdˌiːɡəs",
+      "variants": [
+        {
+          "wordform": "Gjensidiges",
+          "pos": "PM|group|COM",
+          "nofabet": "J AX0 N S II1 D IH0 AX0 S",
+          "archive_ipa": "jən.'sɪː.dɪ.əs",
+          "ipa": "jənˈsiːdɪəs"
+        },
+        {
+          "wordform": "gjensidiges",
+          "pos": "JJ",
+          "nofabet": "J EH2 N S II3 D IH0 AX0 S",
+          "archive_ipa": "\"jɛn.ˌsɪː.dɪ.əs",
+          "ipa": "ˈjɛnˌsiːdɪəs"
+        }
+      ],
+      "selected_ipa": "jənˈsiːdɪəs"
+    },
+    {
+      "term": "Vipps",
+      "judgement": "review",
+      "note": "NB has short p; eSpeak gives pː. Both produce the same syllable.",
+      "match": "casefold",
+      "espeak_ipa": "vˈɪpːs",
+      "variants": [
+        {
+          "wordform": "vipps",
+          "pos": "NN",
+          "nofabet": "V IH1 P S",
+          "archive_ipa": "'vɪps",
+          "ipa": "ˈvɪps"
+        }
+      ],
+      "selected_ipa": "ˈvɪps"
+    },
+    {
+      "term": "Vippsen",
+      "judgement": "missing",
+      "note": "Inflected form lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "vˈɪpːsən",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "Skatteetaten",
+      "judgement": "material",
+      "note": "NB has two schwas and long stressed ɑː; eSpeak lengthens two e vowels.",
+      "match": "casefold",
+      "espeak_ipa": "skˈɑtːeːˌeːtatən",
+      "variants": [
+        {
+          "wordform": "skatteetaten",
+          "pos": "NN",
+          "nofabet": "S K AH2 T AX0 AX0 T AA3 T NX0",
+          "archive_ipa": "\"skɑ.tə.ə.ˌtɑː.tn̩",
+          "ipa": "ˈskɑtəəˌtɑːtn̩"
+        }
+      ],
+      "selected_ipa": "ˈskɑtəəˌtɑːtn̩"
+    },
+    {
+      "term": "Skatteetatens",
+      "judgement": "material",
+      "note": "The possessive retains the schwa and stress differences.",
+      "match": "casefold",
+      "espeak_ipa": "skˈɑtːeːˌeːtatəns",
+      "variants": [
+        {
+          "wordform": "skatteetatens",
+          "pos": "NN",
+          "nofabet": "S K AH2 T AX0 AX0 T AA3 T NX0 S",
+          "archive_ipa": "\"skɑ.tə.ə.ˌtɑː.tn̩s",
+          "ipa": "ˈskɑtəəˌtɑːtn̩s"
+        }
+      ],
+      "selected_ipa": "ˈskɑtəəˌtɑːtn̩s"
+    },
+    {
+      "term": "NAV",
+      "judgement": "material",
+      "note": "NB has long back ɑː; eSpeak has short front a.",
+      "match": "casefold",
+      "espeak_ipa": "nˈav",
+      "variants": [
+        {
+          "wordform": "nav",
+          "pos": "NN",
+          "nofabet": "N AA1 V",
+          "archive_ipa": "'nɑːv",
+          "ipa": "ˈnɑːv"
+        }
+      ],
+      "selected_ipa": "ˈnɑːv"
+    },
+    {
+      "term": "NAVs",
+      "judgement": "material",
+      "note": "NB preserves the long vowel in the possessive; eSpeak shortens it.",
+      "match": "casefold",
+      "espeak_ipa": "nˈɑvs",
+      "variants": [
+        {
+          "wordform": "navs",
+          "pos": "NN",
+          "nofabet": "N AA1 V S",
+          "archive_ipa": "'nɑːvs",
+          "ipa": "ˈnɑːvs"
+        }
+      ],
+      "selected_ipa": "ˈnɑːvs"
+    },
+    {
+      "term": "Elkjøp",
+      "judgement": "material",
+      "note": "NB uses ç; eSpeak uses x.",
+      "match": "exact",
+      "espeak_ipa": "ˈɛlxøːp",
+      "variants": [
+        {
+          "wordform": "Elkjøp",
+          "pos": "PM||UNS",
+          "nofabet": "EH1 L KJ OE3 P",
+          "archive_ipa": "'ɛl.ˌçøːp",
+          "ipa": "ˈɛlˌçøːp"
+        }
+      ],
+      "selected_ipa": "ˈɛlˌçøːp"
+    },
+    {
+      "term": "Elkjøps",
+      "judgement": "missing",
+      "note": "Possessive lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "ˈɛlxœps",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "DNB",
+      "judgement": "material",
+      "note": "NB reduces the middle letter name to ən; eSpeak stresses ɛn.",
+      "match": "exact",
+      "espeak_ipa": "dˌeːˌɛnbˈeː",
+      "variants": [
+        {
+          "wordform": "DNB",
+          "pos": "NN",
+          "nofabet": "D EE3 AX0 N B EE1",
+          "archive_ipa": "ˌdeː.ən.'beː",
+          "ipa": "ˌdeːənˈbeː"
+        }
+      ],
+      "selected_ipa": "ˌdeːənˈbeː"
+    },
+    {
+      "term": "DNBs",
+      "judgement": "material",
+      "note": "NB appends s; eSpeak reads a separate stressed ɛs.",
+      "match": "casefold",
+      "espeak_ipa": "dˌeːˌɛnbˌeːˈɛs",
+      "variants": [
+        {
+          "wordform": "DnBs",
+          "pos": "PM|group|COM",
+          "nofabet": "D EE3 AX0 N B EE1 S",
+          "archive_ipa": "ˌdeː.ən.'beːs",
+          "ipa": "ˌdeːənˈbeːs"
+        }
+      ],
+      "selected_ipa": "ˌdeːənˈbeːs"
+    },
+    {
+      "term": "Altinn",
+      "judgement": "missing",
+      "note": "Brand name lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "ˈɑltɪn",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "Altinns",
+      "judgement": "missing",
+      "note": "Possessive lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "ˈɑltɪns",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "BankID",
+      "judgement": "missing",
+      "note": "Brand name lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "bˈɑŋk ˈiːd",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "BankID-en",
+      "judgement": "missing",
+      "note": "Hyphenated inflection lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "bˈɑŋk ˌiːdˈeːeːn",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "Brukskonto",
+      "judgement": "material",
+      "note": "NB has long ʉː and short final ʊ; eSpeak ends in long uː.",
+      "match": "casefold",
+      "espeak_ipa": "brˈʉkskɔntˌuː",
+      "variants": [
+        {
+          "wordform": "brukskonto",
+          "pos": "NN",
+          "nofabet": "B R UU1 K S K OAH3 N T OH0",
+          "archive_ipa": "'brʉːk.ˌskɔn.tʊ",
+          "ipa": "ˈbrʉːkˌskɔntʊ"
+        }
+      ],
+      "selected_ipa": "ˈbrʉːkˌskɔntʊ"
+    },
+    {
+      "term": "Brukskontoen",
+      "judgement": "missing",
+      "note": "Definite form lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "brˈʉkskɔntˌɔan",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "Tromsø",
+      "judgement": "material",
+      "note": "NB uses ʊ in the first syllable; eSpeak uses ɔ.",
+      "match": "exact",
+      "espeak_ipa": "trˈɔmsøː",
+      "variants": [
+        {
+          "wordform": "Tromsø",
+          "pos": "PM|place|CIT",
+          "nofabet": "T R OH2 M S OE3",
+          "archive_ipa": "\"trʊm.ˌsøː",
+          "ipa": "ˈtrʊmˌsøː"
+        }
+      ],
+      "selected_ipa": "ˈtrʊmˌsøː"
+    },
+    {
+      "term": "Tromsøs",
+      "judgement": "missing",
+      "note": "Place-name possessive lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "trˈɔmsøːs",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "Ruter",
+      "judgement": "review",
+      "note": "Segmental reading is close; the lowercase noun and verb rows have two tonemes and no operator tag.",
+      "match": "casefold",
+      "espeak_ipa": "rˈʉːtər",
+      "variants": [
+        {
+          "wordform": "ruter",
+          "pos": "NN",
+          "nofabet": "R UU1 T AX0 R",
+          "archive_ipa": "'rʉː.tər",
+          "ipa": "ˈrʉːtər"
+        },
+        {
+          "wordform": "ruter",
+          "pos": "NN",
+          "nofabet": "R UU2 T AX0 R",
+          "archive_ipa": "\"rʉː.tər",
+          "ipa": "ˈrʉːtər"
+        },
+        {
+          "wordform": "ruter",
+          "pos": "VB",
+          "nofabet": "R UU2 T AX0 R",
+          "archive_ipa": "\"rʉː.tər",
+          "ipa": "ˈrʉːtər"
+        }
+      ],
+      "selected_ipa": "ˈrʉːtər"
+    },
+    {
+      "term": "Ruters",
+      "judgement": "review",
+      "note": "NB uses retroflex ʂ; eSpeak uses ʃ. Lowercase noun row.",
+      "match": "casefold",
+      "espeak_ipa": "rˈʉːtaʃ",
+      "variants": [
+        {
+          "wordform": "ruters",
+          "pos": "NN",
+          "nofabet": "R UU2 T AX0 RS",
+          "archive_ipa": "\"rʉː.təʂ",
+          "ipa": "ˈrʉːtəʂ"
+        }
+      ],
+      "selected_ipa": "ˈrʉːtəʂ"
+    },
+    {
+      "term": "Vy",
+      "judgement": "close",
+      "note": "Both use long yː; the NB hit is a lowercase noun homograph.",
+      "match": "casefold",
+      "espeak_ipa": "vˈyː",
+      "variants": [
+        {
+          "wordform": "vy",
+          "pos": "NN",
+          "nofabet": "V YY1",
+          "archive_ipa": "'vyː",
+          "ipa": "ˈvyː"
+        }
+      ],
+      "selected_ipa": "ˈvyː"
+    },
+    {
+      "term": "Vys",
+      "judgement": "close",
+      "note": "Both use long yː and s; the NB hit is a lowercase noun homograph.",
+      "match": "casefold",
+      "espeak_ipa": "vˈyːs",
+      "variants": [
+        {
+          "wordform": "vys",
+          "pos": "NN",
+          "nofabet": "V YY1 S",
+          "archive_ipa": "'vyːs",
+          "ipa": "ˈvyːs"
+        }
+      ],
+      "selected_ipa": "ˈvyːs"
+    },
+    {
+      "term": "Posten",
+      "judgement": "material",
+      "note": "NB has open ɔ and syllabic n; eSpeak has ʊ and ən.",
+      "match": "casefold",
+      "espeak_ipa": "pˈʊstən",
+      "variants": [
+        {
+          "wordform": "posten",
+          "pos": "NN",
+          "nofabet": "P OAH1 S T NX0",
+          "archive_ipa": "'pɔ.stn̩",
+          "ipa": "ˈpɔstn̩"
+        }
+      ],
+      "selected_ipa": "ˈpɔstn̩"
+    },
+    {
+      "term": "Postens",
+      "judgement": "material",
+      "note": "NB retains open ɔ and syllabic n in the possessive.",
+      "match": "casefold",
+      "espeak_ipa": "pˈʊstəns",
+      "variants": [
+        {
+          "wordform": "postens",
+          "pos": "NN",
+          "nofabet": "P OAH1 S T NX0 S",
+          "archive_ipa": "'pɔ.stn̩s",
+          "ipa": "ˈpɔstn̩s"
+        }
+      ],
+      "selected_ipa": "ˈpɔstn̩s"
+    },
+    {
+      "term": "Finn",
+      "judgement": "close",
+      "note": "Both use ɪ; the exact NB row is tagged as a personal name.",
+      "match": "exact",
+      "espeak_ipa": "fˈɪn",
+      "variants": [
+        {
+          "wordform": "Finn",
+          "pos": "PM|person|FIR|MAS",
+          "nofabet": "F IH1 N",
+          "archive_ipa": "'fɪn",
+          "ipa": "ˈfɪn"
+        },
+        {
+          "wordform": "finn",
+          "pos": "NN",
+          "nofabet": "F IH1 N",
+          "archive_ipa": "'fɪn",
+          "ipa": "ˈfɪn"
+        },
+        {
+          "wordform": "finn",
+          "pos": "VB",
+          "nofabet": "F IH1 N",
+          "archive_ipa": "'fɪn",
+          "ipa": "ˈfɪn"
+        }
+      ],
+      "selected_ipa": "ˈfɪn"
+    },
+    {
+      "term": "Finn.no",
+      "judgement": "missing",
+      "note": "Dotted brand lacks a row; the engine has a separate domain rule.",
+      "match": "missing",
+      "espeak_ipa": "fˈɪn pˈʉŋktʉːm nˈuː",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "OBOS",
+      "judgement": "material",
+      "note": "Exact proper-name entry ends in short ʊ; eSpeak lengthens uː. Lowercase obos has a distinct reading.",
+      "match": "exact",
+      "espeak_ipa": "ˈuːbuːs",
+      "variants": [
+        {
+          "wordform": "OBOS",
+          "pos": "PM|group|ORG",
+          "nofabet": "OO1 B OH0 S",
+          "archive_ipa": "'uː.bʊs",
+          "ipa": "ˈuːbʊs"
+        },
+        {
+          "wordform": "obos",
+          "pos": "NN",
+          "nofabet": "OH0 B OO1 S",
+          "archive_ipa": "ʊ.'buːs",
+          "ipa": "ʊˈbuːs"
+        }
+      ],
+      "selected_ipa": "ˈuːbʊs"
+    },
+    {
+      "term": "OBOS'",
+      "judgement": "missing",
+      "note": "Spelling with the final apostrophe lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "ˈuːbuːs",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "Storebrand",
+      "judgement": "review",
+      "note": "Vowels agree; eSpeak shows a longer final n sequence than NB.",
+      "match": "exact",
+      "espeak_ipa": "stˈuːrəbrˌɑnn",
+      "variants": [
+        {
+          "wordform": "Storebrand",
+          "pos": "PM|group|COM",
+          "nofabet": "S T OO2 R AX0 B R AH3 N",
+          "archive_ipa": "\"stuː.rə.ˌbrɑn",
+          "ipa": "ˈstuːrəˌbrɑn"
+        }
+      ],
+      "selected_ipa": "ˈstuːrəˌbrɑn"
+    },
+    {
+      "term": "Storebrands",
+      "judgement": "missing",
+      "note": "Possessive lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "stˈuːrəbrˌɑnns",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "Fremtind",
+      "judgement": "missing",
+      "note": "Brand name lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "frˈɛmtɪnn",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "Fremtinds",
+      "judgement": "missing",
+      "note": "Possessive lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "frˈɛmtɪnns",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "Helsenorge",
+      "judgement": "missing",
+      "note": "Service name lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "hˈɛlseːnˌɔrɡa",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "Helsenorges",
+      "judgement": "missing",
+      "note": "Possessive lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "hˈɛlseːnˌɔrɡəs",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "Lånekassen",
+      "judgement": "material",
+      "note": "NB uses medial schwa and syllabic n; eSpeak uses eː and ən.",
+      "match": "exact",
+      "espeak_ipa": "lˈoːneːkˌɑssən",
+      "variants": [
+        {
+          "wordform": "Lånekassen",
+          "pos": "PM|group|COM",
+          "nofabet": "L OA2 N AX0 K AH3 S NX0",
+          "archive_ipa": "\"loː.nə.ˌkɑ.sn̩",
+          "ipa": "ˈloːnəˌkɑsn̩"
+        },
+        {
+          "wordform": "lånekassen",
+          "pos": "NN",
+          "nofabet": "L OA2 N AX0 K AH3 S NX0",
+          "archive_ipa": "\"loː.nə.ˌkɑ.sn̩",
+          "ipa": "ˈloːnəˌkɑsn̩"
+        }
+      ],
+      "selected_ipa": "ˈloːnəˌkɑsn̩"
+    },
+    {
+      "term": "Lånekassens",
+      "judgement": "material",
+      "note": "The possessive preserves the reduced medial vowel and syllabic ending.",
+      "match": "exact",
+      "espeak_ipa": "lˈoːneːkˌɑssəns",
+      "variants": [
+        {
+          "wordform": "Lånekassens",
+          "pos": "NN",
+          "nofabet": "L OA2 N AX0 K AH3 S NX0 S",
+          "archive_ipa": "\"loː.nə.ˌkɑ.sn̩s",
+          "ipa": "ˈloːnəˌkɑsn̩s"
+        },
+        {
+          "wordform": "lånekassens",
+          "pos": "NN",
+          "nofabet": "L OA2 N AX0 K AH3 S NX0 S",
+          "archive_ipa": "\"loː.nə.ˌkɑ.sn̩s",
+          "ipa": "ˈloːnəˌkɑsn̩s"
+        }
+      ],
+      "selected_ipa": "ˈloːnəˌkɑsn̩s"
+    },
+    {
+      "term": "Husbanken",
+      "judgement": "review",
+      "note": "NB lengthens ʉː and provides two secondary-stress variants.",
+      "match": "exact",
+      "espeak_ipa": "hˈʉsbɑŋkən",
+      "variants": [
+        {
+          "wordform": "Husbanken",
+          "pos": "PM|group|COM",
+          "nofabet": "H UU2 S B AH0 NG K AX0 N",
+          "archive_ipa": "\"hʉːs.bɑŋ.kən",
+          "ipa": "ˈhʉːsbɑŋkən"
+        },
+        {
+          "wordform": "Husbanken",
+          "pos": "PM|group|COM",
+          "nofabet": "H UU2 S B AH3 NG K AX0 N",
+          "archive_ipa": "\"hʉːs.ˌbɑŋ.kən",
+          "ipa": "ˈhʉːsˌbɑŋkən"
+        },
+        {
+          "wordform": "husbanken",
+          "pos": "NN",
+          "nofabet": "H UU2 S B AH3 NG K AX0 N",
+          "archive_ipa": "\"hʉːs.ˌbɑŋ.kən",
+          "ipa": "ˈhʉːsˌbɑŋkən"
+        }
+      ],
+      "selected_ipa": "ˈhʉːsbɑŋkən"
+    },
+    {
+      "term": "Husbankens",
+      "judgement": "review",
+      "note": "NB preserves long ʉː and secondary compound stress.",
+      "match": "casefold",
+      "espeak_ipa": "hˈʉsbɑŋkəns",
+      "variants": [
+        {
+          "wordform": "husbankens",
+          "pos": "NN",
+          "nofabet": "H UU2 S B AH3 NG K AX0 N S",
+          "archive_ipa": "\"hʉːs.ˌbɑŋ.kəns",
+          "ipa": "ˈhʉːsˌbɑŋkəns"
+        }
+      ],
+      "selected_ipa": "ˈhʉːsˌbɑŋkəns"
+    },
+    {
+      "term": "kommune",
+      "judgement": "material",
+      "note": "NB stresses the second syllable, with initial ʊ and final ə; eSpeak stresses kɔ and ends in a.",
+      "match": "exact",
+      "espeak_ipa": "kˈɔmmʉːna",
+      "variants": [
+        {
+          "wordform": "kommune",
+          "pos": "NN",
+          "nofabet": "K OH0 M UU2 N AX0",
+          "archive_ipa": "kʊ.\"mʉː.nə",
+          "ipa": "kʊˈmʉːnə"
+        }
+      ],
+      "selected_ipa": "kʊˈmʉːnə"
+    },
+    {
+      "term": "kommunen",
+      "judgement": "material",
+      "note": "NB stresses the second syllable and uses a syllabic final n.",
+      "match": "exact",
+      "espeak_ipa": "kˈɔmmʉːnən",
+      "variants": [
+        {
+          "wordform": "kommunen",
+          "pos": "",
+          "nofabet": "K OH0 M UU2 N NX0",
+          "archive_ipa": "kʊ.\"mʉː.nn̩",
+          "ipa": "kʊˈmʉːnn̩"
+        },
+        {
+          "wordform": "kommunen",
+          "pos": "NN",
+          "nofabet": "K OH0 M UU2 N NX0",
+          "archive_ipa": "kʊ.\"mʉː.nn̩",
+          "ipa": "kʊˈmʉːnn̩"
+        }
+      ],
+      "selected_ipa": "kʊˈmʉːnn̩"
+    },
+    {
+      "term": "kommunens",
+      "judgement": "material",
+      "note": "NB stresses the second syllable and preserves the syllabic n in the possessive.",
+      "match": "exact",
+      "espeak_ipa": "kˈɔmmʉːnəns",
+      "variants": [
+        {
+          "wordform": "kommunens",
+          "pos": "NN",
+          "nofabet": "K OH0 M UU2 N NX0 S",
+          "archive_ipa": "kʊ.\"mʉː.nn̩s",
+          "ipa": "kʊˈmʉːnn̩s"
+        }
+      ],
+      "selected_ipa": "kʊˈmʉːnn̩s"
+    },
+    {
+      "term": "fastlege",
+      "judgement": "material",
+      "note": "NB ends in schwa; eSpeak ends in a.",
+      "match": "exact",
+      "espeak_ipa": "fˈɑstleːɡa",
+      "variants": [
+        {
+          "wordform": "fastlege",
+          "pos": "NN",
+          "nofabet": "F AH1 S T L EE3 G AX0",
+          "archive_ipa": "'fɑ.ˌstleː.gə",
+          "ipa": "ˈfɑˌstleːɡə"
+        }
+      ],
+      "selected_ipa": "ˈfɑˌstleːɡə"
+    },
+    {
+      "term": "fastlegen",
+      "judgement": "review",
+      "note": "Vowels agree; NB marks secondary stress in the second compound member.",
+      "match": "exact",
+      "espeak_ipa": "fˈɑstleːɡən",
+      "variants": [
+        {
+          "wordform": "fastlegen",
+          "pos": "NN",
+          "nofabet": "F AH1 S T L EE3 G AX0 N",
+          "archive_ipa": "'fɑ.ˌstleː.gən",
+          "ipa": "ˈfɑˌstleːɡən"
+        }
+      ],
+      "selected_ipa": "ˈfɑˌstleːɡən"
+    },
+    {
+      "term": "fastlegens",
+      "judgement": "review",
+      "note": "Vowels agree; NB keeps secondary stress in the possessive.",
+      "match": "exact",
+      "espeak_ipa": "fˈɑstleːɡəns",
+      "variants": [
+        {
+          "wordform": "fastlegens",
+          "pos": "NN",
+          "nofabet": "F AH1 S T L EE3 G AX0 N S",
+          "archive_ipa": "'fɑ.ˌstleː.gəns",
+          "ipa": "ˈfɑˌstleːɡəns"
+        }
+      ],
+      "selected_ipa": "ˈfɑˌstleːɡəns"
+    },
+    {
+      "term": "egenmelding",
+      "judgement": "review",
+      "note": "Both preserve the vowels; eSpeak doubles l and NB has one l.",
+      "match": "exact",
+      "espeak_ipa": "ˈeːɡənmˌɛllɪŋ",
+      "variants": [
+        {
+          "wordform": "egenmelding",
+          "pos": "NN",
+          "nofabet": "EE2 G AX0 N M EH3 L IH0 NG",
+          "archive_ipa": "\"eː.gən.ˌmɛ.lɪŋ",
+          "ipa": "ˈeːɡənˌmɛlɪŋ"
+        }
+      ],
+      "selected_ipa": "ˈeːɡənˌmɛlɪŋ"
+    },
+    {
+      "term": "egenmeldingen",
+      "judgement": "review",
+      "note": "Both preserve the vowels; eSpeak doubles l in the definite form.",
+      "match": "exact",
+      "espeak_ipa": "ˈeːɡənmˌɛllɪŋən",
+      "variants": [
+        {
+          "wordform": "egenmeldingen",
+          "pos": "NN",
+          "nofabet": "EE2 G AX0 N M EH3 L IH0 NG AX0 N",
+          "archive_ipa": "\"eː.gən.ˌmɛ.lɪŋ.ən",
+          "ipa": "ˈeːɡənˌmɛlɪŋən"
+        }
+      ],
+      "selected_ipa": "ˈeːɡənˌmɛlɪŋən"
+    },
+    {
+      "term": "dekkhotell",
+      "judgement": "missing",
+      "note": "Compound lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "dˈɛkːhuːtˌɛl",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "dekkhotellet",
+      "judgement": "missing",
+      "note": "Definite compound lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "dˈɛkːhuːtˌɛllət",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "trafikkforsikringsavgift",
+      "judgement": "missing",
+      "note": "Compound lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "trˈafɪkːfˌɔrʃɪkrˌɪŋsɑvjˌɪft",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "trafikkforsikringsavgiften",
+      "judgement": "missing",
+      "note": "Definite compound lacks a row.",
+      "match": "missing",
+      "espeak_ipa": "trˈafɪkːfˌɔrʃɪkrˌɪŋsɑvjˌɪftən",
+      "variants": [],
+      "selected_ipa": null
+    },
+    {
+      "term": "forsikringsselskap",
+      "judgement": "material",
+      "note": "NB stresses ʂɪ and lengthens ɑː in skap; eSpeak stresses the first vowel and uses short a.",
+      "match": "exact",
+      "espeak_ipa": "fˈɔrʃɪkrˌɪŋssəlskˌap",
+      "variants": [
+        {
+          "wordform": "forsikringsselskap",
+          "pos": "NN",
+          "nofabet": "F OAH0 RS IH1 K R IH0 NG S S AX0 L S K AA3 P",
+          "archive_ipa": "fɔ.'ʂɪ.krɪŋs.səl.ˌskɑːp",
+          "ipa": "fɔˈʂɪkrɪŋssəlˌskɑːp"
+        }
+      ],
+      "selected_ipa": "fɔˈʂɪkrɪŋssəlˌskɑːp"
+    },
+    {
+      "term": "forsikringsselskapet",
+      "judgement": "material",
+      "note": "NB keeps the stress placement, long ɑː and unstressed ending; eSpeak pronounces a final t.",
+      "match": "exact",
+      "espeak_ipa": "fˈɔrʃɪkrˌɪŋssəlskˌapət",
+      "variants": [
+        {
+          "wordform": "forsikringsselskapet",
+          "pos": "NN",
+          "nofabet": "F OAH0 RS IH1 K R IH0 NG S S AX0 L S K AA3 P AX0",
+          "archive_ipa": "fɔ.'ʂɪ.krɪŋs.səl.ˌskɑː.pə",
+          "ipa": "fɔˈʂɪkrɪŋssəlˌskɑːpə"
+        }
+      ],
+      "selected_ipa": "fɔˈʂɪkrɪŋssəlˌskɑːpə"
+    },
+    {
+      "term": "reiseforsikring",
+      "judgement": "material",
+      "note": "NB uses æɪ and schwa in reise; eSpeak uses aɪ and long eː.",
+      "match": "exact",
+      "espeak_ipa": "rˈaɪseːfˌɔrʃɪkrˌɪŋ",
+      "variants": [
+        {
+          "wordform": "reiseforsikring",
+          "pos": "NN",
+          "nofabet": "R AEJ2 S AX0 F OAH0 RS IH3 K R IH0 NG",
+          "archive_ipa": "\"ræ͡ɪ.sə.fɔ.ˌʂɪ.krɪŋ",
+          "ipa": "ˈræɪsəfɔˌʂɪkrɪŋ"
+        }
+      ],
+      "selected_ipa": "ˈræɪsəfɔˌʂɪkrɪŋ"
+    },
+    {
+      "term": "reiseforsikringen",
+      "judgement": "material",
+      "note": "The definite form keeps the diphthong and schwa differences.",
+      "match": "exact",
+      "espeak_ipa": "rˈaɪseːfˌɔrʃɪkrˌɪŋən",
+      "variants": [
+        {
+          "wordform": "reiseforsikringen",
+          "pos": "NN",
+          "nofabet": "R AEJ2 S AX0 F OAH0 RS IH3 K R IH0 NG AX0 N",
+          "archive_ipa": "\"ræ͡ɪ.sə.fɔ.ˌʂɪ.krɪŋ.ən",
+          "ipa": "ˈræɪsəfɔˌʂɪkrɪŋən"
+        }
+      ],
+      "selected_ipa": "ˈræɪsəfɔˌʂɪkrɪŋən"
+    },
+    {
+      "term": "skattemelding",
+      "judgement": "material",
+      "note": "NB reduces medial e to schwa; eSpeak uses eː.",
+      "match": "exact",
+      "espeak_ipa": "skˈɑtːeːmˌɛllɪŋ",
+      "variants": [
+        {
+          "wordform": "skattemelding",
+          "pos": "NN",
+          "nofabet": "S K AH2 T AX0 M EH3 L IH0 NG",
+          "archive_ipa": "\"skɑ.tə.ˌmɛ.lɪŋ",
+          "ipa": "ˈskɑtəˌmɛlɪŋ"
+        }
+      ],
+      "selected_ipa": "ˈskɑtəˌmɛlɪŋ"
+    },
+    {
+      "term": "skattemeldingen",
+      "judgement": "material",
+      "note": "NB keeps the schwa in the definite form.",
+      "match": "exact",
+      "espeak_ipa": "skˈɑtːeːmˌɛllɪŋən",
+      "variants": [
+        {
+          "wordform": "skattemeldingen",
+          "pos": "NN",
+          "nofabet": "S K AH2 T AX0 M EH3 L IH0 NG AX0 N",
+          "archive_ipa": "\"skɑ.tə.ˌmɛ.lɪŋ.ən",
+          "ipa": "ˈskɑtəˌmɛlɪŋən"
+        }
+      ],
+      "selected_ipa": "ˈskɑtəˌmɛlɪŋən"
+    },
+    {
+      "term": "arbeidsavtale",
+      "judgement": "material",
+      "note": "NB uses æɪ, long ɑː in avtale and final ə; eSpeak uses aɪ and final a.",
+      "match": "exact",
+      "espeak_ipa": "ˈɑrbaɪdsˌɑvtala",
+      "variants": [
+        {
+          "wordform": "arbeidsavtale",
+          "pos": "NN",
+          "nofabet": "AH2 R B AEJ0 D S AA0 V T AA3 L AX0",
+          "archive_ipa": "\"ɑr.bæ͡ɪd.sɑːv.ˌtɑː.lə",
+          "ipa": "ˈɑrbæɪdsɑːvˌtɑːlə"
+        }
+      ],
+      "selected_ipa": "ˈɑrbæɪdsɑːvˌtɑːlə"
+    },
+    {
+      "term": "arbeidsavtalen",
+      "judgement": "material",
+      "note": "NB uses æɪ, long ɑː and syllabic n in the definite form.",
+      "match": "exact",
+      "espeak_ipa": "ˈɑrbaɪdsˌɑvtalən",
+      "variants": [
+        {
+          "wordform": "arbeidsavtalen",
+          "pos": "NN",
+          "nofabet": "AH2 R B AEJ0 D S AA0 V T AA3 L NX0",
+          "archive_ipa": "\"ɑr.bæ͡ɪd.sɑːv.ˌtɑː.ln̩",
+          "ipa": "ˈɑrbæɪdsɑːvˌtɑːln̩"
+        }
+      ],
+      "selected_ipa": "ˈɑrbæɪdsɑːvˌtɑːln̩"
+    },
+    {
+      "term": "barnehage",
+      "judgement": "material",
+      "note": "NB uses retroflex ɳ, short schwa and long ɑː; eSpeak separates rn and uses eː.",
+      "match": "exact",
+      "espeak_ipa": "bˈɑrneːhˌaɡa",
+      "variants": [
+        {
+          "wordform": "barnehage",
+          "pos": "NN",
+          "nofabet": "B AA2 RN AX0 H AA3 G AX0",
+          "archive_ipa": "\"bɑː.ɳə.ˌhɑː.gə",
+          "ipa": "ˈbɑːɳəˌhɑːɡə"
+        }
+      ],
+      "selected_ipa": "ˈbɑːɳəˌhɑːɡə"
+    },
+    {
+      "term": "barnehagen",
+      "judgement": "material",
+      "note": "NB keeps ɳ, medial schwa and long ɑː with two initial vowel lengths.",
+      "match": "exact",
+      "espeak_ipa": "bˈɑrneːhˌaɡən",
+      "variants": [
+        {
+          "wordform": "barnehagen",
+          "pos": "NN",
+          "nofabet": "B AA2 RN AX0 H AA3 G AX0 N",
+          "archive_ipa": "\"bɑː.ɳə.ˌhɑː.gən",
+          "ipa": "ˈbɑːɳəˌhɑːɡən"
+        },
+        {
+          "wordform": "barnehagen",
+          "pos": "NN",
+          "nofabet": "B AH2 RN AX0 H AA3 G AX0 N",
+          "archive_ipa": "\"bɑ.ɳə.ˌhɑː.gən",
+          "ipa": "ˈbɑɳəˌhɑːɡən"
+        }
+      ],
+      "selected_ipa": "ˈbɑːɳəˌhɑːɡən"
+    },
+    {
+      "term": "sykmelding",
+      "judgement": "material",
+      "note": "NB keeps long yː and stressed ɛ in melding; eSpeak uses short y and ə.",
+      "match": "exact",
+      "espeak_ipa": "sˈykməllˌɪŋ",
+      "variants": [
+        {
+          "wordform": "sykmelding",
+          "pos": "NN",
+          "nofabet": "S YY2 K M EH3 L IH0 NG",
+          "archive_ipa": "\"syːk.ˌmɛ.lɪŋ",
+          "ipa": "ˈsyːkˌmɛlɪŋ"
+        }
+      ],
+      "selected_ipa": "ˈsyːkˌmɛlɪŋ"
+    },
+    {
+      "term": "sykmeldingen",
+      "judgement": "material",
+      "note": "The definite NB form keeps long yː and stressed ɛ.",
+      "match": "exact",
+      "espeak_ipa": "sˈykməllˌɪŋən",
+      "variants": [
+        {
+          "wordform": "sykmeldingen",
+          "pos": "NN",
+          "nofabet": "S YY2 K M EH3 L IH0 NG AX0 N",
+          "archive_ipa": "\"syːk.ˌmɛ.lɪŋ.ən",
+          "ipa": "ˈsyːkˌmɛlɪŋən"
+        }
+      ],
+      "selected_ipa": "ˈsyːkˌmɛlɪŋən"
+    },
+    {
+      "term": "sparekonto",
+      "judgement": "material",
+      "note": "NB uses long ɑː, schwa and short final ʊ; eSpeak lengthens the medial and final vowels.",
+      "match": "exact",
+      "espeak_ipa": "spˈareːkˌɔntuː",
+      "variants": [
+        {
+          "wordform": "sparekonto",
+          "pos": "NN",
+          "nofabet": "S P AA2 R AX0 K OAH3 N T OH0",
+          "archive_ipa": "\"spɑː.rə.ˌkɔn.tʊ",
+          "ipa": "ˈspɑːrəˌkɔntʊ"
+        }
+      ],
+      "selected_ipa": "ˈspɑːrəˌkɔntʊ"
+    },
+    {
+      "term": "sparekontoen",
+      "judgement": "material",
+      "note": "NB preserves the vowel qualities and ends in ʊən; eSpeak ends in ɔan.",
+      "match": "exact",
+      "espeak_ipa": "spˈareːkˌɔntɔan",
+      "variants": [
+        {
+          "wordform": "sparekontoen",
+          "pos": "NN",
+          "nofabet": "S P AA2 R AX0 K OAH3 N T OH0 AX0 N",
+          "archive_ipa": "\"spɑː.rə.ˌkɔn.tʊ.ən",
+          "ipa": "ˈspɑːrəˌkɔntʊən"
+        }
+      ],
+      "selected_ipa": "ˈspɑːrəˌkɔntʊən"
+    }
+  ],
+  "host": "cc-jack",
+  "threads": 4,
+  "clips": [
+    {
+      "candidate": "kokoro-fp32-af-heart:en",
+      "locale": "en",
+      "speed": 1.3,
+      "mode": "espeak",
+      "text": "I’ll check Gjensidige, Skatteetaten, Elkjøp, Brukskonto, Tromsø, kommune, Lånekassen, OBOS, and forsikringsselskap before I send the summary.",
+      "file": "kokoro-fp32-af-heart/en/espeak.mp3",
+      "ttfa_s": 7.752506130957045,
+      "audio_s": 8.575,
+      "synthesis_s": 7.7525207289727405,
+      "rtf": 0.9040840500259757,
+      "phonemes": [
+        "Il ʧˈɛk jˈɛnsiːdˌiːɡa, skˈɑtːeːˌeːtatən, ˈɛlxøːp, brˈukskɔntˌuː, trˈɔmsøː, kˈɔmmuːna, lˈoːneːkˌɑssən, ˈuːbuːs, ˈænd fˈɔrʃɪkrˌɪŋssəlskˌap bᵻfˌɔːɹ I sˈɛnd ðə sˈʌmɚɹi."
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "Il ʧˈɛk jˈɛnsiːdˌiːɡa, skˈɑtːeːˌeːtatən, ˈɛlxøːp, brˈukskɔntˌuː, trˈɔmsøː, kˈɔmmuːna, lˈoːneːkˌɑssən, ˈuːbuːs, ˈænd fˈɔrʃɪkrˌɪŋssəlskˌap bᵻfˌɔːɹ I sˈɛnd ðə sˈʌmɚɹi."
+      ],
+      "lexicon_hits": [
+        {
+          "word": "Gjensidige",
+          "source": "espeak",
+          "ipa": "jˈɛnsiːdˌiːɡa",
+          "phones_sent": "jˈɛnsiːdˌiːɡa",
+          "substitutions": {}
+        },
+        {
+          "word": "Skatteetaten",
+          "source": "espeak",
+          "ipa": "skˈɑtːeːˌeːtatən",
+          "phones_sent": "skˈɑtːeːˌeːtatən",
+          "substitutions": {}
+        },
+        {
+          "word": "Elkjøp",
+          "source": "espeak",
+          "ipa": "ˈɛlxøːp",
+          "phones_sent": "ˈɛlxøːp",
+          "substitutions": {}
+        },
+        {
+          "word": "Brukskonto",
+          "source": "espeak",
+          "ipa": "brˈʉkskɔntˌuː",
+          "phones_sent": "brˈukskɔntˌuː",
+          "substitutions": {
+            "ʉ": "u"
+          }
+        },
+        {
+          "word": "Tromsø",
+          "source": "espeak",
+          "ipa": "trˈɔmsøː",
+          "phones_sent": "trˈɔmsøː",
+          "substitutions": {}
+        },
+        {
+          "word": "kommune",
+          "source": "espeak",
+          "ipa": "kˈɔmmʉːna",
+          "phones_sent": "kˈɔmmuːna",
+          "substitutions": {
+            "ʉ": "u"
+          }
+        },
+        {
+          "word": "Lånekassen",
+          "source": "espeak",
+          "ipa": "lˈoːneːkˌɑssən",
+          "phones_sent": "lˈoːneːkˌɑssən",
+          "substitutions": {}
+        },
+        {
+          "word": "OBOS",
+          "source": "espeak",
+          "ipa": "ˈuːbuːs",
+          "phones_sent": "ˈuːbuːs",
+          "substitutions": {}
+        },
+        {
+          "word": "forsikringsselskap",
+          "source": "espeak",
+          "ipa": "fˈɔrʃɪkrˌɪŋssəlskˌap",
+          "phones_sent": "fˈɔrʃɪkrˌɪŋssəlskˌap",
+          "substitutions": {}
+        }
+      ],
+      "leading_silence_s": 0.27829166666666666,
+      "trailing_silence_s": 0.3745,
+      "peak_dbfs": -4.142406772846396,
+      "clipping": {
+        "float_peak": 0.6207453012466431,
+        "over_range_samples": 0,
+        "total_samples": 205800
+      }
+    },
+    {
+      "candidate": "kokoro-fp32-af-heart:en",
+      "locale": "en",
+      "speed": 1.3,
+      "mode": "nb-uttale",
+      "text": "I’ll check Gjensidige, Skatteetaten, Elkjøp, Brukskonto, Tromsø, kommune, Lånekassen, OBOS, and forsikringsselskap before I send the summary.",
+      "file": "kokoro-fp32-af-heart/en/nb-uttale.mp3",
+      "ttfa_s": 6.826150017092004,
+      "audio_s": 8.575,
+      "synthesis_s": 6.826166552025825,
+      "rtf": 0.7960544083995131,
+      "phonemes": [
+        "Il ʧˈɛk ˈjɛnˌsiːdɪə, ˈskɑtəəˌtɑːtən, ˈɛlˌçøːp, ˈbruːkˌskɔntʊ, ˈtrʊmˌsøː, kʊˈmuːnə, ˈloːnəˌkɑsən, ˈuːbʊs, ˈænd fɔˈʂɪkrɪŋssəlˌskɑːp bᵻfˌɔːɹ I sˈɛnd ðə sˈʌmɚɹi."
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "Il ʧˈɛk ˈjɛnˌsiːdɪə, ˈskɑtəəˌtɑːtən, ˈɛlˌçøːp, ˈbruːkˌskɔntʊ, ˈtrʊmˌsøː, kʊˈmuːnə, ˈloːnəˌkɑsən, ˈuːbʊs, ˈænd fɔˈʂɪkrɪŋssəlˌskɑːp bᵻfˌɔːɹ I sˈɛnd ðə sˈʌmɚɹi."
+      ],
+      "lexicon_hits": [
+        {
+          "word": "Gjensidige",
+          "source": "nb-uttale",
+          "ipa": "ˈjɛnˌsiːdɪə",
+          "phones_sent": "ˈjɛnˌsiːdɪə",
+          "substitutions": {}
+        },
+        {
+          "word": "Skatteetaten",
+          "source": "nb-uttale",
+          "ipa": "ˈskɑtəəˌtɑːtn̩",
+          "phones_sent": "ˈskɑtəəˌtɑːtən",
+          "substitutions": {
+            "n̩": "ən"
+          }
+        },
+        {
+          "word": "Elkjøp",
+          "source": "nb-uttale",
+          "ipa": "ˈɛlˌçøːp",
+          "phones_sent": "ˈɛlˌçøːp",
+          "substitutions": {}
+        },
+        {
+          "word": "Brukskonto",
+          "source": "nb-uttale",
+          "ipa": "ˈbrʉːkˌskɔntʊ",
+          "phones_sent": "ˈbruːkˌskɔntʊ",
+          "substitutions": {
+            "ʉ": "u"
+          }
+        },
+        {
+          "word": "Tromsø",
+          "source": "nb-uttale",
+          "ipa": "ˈtrʊmˌsøː",
+          "phones_sent": "ˈtrʊmˌsøː",
+          "substitutions": {}
+        },
+        {
+          "word": "kommune",
+          "source": "nb-uttale",
+          "ipa": "kʊˈmʉːnə",
+          "phones_sent": "kʊˈmuːnə",
+          "substitutions": {
+            "ʉ": "u"
+          }
+        },
+        {
+          "word": "Lånekassen",
+          "source": "nb-uttale",
+          "ipa": "ˈloːnəˌkɑsn̩",
+          "phones_sent": "ˈloːnəˌkɑsən",
+          "substitutions": {
+            "n̩": "ən"
+          }
+        },
+        {
+          "word": "OBOS",
+          "source": "nb-uttale",
+          "ipa": "ˈuːbʊs",
+          "phones_sent": "ˈuːbʊs",
+          "substitutions": {}
+        },
+        {
+          "word": "forsikringsselskap",
+          "source": "nb-uttale",
+          "ipa": "fɔˈʂɪkrɪŋssəlˌskɑːp",
+          "phones_sent": "fɔˈʂɪkrɪŋssəlˌskɑːp",
+          "substitutions": {}
+        }
+      ],
+      "leading_silence_s": 0.2785416666666667,
+      "trailing_silence_s": 0.39416666666666667,
+      "peak_dbfs": -4.6113644060853,
+      "clipping": {
+        "float_peak": 0.5881125330924988,
+        "over_range_samples": 0,
+        "total_samples": 205800
+      }
+    },
+    {
+      "candidate": "canora-fp32-ingrid:nb-NO",
+      "locale": "nb-NO",
+      "speed": 1.4,
+      "mode": "espeak",
+      "text": "Jeg sjekker Gjensidige, Skatteetaten, Elkjøp, Brukskonto, Tromsø, kommune, Lånekassen, OBOS og forsikringsselskap før jeg sender oppsummeringen.",
+      "file": "canora-fp32-ingrid/nb-NO/espeak.mp3",
+      "ttfa_s": 6.013069306034595,
+      "audio_s": 6.825,
+      "synthesis_s": 6.013088559033349,
+      "rtf": 0.881038616708183,
+      "phonemes": [
+        "jˌɛːɪ ʃˈɛkːər jˈɛnsiːdˌiːɡa, skˈɑtːeːˌeːtatən, ˈɛlxøːp, brˈukskɔntˌuː, trˈɔmsøː, kˈɔmmuːna, lˈoːneːkˌɑssən, ˈuːbuːs ˈuːɡ fˈɔrʃɪkrˌɪŋssəlskˌap fˈøːr jˌɛːɪ sˈɛnnər ˈɔpːsɨmmˌeːrɪŋən."
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "jˌɛːɪ ʃˈɛkːər jˈɛnsiːdˌiːɡa, skˈɑtːeːˌeːtatən, ˈɛlxøːp, brˈukskɔntˌuː, trˈɔmsøː, kˈɔmmuːna, lˈoːneːkˌɑssən, ˈuːbuːs ˈuːɡ fˈɔrʃɪkrˌɪŋssəlskˌap fˈøːr jˌɛːɪ sˈɛnnər ˈɔpːsɨmmˌeːrɪŋən."
+      ],
+      "lexicon_hits": [
+        {
+          "word": "Gjensidige",
+          "source": "espeak",
+          "ipa": "jˈɛnsiːdˌiːɡa",
+          "phones_sent": "jˈɛnsiːdˌiːɡa",
+          "substitutions": {}
+        },
+        {
+          "word": "Skatteetaten",
+          "source": "espeak",
+          "ipa": "skˈɑtːeːˌeːtatən",
+          "phones_sent": "skˈɑtːeːˌeːtatən",
+          "substitutions": {}
+        },
+        {
+          "word": "Elkjøp",
+          "source": "espeak",
+          "ipa": "ˈɛlxøːp",
+          "phones_sent": "ˈɛlxøːp",
+          "substitutions": {}
+        },
+        {
+          "word": "Brukskonto",
+          "source": "espeak",
+          "ipa": "brˈʉkskɔntˌuː",
+          "phones_sent": "brˈukskɔntˌuː",
+          "substitutions": {
+            "ʉ": "u"
+          }
+        },
+        {
+          "word": "Tromsø",
+          "source": "espeak",
+          "ipa": "trˈɔmsøː",
+          "phones_sent": "trˈɔmsøː",
+          "substitutions": {}
+        },
+        {
+          "word": "kommune",
+          "source": "espeak",
+          "ipa": "kˈɔmmʉːna",
+          "phones_sent": "kˈɔmmuːna",
+          "substitutions": {
+            "ʉ": "u"
+          }
+        },
+        {
+          "word": "Lånekassen",
+          "source": "espeak",
+          "ipa": "lˈoːneːkˌɑssən",
+          "phones_sent": "lˈoːneːkˌɑssən",
+          "substitutions": {}
+        },
+        {
+          "word": "OBOS",
+          "source": "espeak",
+          "ipa": "ˈuːbuːs",
+          "phones_sent": "ˈuːbuːs",
+          "substitutions": {}
+        },
+        {
+          "word": "forsikringsselskap",
+          "source": "espeak",
+          "ipa": "fˈɔrʃɪkrˌɪŋssəlskˌap",
+          "phones_sent": "fˈɔrʃɪkrˌɪŋssəlskˌap",
+          "substitutions": {}
+        }
+      ],
+      "normalized_text": "Jeg sjekker Gjensidige, Skatteetaten, Elkjøp, Brukskonto, Tromsø, kommune, Lånekassen, obos og forsikringsselskap før jeg sender oppsummeringen.",
+      "leading_silence_s": 0.07979166666666666,
+      "trailing_silence_s": 0.21804166666666666,
+      "peak_dbfs": -2.7585026857203268,
+      "clipping": {
+        "float_peak": 0.7279461622238159,
+        "over_range_samples": 0,
+        "total_samples": 163800
+      }
+    },
+    {
+      "candidate": "canora-fp32-ingrid:nb-NO",
+      "locale": "nb-NO",
+      "speed": 1.4,
+      "mode": "nb-uttale",
+      "text": "Jeg sjekker Gjensidige, Skatteetaten, Elkjøp, Brukskonto, Tromsø, kommune, Lånekassen, OBOS og forsikringsselskap før jeg sender oppsummeringen.",
+      "file": "canora-fp32-ingrid/nb-NO/nb-uttale.mp3",
+      "ttfa_s": 5.6809643839951605,
+      "audio_s": 7.0,
+      "synthesis_s": 5.68098497192841,
+      "rtf": 0.8115692817040586,
+      "phonemes": [
+        "jˌɛːɪ ʃˈɛkːər ˈjɛnˌsiːdɪə, ˈskɑtəəˌtɑːtən, ˈɛlˌçøːp, ˈbruːkˌskɔntʊ, ˈtrʊmˌsøː, kʊˈmuːnə, ˈloːnəˌkɑsən, ˈuːbʊs ˈuːɡ fɔˈʂɪkrɪŋssəlˌskɑːp fˈøːr jˌɛːɪ sˈɛnnər ˈɔpːsɨmmˌeːrɪŋən."
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "jˌɛːɪ ʃˈɛkːər ˈjɛnˌsiːdɪə, ˈskɑtəəˌtɑːtən, ˈɛlˌçøːp, ˈbruːkˌskɔntʊ, ˈtrʊmˌsøː, kʊˈmuːnə, ˈloːnəˌkɑsən, ˈuːbʊs ˈuːɡ fɔˈʂɪkrɪŋssəlˌskɑːp fˈøːr jˌɛːɪ sˈɛnnər ˈɔpːsɨmmˌeːrɪŋən."
+      ],
+      "lexicon_hits": [
+        {
+          "word": "Gjensidige",
+          "source": "nb-uttale",
+          "ipa": "ˈjɛnˌsiːdɪə",
+          "phones_sent": "ˈjɛnˌsiːdɪə",
+          "substitutions": {}
+        },
+        {
+          "word": "Skatteetaten",
+          "source": "nb-uttale",
+          "ipa": "ˈskɑtəəˌtɑːtn̩",
+          "phones_sent": "ˈskɑtəəˌtɑːtən",
+          "substitutions": {
+            "n̩": "ən"
+          }
+        },
+        {
+          "word": "Elkjøp",
+          "source": "nb-uttale",
+          "ipa": "ˈɛlˌçøːp",
+          "phones_sent": "ˈɛlˌçøːp",
+          "substitutions": {}
+        },
+        {
+          "word": "Brukskonto",
+          "source": "nb-uttale",
+          "ipa": "ˈbrʉːkˌskɔntʊ",
+          "phones_sent": "ˈbruːkˌskɔntʊ",
+          "substitutions": {
+            "ʉ": "u"
+          }
+        },
+        {
+          "word": "Tromsø",
+          "source": "nb-uttale",
+          "ipa": "ˈtrʊmˌsøː",
+          "phones_sent": "ˈtrʊmˌsøː",
+          "substitutions": {}
+        },
+        {
+          "word": "kommune",
+          "source": "nb-uttale",
+          "ipa": "kʊˈmʉːnə",
+          "phones_sent": "kʊˈmuːnə",
+          "substitutions": {
+            "ʉ": "u"
+          }
+        },
+        {
+          "word": "Lånekassen",
+          "source": "nb-uttale",
+          "ipa": "ˈloːnəˌkɑsn̩",
+          "phones_sent": "ˈloːnəˌkɑsən",
+          "substitutions": {
+            "n̩": "ən"
+          }
+        },
+        {
+          "word": "OBOS",
+          "source": "nb-uttale",
+          "ipa": "ˈuːbʊs",
+          "phones_sent": "ˈuːbʊs",
+          "substitutions": {}
+        },
+        {
+          "word": "forsikringsselskap",
+          "source": "nb-uttale",
+          "ipa": "fɔˈʂɪkrɪŋssəlˌskɑːp",
+          "phones_sent": "fɔˈʂɪkrɪŋssəlˌskɑːp",
+          "substitutions": {}
+        }
+      ],
+      "normalized_text": "Jeg sjekker Gjensidige, Skatteetaten, Elkjøp, Brukskonto, Tromsø, kommune, Lånekassen, obos og forsikringsselskap før jeg sender oppsummeringen.",
+      "leading_silence_s": 0.07045833333333333,
+      "trailing_silence_s": 0.21804166666666666,
+      "peak_dbfs": -3.1846560147996543,
+      "clipping": {
+        "float_peak": 0.6930803060531616,
+        "over_range_samples": 0,
+        "total_samples": 168000
+      }
+    },
+    {
+      "candidate": "canora-fp32-beatriz:pt-BR",
+      "locale": "pt-BR",
+      "speed": 1.35,
+      "mode": "espeak",
+      "text": "Vou conferir Gjensidige, Skatteetaten, Elkjøp, Brukskonto, Tromsø, kommune, Lånekassen, OBOS e forsikringsselskap antes de mandar o resumo.",
+      "file": "canora-fp32-beatriz/pt-BR/espeak.mp3",
+      "ttfa_s": 6.970095588942058,
+      "audio_s": 7.2,
+      "synthesis_s": 6.970119995996356,
+      "rtf": 0.9680722216661606,
+      "phonemes": [
+        "vow kˌoŋfeɾˈir jˈɛnsiːdˌiːɡa, skˈɑtːeːˌeːtatən, ˈɛlxøːp, brˈukskɔntˌuː, trˈɔmsøː, kˈɔmmuːna, lˈoːneːkˌɑssən, ˈuːbuːs ˈi fˈɔrʃɪkrˌɪŋssəlskˌap ˈɐ̃ŋʧyz ʤy mɐ̃ŋdˈaɾ ʊ xˌezˈumʊ."
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "vow kˌoŋfeɾˈir jˈɛnsiːdˌiːɡa, skˈɑtːeːˌeːtatən, ˈɛlxøːp, brˈukskɔntˌuː, trˈɔmsøː, kˈɔmmuːna, lˈoːneːkˌɑssən, ˈuːbuːs ˈi fˈɔrʃɪkrˌɪŋssəlskˌap ˈɐ̃ŋʧyz ʤy mɐ̃ŋdˈaɾ ʊ xˌezˈumʊ."
+      ],
+      "lexicon_hits": [
+        {
+          "word": "Gjensidige",
+          "source": "espeak",
+          "ipa": "jˈɛnsiːdˌiːɡa",
+          "phones_sent": "jˈɛnsiːdˌiːɡa",
+          "substitutions": {}
+        },
+        {
+          "word": "Skatteetaten",
+          "source": "espeak",
+          "ipa": "skˈɑtːeːˌeːtatən",
+          "phones_sent": "skˈɑtːeːˌeːtatən",
+          "substitutions": {}
+        },
+        {
+          "word": "Elkjøp",
+          "source": "espeak",
+          "ipa": "ˈɛlxøːp",
+          "phones_sent": "ˈɛlxøːp",
+          "substitutions": {}
+        },
+        {
+          "word": "Brukskonto",
+          "source": "espeak",
+          "ipa": "brˈʉkskɔntˌuː",
+          "phones_sent": "brˈukskɔntˌuː",
+          "substitutions": {
+            "ʉ": "u"
+          }
+        },
+        {
+          "word": "Tromsø",
+          "source": "espeak",
+          "ipa": "trˈɔmsøː",
+          "phones_sent": "trˈɔmsøː",
+          "substitutions": {}
+        },
+        {
+          "word": "kommune",
+          "source": "espeak",
+          "ipa": "kˈɔmmʉːna",
+          "phones_sent": "kˈɔmmuːna",
+          "substitutions": {
+            "ʉ": "u"
+          }
+        },
+        {
+          "word": "Lånekassen",
+          "source": "espeak",
+          "ipa": "lˈoːneːkˌɑssən",
+          "phones_sent": "lˈoːneːkˌɑssən",
+          "substitutions": {}
+        },
+        {
+          "word": "OBOS",
+          "source": "espeak",
+          "ipa": "ˈuːbuːs",
+          "phones_sent": "ˈuːbuːs",
+          "substitutions": {}
+        },
+        {
+          "word": "forsikringsselskap",
+          "source": "espeak",
+          "ipa": "fˈɔrʃɪkrˌɪŋssəlskˌap",
+          "phones_sent": "fˈɔrʃɪkrˌɪŋssəlskˌap",
+          "substitutions": {}
+        }
+      ],
+      "normalized_text": "Vou conferir Gjensidige, Skatteetaten, Elkjøp, Brukskonto, Tromsø, kommune, Lånekassen, obos e forsikringsselskap antes de mandar o resumo.",
+      "leading_silence_s": 0.122375,
+      "trailing_silence_s": 0.32729166666666665,
+      "peak_dbfs": -0.07400447229470261,
+      "clipping": {
+        "float_peak": 0.991550087928772,
+        "over_range_samples": 0,
+        "total_samples": 172800
+      }
+    },
+    {
+      "candidate": "canora-fp32-beatriz:pt-BR",
+      "locale": "pt-BR",
+      "speed": 1.35,
+      "mode": "nb-uttale",
+      "text": "Vou conferir Gjensidige, Skatteetaten, Elkjøp, Brukskonto, Tromsø, kommune, Lånekassen, OBOS e forsikringsselskap antes de mandar o resumo.",
+      "file": "canora-fp32-beatriz/pt-BR/nb-uttale.mp3",
+      "ttfa_s": 6.065572467050515,
+      "audio_s": 7.4,
+      "synthesis_s": 6.06559712102171,
+      "rtf": 0.8196752866245555,
+      "phonemes": [
+        "vow kˌoŋfeɾˈir ˈjɛnˌsiːdɪə, ˈskɑtəəˌtɑːtən, ˈɛlˌçøːp, ˈbruːkˌskɔntʊ, ˈtrʊmˌsøː, kʊˈmuːnə, ˈloːnəˌkɑsən, ˈuːbʊs ˈi fɔˈʂɪkrɪŋssəlˌskɑːp ˈɐ̃ŋʧyz ʤy mɐ̃ŋdˈaɾ ʊ xˌezˈumʊ."
+      ],
+      "out_of_vocab": [],
+      "phones_sent": [
+        "vow kˌoŋfeɾˈir ˈjɛnˌsiːdɪə, ˈskɑtəəˌtɑːtən, ˈɛlˌçøːp, ˈbruːkˌskɔntʊ, ˈtrʊmˌsøː, kʊˈmuːnə, ˈloːnəˌkɑsən, ˈuːbʊs ˈi fɔˈʂɪkrɪŋssəlˌskɑːp ˈɐ̃ŋʧyz ʤy mɐ̃ŋdˈaɾ ʊ xˌezˈumʊ."
+      ],
+      "lexicon_hits": [
+        {
+          "word": "Gjensidige",
+          "source": "nb-uttale",
+          "ipa": "ˈjɛnˌsiːdɪə",
+          "phones_sent": "ˈjɛnˌsiːdɪə",
+          "substitutions": {}
+        },
+        {
+          "word": "Skatteetaten",
+          "source": "nb-uttale",
+          "ipa": "ˈskɑtəəˌtɑːtn̩",
+          "phones_sent": "ˈskɑtəəˌtɑːtən",
+          "substitutions": {
+            "n̩": "ən"
+          }
+        },
+        {
+          "word": "Elkjøp",
+          "source": "nb-uttale",
+          "ipa": "ˈɛlˌçøːp",
+          "phones_sent": "ˈɛlˌçøːp",
+          "substitutions": {}
+        },
+        {
+          "word": "Brukskonto",
+          "source": "nb-uttale",
+          "ipa": "ˈbrʉːkˌskɔntʊ",
+          "phones_sent": "ˈbruːkˌskɔntʊ",
+          "substitutions": {
+            "ʉ": "u"
+          }
+        },
+        {
+          "word": "Tromsø",
+          "source": "nb-uttale",
+          "ipa": "ˈtrʊmˌsøː",
+          "phones_sent": "ˈtrʊmˌsøː",
+          "substitutions": {}
+        },
+        {
+          "word": "kommune",
+          "source": "nb-uttale",
+          "ipa": "kʊˈmʉːnə",
+          "phones_sent": "kʊˈmuːnə",
+          "substitutions": {
+            "ʉ": "u"
+          }
+        },
+        {
+          "word": "Lånekassen",
+          "source": "nb-uttale",
+          "ipa": "ˈloːnəˌkɑsn̩",
+          "phones_sent": "ˈloːnəˌkɑsən",
+          "substitutions": {
+            "n̩": "ən"
+          }
+        },
+        {
+          "word": "OBOS",
+          "source": "nb-uttale",
+          "ipa": "ˈuːbʊs",
+          "phones_sent": "ˈuːbʊs",
+          "substitutions": {}
+        },
+        {
+          "word": "forsikringsselskap",
+          "source": "nb-uttale",
+          "ipa": "fɔˈʂɪkrɪŋssəlˌskɑːp",
+          "phones_sent": "fɔˈʂɪkrɪŋssəlˌskɑːp",
+          "substitutions": {}
+        }
+      ],
+      "normalized_text": "Vou conferir Gjensidige, Skatteetaten, Elkjøp, Brukskonto, Tromsø, kommune, Lånekassen, obos e forsikringsselskap antes de mandar o resumo.",
+      "leading_silence_s": 0.12220833333333334,
+      "trailing_silence_s": 0.3273333333333333,
+      "peak_dbfs": -0.00026507636037961915,
+      "clipping": {
+        "float_peak": 1.0280885696411133,
+        "over_range_samples": 9,
+        "total_samples": 177600
+      }
+    }
+  ],
+  "graph_folds": {
+    "kokoro-fp32-af-heart:en": {
+      "ɭ": "l",
+      "ʉ": "u",
+      "ʏ": "y",
+      "l̩": "əl",
+      "n̩": "ən",
+      "ɭ̩": "əl",
+      "ɳ̩": "əɳ"
+    },
+    "canora-fp32-ingrid:nb-NO": {
+      "ɭ": "l",
+      "ʉ": "u",
+      "ʏ": "y",
+      "l̩": "əl",
+      "n̩": "ən",
+      "ɭ̩": "əl",
+      "ɳ̩": "əɳ"
+    },
+    "canora-fp32-beatriz:pt-BR": {
+      "ɭ": "l",
+      "ʉ": "u",
+      "ʏ": "y",
+      "l̩": "əl",
+      "n̩": "ən",
+      "ɭ̩": "əl",
+      "ɳ̩": "əɳ"
+    }
+  },
+  "layered_lookup": {
+    "Gjensidige": {
+      "source": "hand-override",
+      "ipa": "jɛnsiːdiə"
+    },
+    "Gjensidiges": {
+      "source": "nb-uttale",
+      "ipa": "jənˈsiːdɪəs"
+    },
+    "Vipps": {
+      "source": "nb-uttale",
+      "ipa": "ˈvɪps"
+    },
+    "Vippsen": {
+      "source": "espeak",
+      "ipa": "vˈɪpːsən"
+    },
+    "Skatteetaten": {
+      "source": "nb-uttale",
+      "ipa": "ˈskɑtəəˌtɑːtn̩"
+    },
+    "Skatteetatens": {
+      "source": "nb-uttale",
+      "ipa": "ˈskɑtəəˌtɑːtn̩s"
+    },
+    "NAV": {
+      "source": "nb-uttale",
+      "ipa": "ˈnɑːv"
+    },
+    "NAVs": {
+      "source": "nb-uttale",
+      "ipa": "ˈnɑːvs"
+    },
+    "Elkjøp": {
+      "source": "hand-override",
+      "ipa": "ɛlçøːp"
+    },
+    "Elkjøps": {
+      "source": "espeak",
+      "ipa": "ˈɛlxœps"
+    },
+    "DNB": {
+      "source": "nb-uttale",
+      "ipa": "ˌdeːənˈbeː"
+    },
+    "DNBs": {
+      "source": "nb-uttale",
+      "ipa": "ˌdeːənˈbeːs"
+    },
+    "Altinn": {
+      "source": "hand-override",
+      "ipa": "ɑltɪn"
+    },
+    "Altinns": {
+      "source": "espeak",
+      "ipa": "ˈɑltɪns"
+    },
+    "BankID": {
+      "source": "hand-override",
+      "ipa": "bɑŋkiːdeː"
+    },
+    "BankID-en": {
+      "source": "espeak",
+      "ipa": "bˈɑŋk ˌiːdˈeːeːn"
+    },
+    "Brukskonto": {
+      "source": "hand-override",
+      "ipa": "brʉːkskʊntʊ"
+    },
+    "Brukskontoen": {
+      "source": "espeak",
+      "ipa": "brˈʉkskɔntˌɔan"
+    },
+    "Tromsø": {
+      "source": "hand-override",
+      "ipa": "trʊmsøː"
+    },
+    "Tromsøs": {
+      "source": "espeak",
+      "ipa": "trˈɔmsøːs"
+    },
+    "Ruter": {
+      "source": "nb-uttale",
+      "ipa": "ˈrʉːtər"
+    },
+    "Ruters": {
+      "source": "nb-uttale",
+      "ipa": "ˈrʉːtəʂ"
+    },
+    "Vy": {
+      "source": "nb-uttale",
+      "ipa": "ˈvyː"
+    },
+    "Vys": {
+      "source": "nb-uttale",
+      "ipa": "ˈvyːs"
+    },
+    "Posten": {
+      "source": "nb-uttale",
+      "ipa": "ˈpɔstn̩"
+    },
+    "Postens": {
+      "source": "nb-uttale",
+      "ipa": "ˈpɔstn̩s"
+    },
+    "Finn": {
+      "source": "nb-uttale",
+      "ipa": "ˈfɪn"
+    },
+    "Finn.no": {
+      "source": "espeak",
+      "ipa": "fˈɪn pˈʉŋktʉːm nˈuː"
+    },
+    "OBOS": {
+      "source": "nb-uttale",
+      "ipa": "ˈuːbʊs"
+    },
+    "OBOS'": {
+      "source": "espeak",
+      "ipa": "ˈuːbuːs"
+    },
+    "Storebrand": {
+      "source": "nb-uttale",
+      "ipa": "ˈstuːrəˌbrɑn"
+    },
+    "Storebrands": {
+      "source": "espeak",
+      "ipa": "stˈuːrəbrˌɑnns"
+    },
+    "Fremtind": {
+      "source": "espeak",
+      "ipa": "frˈɛmtɪnn"
+    },
+    "Fremtinds": {
+      "source": "espeak",
+      "ipa": "frˈɛmtɪnns"
+    },
+    "Helsenorge": {
+      "source": "espeak",
+      "ipa": "hˈɛlseːnˌɔrɡa"
+    },
+    "Helsenorges": {
+      "source": "espeak",
+      "ipa": "hˈɛlseːnˌɔrɡəs"
+    },
+    "Lånekassen": {
+      "source": "nb-uttale",
+      "ipa": "ˈloːnəˌkɑsn̩"
+    },
+    "Lånekassens": {
+      "source": "nb-uttale",
+      "ipa": "ˈloːnəˌkɑsn̩s"
+    },
+    "Husbanken": {
+      "source": "nb-uttale",
+      "ipa": "ˈhʉːsbɑŋkən"
+    },
+    "Husbankens": {
+      "source": "nb-uttale",
+      "ipa": "ˈhʉːsˌbɑŋkəns"
+    },
+    "kommune": {
+      "source": "nb-uttale",
+      "ipa": "kʊˈmʉːnə"
+    },
+    "kommunen": {
+      "source": "nb-uttale",
+      "ipa": "kʊˈmʉːnn̩"
+    },
+    "kommunens": {
+      "source": "nb-uttale",
+      "ipa": "kʊˈmʉːnn̩s"
+    },
+    "fastlege": {
+      "source": "nb-uttale",
+      "ipa": "ˈfɑˌstleːɡə"
+    },
+    "fastlegen": {
+      "source": "nb-uttale",
+      "ipa": "ˈfɑˌstleːɡən"
+    },
+    "fastlegens": {
+      "source": "nb-uttale",
+      "ipa": "ˈfɑˌstleːɡəns"
+    },
+    "egenmelding": {
+      "source": "nb-uttale",
+      "ipa": "ˈeːɡənˌmɛlɪŋ"
+    },
+    "egenmeldingen": {
+      "source": "nb-uttale",
+      "ipa": "ˈeːɡənˌmɛlɪŋən"
+    },
+    "dekkhotell": {
+      "source": "espeak",
+      "ipa": "dˈɛkːhuːtˌɛl"
+    },
+    "dekkhotellet": {
+      "source": "espeak",
+      "ipa": "dˈɛkːhuːtˌɛllət"
+    },
+    "trafikkforsikringsavgift": {
+      "source": "espeak",
+      "ipa": "trˈafɪkːfˌɔrʃɪkrˌɪŋsɑvjˌɪft"
+    },
+    "trafikkforsikringsavgiften": {
+      "source": "espeak",
+      "ipa": "trˈafɪkːfˌɔrʃɪkrˌɪŋsɑvjˌɪftən"
+    },
+    "forsikringsselskap": {
+      "source": "nb-uttale",
+      "ipa": "fɔˈʂɪkrɪŋssəlˌskɑːp"
+    },
+    "forsikringsselskapet": {
+      "source": "nb-uttale",
+      "ipa": "fɔˈʂɪkrɪŋssəlˌskɑːpə"
+    },
+    "reiseforsikring": {
+      "source": "nb-uttale",
+      "ipa": "ˈræɪsəfɔˌʂɪkrɪŋ"
+    },
+    "reiseforsikringen": {
+      "source": "nb-uttale",
+      "ipa": "ˈræɪsəfɔˌʂɪkrɪŋən"
+    },
+    "skattemelding": {
+      "source": "nb-uttale",
+      "ipa": "ˈskɑtəˌmɛlɪŋ"
+    },
+    "skattemeldingen": {
+      "source": "nb-uttale",
+      "ipa": "ˈskɑtəˌmɛlɪŋən"
+    },
+    "arbeidsavtale": {
+      "source": "nb-uttale",
+      "ipa": "ˈɑrbæɪdsɑːvˌtɑːlə"
+    },
+    "arbeidsavtalen": {
+      "source": "nb-uttale",
+      "ipa": "ˈɑrbæɪdsɑːvˌtɑːln̩"
+    },
+    "barnehage": {
+      "source": "nb-uttale",
+      "ipa": "ˈbɑːɳəˌhɑːɡə"
+    },
+    "barnehagen": {
+      "source": "nb-uttale",
+      "ipa": "ˈbɑːɳəˌhɑːɡən"
+    },
+    "sykmelding": {
+      "source": "nb-uttale",
+      "ipa": "ˈsyːkˌmɛlɪŋ"
+    },
+    "sykmeldingen": {
+      "source": "nb-uttale",
+      "ipa": "ˈsyːkˌmɛlɪŋən"
+    },
+    "sparekonto": {
+      "source": "nb-uttale",
+      "ipa": "ˈspɑːrəˌkɔntʊ"
+    },
+    "sparekontoen": {
+      "source": "nb-uttale",
+      "ipa": "ˈspɑːrəˌkɔntʊən"
+    }
+  }
+}

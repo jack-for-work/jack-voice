@@ -1,0 +1,28 @@
+{
+  "lexicon": {
+    "url": "https://www.nb.no/sbfil/uttaleleksikon/nb_uttale_leksika.zip",
+    "bytes": 165273254,
+    "sha256": "6e87e9e99a6081a5fc4164077750652880f4a663c860f50c3d45b18ba003bc80",
+    "member": "nb_uttale_leksika/e_written_pronunciation_lexicon.csv",
+    "license": "CC0-1.0",
+    "license_source": "https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-79/",
+    "documentation": "https://www.nb.no/sbfil/uttaleleksikon/NB_Uttale_v_1_0_documentation.pdf"
+  },
+  "supplement": {
+    "url": "https://www.nb.no/sbfil/uttaleleksikon/nb_uttale_tillegg.zip",
+    "sha256": "adacd1aad876b6e3a16cd8184ba4131c2fbb1e03eaef398a15218fe8a5691a6b",
+    "bytes": 34601619
+  },
+  "g2p": {
+    "url": "https://www.nb.no/sbfil/verktoy/g2p_no/G2P-no-2_0.tar.gz",
+    "archive_bytes": 3772119040,
+    "member": "G2P-no/models/nb_e_written.fst",
+    "member_bytes": 120243589,
+    "license_member": "G2P-no/LICENSE",
+    "license": "CC0-1.0",
+    "documentation": "https://www.nb.no/sbfil/verktoy/g2p_no/G2P_no-en-2_0.pdf",
+    "license_bytes": 7048,
+    "license_offset": 3771886592,
+    "license_sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+  }
+}
