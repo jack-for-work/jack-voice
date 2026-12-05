@@ -531,3 +531,79 @@ mod review_tests {
         check(Locale::En, "12 500", "twelve five hundred");
     }
 }
+
+#[cfg(test)]
+mod round_two_tests {
+    use super::*;
+
+    fn check(locale: Locale, input: &str, expected: &str) {
+        assert_eq!(
+            normalize(input, locale).replace(NUMBER_SPACE, " "),
+            expected,
+            "{input}"
+        );
+    }
+
+    #[test]
+    fn portuguese_composite_hours_are_feminine() {
+        check(Locale::Pt, "21h", "vinte e uma horas");
+        check(Locale::Pt, "22h", "vinte e duas horas");
+    }
+
+    #[test]
+    fn reads_clock_seconds() {
+        check(Locale::En, "10:30:45", "ten thirty and forty-five seconds");
+        check(Locale::En, "12:00:00", "twelve o'clock");
+        check(Locale::Nb, "10:30:01", "ti tretti og ett sekund");
+        check(Locale::Pt, "12:00:00", "doze em ponto");
+    }
+
+    #[test]
+    fn separates_year_ranges_from_phone_numbers() {
+        check(
+            Locale::En,
+            "2019-2026",
+            "twenty nineteen to twenty twenty-six",
+        );
+        check(Locale::En, "980-5", "nine hundred eighty to five");
+        check(Locale::En, "8000-12", "eight zero zero zero one two");
+        check(
+            Locale::En,
+            "202-555-0198",
+            "two zero two five five five zero one nine eight",
+        );
+        check(
+            Locale::En,
+            "(202) 555-0198",
+            "two zero two five five five zero one nine eight",
+        );
+    }
+
+    #[test]
+    fn uses_us_order_for_english_numeric_dates() {
+        check(Locale::En, "12/05/2026", "December fifth twenty twenty-six");
+        check(
+            Locale::En,
+            "05/31/2026",
+            "May thirty-first twenty twenty-six",
+        );
+    }
+
+    #[test]
+    fn recognizes_spelled_currencies_and_portuguese_scales() {
+        check(Locale::Pt, "2 coroas", "duas coroas");
+        check(Locale::Pt, "21 coroa", "vinte e uma coroas");
+        check(Locale::Pt, "1 reais", "um real");
+        check(Locale::Pt, "2 real", "dois reais");
+        check(Locale::Nb, "1 kroner", "en krone");
+        check(Locale::Pt, "1 milhão kr", "um milhão de coroas norueguesas");
+    }
+
+    #[test]
+    fn reads_each_version_component() {
+        check(Locale::En, "1.2.3", "one point two point three");
+        check(Locale::En, "v1.2.3", "v one point two point three");
+        check(Locale::Nb, "v1.2.3", "v en punktum to punktum tre");
+        check(Locale::Pt, "v1.2.3", "v um ponto dois ponto três");
+    }
+}

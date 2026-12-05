@@ -559,3 +559,66 @@ mod review_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod round_two_tests {
+    use super::*;
+
+    #[test]
+    fn retains_abbreviations_code_names_and_prose_with_colons() {
+        assert_eq!(
+            speech_ready("Ring f.eks. Gjensidige", Locale::Nb),
+            "Ring f.eks. Gjensidige"
+        );
+        let identifiers = "Node.js ASP.NET Vue.js main.rs package.json";
+        for locale in [Locale::En, Locale::Nb, Locale::Pt] {
+            assert_eq!(speech_ready(identifiers, locale), identifiers);
+        }
+        assert_eq!(
+            speech_ready("Note:5 and ratio:3", Locale::En).replace(normalize::NUMBER_SPACE, " "),
+            "Note:five and ratio:three"
+        );
+    }
+
+    #[test]
+    fn keeps_real_sentence_boundaries_after_numbers_and_no() {
+        for (text, first) in [
+            (
+                "It launched in 2026. Then we moved to another city.",
+                "It launched in 2026.",
+            ),
+            (
+                "The answer was no. Then we moved to another city.",
+                "The answer was no.",
+            ),
+        ] {
+            assert_eq!(chunks(text).next(), Some(first));
+        }
+        assert_eq!(
+            chunks("Read No. 5 first. Then go.").next(),
+            Some("Read No. 5 first.")
+        );
+    }
+
+    #[test]
+    fn appends_bokmal_definite_endings_to_lexicon_entries() {
+        let espeak = Espeak::new().unwrap();
+        for (word, stem, ending) in [
+            ("Brukskontoen", "Brukskonto", "ən"),
+            ("BankIDen", "BankID", "ən"),
+            ("BankID-et", "BankID", "ət"),
+            ("Altinna", "Altinn", "ɑ"),
+            ("Altinnene", "Altinn", "ənə"),
+        ] {
+            for locale in [Locale::Nb, Locale::En, Locale::Pt] {
+                let mut expected = phonemize(&espeak, stem, locale).unwrap().ids;
+                expected.extend(encode(ending, locale, |_, _| {}));
+                assert_eq!(
+                    phonemize(&espeak, word, locale).unwrap().ids,
+                    expected,
+                    "{word}"
+                );
+            }
+        }
+    }
+}
