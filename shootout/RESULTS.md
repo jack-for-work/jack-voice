@@ -8,7 +8,101 @@ pending. [Phase 1 issue](https://github.com/jack-for-work/apps/issues/4973)
 · [Reproduction and timing definitions](README.md)
 · [Raw measurements](measurements.json)
 
-## Linux CPU results
+## V2 everyday work and life admin
+
+V2 uses 30 invented prompts supplied for this follow-up. It uses no private
+chat data. The same 31 configurations ran on cc-jack with four inference
+threads. The page has 310 baseline takes and 144 routed takes. V1 stays below
+v2 on the listening page and retains its original prompts, recordings, and
+measurements. [V2 prompts](prompts-v2.json) · [Listening page](listen/index.html#v2)
+· [V2 measurements](measurements-v2.json)
+
+The fixture wordlist routes names, initialisms and selected phrases in all
+six directions between the three test locales. It keeps numbers in the reply
+locale. In Bokmål, the ending in `teamet` and the `plan` in `backup-plan`
+remain Bokmål. The foreign route for `BankID` spells out the Norwegian
+letters. Routed takes keep the candidate voice and assign phonemes by span
+within each sentence. ZONOS, Phonon and Supertonic take text. Their mixed
+prompts have text baselines. [V2 routing and reproduction](README.md#everyday-work-and-life-admin-rerun)
+
+### Numbers, currency, time and dates
+
+The expected readings preserve the numeric value, the currency, and the
+time or date. Examples include eleven thousand five hundred kroner, an
+ordinal for `15. mars`, a clock time for `06.40` and `6h40`, and two
+thousand four hundred and fifty reais for `R$ 2.450`. The audit uses the
+available normalized text or phonemes and a recognition spot check of
+representative voices. Recognition can rewrite spoken digits or miss names
+and code switches. [V2 spot-check transcripts](transcripts-v2.json)
+
+| Engine | English | Bokmål | Brazilian Portuguese |
+| --- | --- | --- | --- |
+| ZONOS3-Mini PTQ | The pinned Savannah path sends the text as written, including `11,500`, `6:40`, `2,000`, `1,700` and Thursday. The model supplies the spoken readings. | The Zyphra normalizer expanded `11 500 kroner` to `elleve tusen fem hundre kroner`, `15. mars` to `femtende mars` and `06.40` to `seks førti`. All three match the intended reading. | The normalizer expanded `11.500`, `2 mil` and `320 mil` to the intended amounts. It rendered `6h40` as `seis horas e quarenta` and `R$ 2.450` as `dois mil quatrocentos e cinquenta reais`. |
+| Piper | The bundled eSpeak path produced the intended English amounts and `six forty`, and kept Thursday. The routed takes applied Bokmål pronunciation to `kroner` after the English numeral. | Correct amount and ordinal date. The eSpeak reading of `06.40` included a spoken `punktum`, including in the take routed for Rio and Localiza. | The numeral values were correct in the front end. It read `6h40` as `seis agá quarenta`. It put singular `real` before the value for `R$ 2.450`. |
+| Canora | — | The vendor front end gave the intended amount, `femtende mars` and `seks førti`. | It gave the intended values, `seis e quarenta` and `dois mil quatrocentos e cinquenta reais`. |
+| Kokoro | System eSpeak expanded the English amounts and `6:40` to the intended readings. | — | It supplied the intended quantities. The clock input contained the letter `agá` in place of the time separator. The currency input contained both `real` and `dólar` before the value. |
+| KittenTTS 2 | The English amount and clock expansions also came from system eSpeak. | — | Its phone inputs showed the same `agá` and `real dólar` errors as Kokoro. |
+| Phonon 31m | The normalizer partially expanded digit groups, for example `11 thousand 500` and `1 thousand 700`. It left `2000`, `6:40` and Thursday for the model text path. | — | — |
+| Supertonic 3 | The front end kept numbers, clock punctuation and weekday words in locale-tagged text. The model supplies the spoken readings. | — | It kept the grouped digits, `6h40` and `R$` in the text sent to the model. |
+
+The Bokmål front end supplies `ʉ` in `Brukskonto`. The routed Piper
+configurations accepted it. Kokoro FP32 English, Canora FP32 Portuguese and
+Kitten Portuguese lacked that symbol in the tested vocabularies and
+dropped it. Span detection alone therefore leaves a pronunciation gap for
+this name. [Piper English 07 routed](samples-v2/piper-kathleen/en/07-routed.mp3)
+· [Canora Portuguese 04 routed](samples-v2/canora-fp32-beatriz/pt-BR/04-routed.mp3)
+
+In the 150-take recognition spot check, English ZONOS and Phonon retained
+the quantities and `6:40`. The recognizer often garbled `kroner` and
+the Norwegian names in both plain and routed English. For example, it
+heard `Tromso` in the English Piper baseline and `Tonsu` in the routed
+take, while the amount stayed at 1,700 in both. In Bokmål it recovered
+11,500 and 15 March from Canora FP32 and ZONOS. Its numeric formatting
+concealed the extra `punktum` in Piper's time reading.
+
+In pt-BR it recovered `R$ 2.450` with Canora FP32 and ZONOS. Piper Jeff
+and Kitten Nano returned garbled amount or currency words in the
+transcripts. Supertonic's Portuguese 07 transcript returned 30,000 where
+the prompt says 320,000, and 08 failed to recover the rental price.
+These are audition points from the recognition pass. [All 150 spot checks](transcripts-v2.json)
+
+### V2 shortlist
+
+TTFA and RTF are the medians for three runs of v2 prompt 01 in the reply
+locale. [All V2 measurements](measurements-v2.json)
+
+| Locale | Configuration | TTFA | RTF |
+| --- | --- | ---: | ---: |
+| en | Piper Kathleen medium | 0.09 s | 0.05 |
+| en | Phonon 31m Q8 | 0.04 s | 0.10 |
+| en | ZONOS3-Mini PTQ | 0.64 s | 0.44 |
+| nb-NO | Canora Ingrid FP32 | 1.19 s | 0.34 |
+| nb-NO | Piper Vox medium | 0.08 s | 0.05 |
+| pt-BR | Canora Beatriz FP32 | 1.01 s | 0.34 |
+| pt-BR | Kitten Nano | 0.37 s | 0.11 |
+| pt-BR | Piper Jeff medium | 0.09 s | 0.05 |
+
+- **English** shortlists Piper Kathleen for routed names and Phonon 31m for
+  ordinary English. Piper's routed takes covered all submitted phonemes
+  and preserved the tested number readings. Phonon had the fastest first
+  PCM among the tested English text baselines. Keep ZONOS PTQ as the
+  listening reference established in v1. The v2 transcripts show no
+  consistent recognition gain for routed names. [English listening table](listen/index.html#v2-en)
+- **Bokmål** starts with Canora Ingrid FP32 for the amount, calendar and
+  clock readings. Piper Vox is the low-latency alternative if the clock
+  prepass is corrected. Canora's longest v2 TTFA across baselines and routes
+  was 2.23 s. [Bokmål listening table](listen/index.html#v2-nb-NO)
+- **Brazilian Portuguese** starts with Canora Beatriz FP32 for the currency
+  and time readings. Piper Jeff is the fast alternative when full
+  Norwegian phone coverage matters, with clock and currency wording still
+  to address. Kitten Nano retains a download advantage. It shares the
+  system eSpeak issues and also drops the Bokmål vowel in `Brukskonto`.
+  Canora's longest v2 TTFA was 2.46 s. [Brazilian Portuguese listening table](listen/index.html#v2-pt-BR)
+
+Native listeners still need to validate the routed names and code switches.
+Measurements cover cc-jack Linux.
+
+## V1 Linux CPU results
 
 Prompt 01 per locale. TTFA and RTF are warm medians of three repetitions.
 ZONOS and Phonon return incremental PCM. Piper, Canora, Kokoro and Kitten
@@ -125,7 +219,7 @@ and time in 01 and 05. Both transcriptions inserted a P after CI in 02.
 [Transcripts](transcripts.json)
 · [Whisper checkpoint](https://huggingface.co/Systran/faster-whisper-base/tree/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66)
 
-## Recommendations for the maintainer
+## V1 recommendations for the maintainer
 
 - **English** keeps ZONOS3-Mini PTQ as the baseline and current preference
   under D1499. Phonon 31m is the first challenger to audition. Its 65.1 MB

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Transcribe selected mixed takes with the same Whisper base pin as #4869."""
+"""Transcribe selected takes with the same Whisper base pin as #4869."""
 
 import argparse
 import json
@@ -9,6 +9,7 @@ from urllib.request import urlopen
 
 from benchmark import MANIFEST, THREADS, run_command, verify, write_json
 from frontend import PHONEME_ENGINES
+from prompt_sets import has_routed_take, load_prompts, sample_directory
 
 
 HERE = Path(__file__).resolve().parent
@@ -19,12 +20,54 @@ PANEL = {
 }
 
 
+V2_PANEL = {
+    "en": ("zonos-ptq", "phonon-31m", "piper-kathleen", "kokoro-fp32-af-heart", "kitten-nano", "supertonic-3"),
+    "nb-NO": ("zonos-ptq", "piper-vox", "canora-fp32-ingrid"),
+    "pt-BR": ("zonos-ptq", "piper-jeff", "kokoro-fp32-pf-dora", "canora-fp32-beatriz",
+              "kitten-nano", "kitten-pico", "supertonic-3"),
+}
+V2_NUMBERS = {"en": {2, 4, 6, 7, 9, 10}, "nb-NO": {3, 5, 6, 9}, "pt-BR": {2, 4, 5, 7, 8}}
+V2_MIXED_PANEL = {
+    "en": ("piper-kathleen", "kokoro-fp32-af-heart", "kitten-nano"),
+    "nb-NO": ("piper-vox", "canora-fp32-ingrid"),
+    "pt-BR": ("canora-fp32-beatriz", "kitten-nano", "kitten-pico"),
+}
+
+
+def cases(prompt_set):
+    panel = PANEL if prompt_set == "v1" else V2_PANEL
+    prompts = load_prompts(prompt_set)
+    for locale, candidates in panel.items():
+        for candidate in candidates:
+            config = MANIFEST["candidates"][f"{candidate}:{locale}"]
+            if prompt_set == "v1":
+                for number in ((1, 2, 5) if locale == "en" else (2, 3, 9)):
+                    yield locale, Path(candidate) / locale / f"{number:02d}.mp3"
+                    if locale != "en" and config["engine"] in PHONEME_ENGINES:
+                        yield locale, Path(candidate) / locale / f"{number:02d}-routed.mp3"
+            else:
+                for number, text in enumerate(prompts[locale], 1):
+                    baseline = number in V2_NUMBERS[locale]
+                    routed = candidate in V2_MIXED_PANEL[locale] and has_routed_take(
+                        config, prompt_set, number, text
+                    )
+                    if baseline or routed:
+                        yield locale, Path(candidate) / locale / f"{number:02d}.mp3"
+                    if routed:
+                        yield locale, Path(candidate) / locale / f"{number:02d}-routed.mp3"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scratch", type=Path)
-    parser.add_argument("--output", type=Path, default=HERE / "transcripts.json")
+    parser.add_argument("--prompt-set", choices=("v1", "v2"), default="v1")
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--ffmpeg", type=Path, default=Path("ffmpeg"))
     args = parser.parse_args()
+    if args.output is None:
+        filename = "transcripts.json" if args.prompt_set == "v1" else "transcripts-v2.json"
+        args.output = HERE / filename
+    samples = sample_directory(args.prompt_set)
 
     import numpy as np
     from faster_whisper import WhisperModel
@@ -49,25 +92,18 @@ def main():
     model = WhisperModel(str(model_dir), device="cpu", cpu_threads=THREADS, compute_type="int8",
                          local_files_only=True)
     results = []
-    for locale, candidates in PANEL.items():
-        for candidate in candidates:
-            engine = MANIFEST["candidates"][f"{candidate}:{locale}"]["engine"]
-            supports_routing = locale != "en" and engine in PHONEME_ENGINES
-            for number in ((1, 2, 5) if locale == "en" else (2, 3, 9)):
-                editions = ["", "-routed"] if supports_routing else [""]
-                for edition in editions:
-                    path = Path(candidate) / locale / f"{number:02d}{edition}.mp3"
-                    decoded = run_command([args.ffmpeg, "-v", "error", "-threads", "1",
-                                           "-i", HERE / "samples" / path, "-f", "f32le",
-                                           "-ar", "16000", "-ac", "1", "pipe:1"], capture_output=True)
-                    audio = np.frombuffer(decoded.stdout, dtype="<f4")
-                    segments, _ = model.transcribe(audio,
-                                                   language={"en": "en", "nb-NO": "no", "pt-BR": "pt"}[locale],
-                                                   beam_size=1, temperature=0.0,
-                                                   condition_on_previous_text=False)
-                    transcript = " ".join(segment.text.strip() for segment in segments)
-                    results.append({"file": path.as_posix(), "transcript": transcript})
-                    print(f"{path}: {transcript}", flush=True)
+    for locale, path in cases(args.prompt_set):
+        decoded = run_command([args.ffmpeg, "-v", "error", "-threads", "1",
+                               "-i", samples / path, "-f", "f32le",
+                               "-ar", "16000", "-ac", "1", "pipe:1"], capture_output=True)
+        audio = np.frombuffer(decoded.stdout, dtype="<f4")
+        segments, _ = model.transcribe(audio,
+                                       language={"en": "en", "nb-NO": "no", "pt-BR": "pt"}[locale],
+                                       beam_size=1, temperature=0.0,
+                                       condition_on_previous_text=False)
+        transcript = " ".join(segment.text.strip() for segment in segments)
+        results.append({"file": path.as_posix(), "transcript": transcript})
+        print(f"{path}: {transcript}", flush=True)
     write_json(args.output, results)
     del model
     for asset in assets:

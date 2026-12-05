@@ -6,16 +6,18 @@ from html import escape
 import json
 from pathlib import Path
 
-from frontend import MIXED, PHONEME_ENGINES
+from frontend import PHONEME_ENGINES
+from prompt_sets import has_routed_take, is_mixed, load_prompts, sample_directory
 
 HERE = Path(__file__).resolve().parent
 LOCALE_NAMES = {"en": "English", "nb-NO": "Norwegian Bokmål", "pt-BR": "Brazilian Portuguese"}
 CSS = """
 :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
 body { margin: 0 auto; max-width: 95rem; padding: 1.5rem clamp(.9rem, 4vw, 3rem) 3rem; }
-h1, h2 { line-height: 1.18; }
+h1, h2, h3 { line-height: 1.18; }
 h1 { font-size: clamp(2rem, 4vw, 3rem); margin: 0 0 .4rem; }
 h2 { margin: 2.25rem 0 .65rem; }
+h3 { margin: 1.5rem 0 .6rem; }
 nav { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; }
 .scroll { overflow: auto; border: 1px solid GrayText; border-radius: .55rem; }
 .scroll:focus-visible, a:focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
@@ -35,30 +37,26 @@ audio + .take { margin-top: .5rem; }
 """
 
 
-def player(file, label, accessibility):
+def player(src, label, accessibility):
     return (f'<span class="take">{label}</span>'
-            f'<audio controls preload="none" src="../samples/{escape(file)}" '
+            f'<audio controls preload="none" src="{escape(src)}" '
             f'aria-label="{escape(accessibility)}"></audio>')
 
 
-def render_html(manifest, prompts, available):
-    page = [
-        '<!doctype html><html lang="en"><meta charset="utf-8">',
-        '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        f'<title>Brainstorm voice shootout</title><style>{CSS}</style>',
-        '<body><main><h1>Brainstorm voice shootout</h1>',
-        '<p>All clips are machine-generated. Routed takes use English pronunciation '
-        'for detected spans and keep the reply voice.</p>',
-        '<nav aria-label="Locales">',
-        *[f'<a href="#{locale}">{name}</a>' for locale, name in LOCALE_NAMES.items()],
-        '</nav>',
-    ]
+def render_prompt_set(manifest, prompt_set, prompts, available):
+    title = {"v2": "Everyday work and life admin · v2", "v1": "Software development · v1"}[prompt_set]
+    sample_prefix = f"../{sample_directory(prompt_set).name}"
+    anchors = {locale: f"v2-{locale}" if prompt_set == "v2" else locale for locale in LOCALE_NAMES}
+    page = [f'<section id="{prompt_set}"><h2>{title}</h2>', f'<nav aria-label="{title} locales">',
+            *[f'<a href="#{anchors[locale]}">{name}</a>' for locale, name in LOCALE_NAMES.items()],
+            '</nav>']
     for locale, name in LOCALE_NAMES.items():
+        anchor = anchors[locale]
         candidates = [(key.split(":")[0], item) for key, item in manifest["candidates"].items()
                       if item["locale"] == locale]
         page.extend([
-            f'<section id="{locale}"><h2 id="title-{locale}">{name}</h2>',
-            f'<div class="scroll" tabindex="0" role="region" aria-labelledby="title-{locale}">',
+            f'<section id="{anchor}"><h3 id="title-{anchor}">{name}</h3>',
+            f'<div class="scroll" tabindex="0" role="region" aria-labelledby="title-{anchor}">',
             '<table><thead><tr><th scope="col">Prompt</th>',
             *[f'<th scope="col">{escape(item["name"])}</th>' for _, item in candidates],
             '</tr></thead><tbody>',
@@ -68,16 +66,35 @@ def render_html(manifest, prompts, available):
                         f'<span lang="{locale}">{escape(prompt)}</span></th>')
             for slug, item in candidates:
                 base = f"{slug}/{locale}/{number:02d}"
-                baseline_name = "Text baseline" if item["engine"] not in PHONEME_ENGINES else "Baseline"
-                content = player(f"{base}.mp3", baseline_name, f'{item["name"]}, prompt {number}, {baseline_name}')
+                label = "Text baseline" if item["engine"] not in PHONEME_ENGINES else "Baseline"
+                accessibility = f'{item["name"]}, {prompt_set}, prompt {number}'
+                content = player(f"{sample_prefix}/{base}.mp3", label, f"{accessibility}, {label}")
                 routed = f"{base}-routed.mp3"
                 if routed in available:
-                    content += player(routed, "English spans routed", f'{item["name"]}, prompt {number}, routed')
-                elif locale != "en" and number in MIXED:
+                    content += player(f"{sample_prefix}/{routed}", "Spans routed", f"{accessibility}, routed")
+                elif is_mixed(prompt_set, locale, number, prompt):
                     content += '<span class="take">Routed take unavailable</span>'
                 page.append(f'<td>{content}</td>')
             page.append('</tr>')
         page.append('</tbody></table></div></section>')
+    page.append('</section>')
+    return page
+
+
+def render_html(manifest, prompt_sets):
+    page = [
+        '<!doctype html><html lang="en"><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        f'<title>Brainstorm voice shootout</title><style>{CSS}</style>',
+        '<body><main><h1>Brainstorm voice shootout</h1>',
+        '<p>All clips are machine-generated. Routed takes use each span’s language '
+        'while keeping the reply voice.</p>',
+    ]
+    if len(prompt_sets) > 1:
+        page.append('<nav aria-label="Prompt sets"><a href="#v2">Everyday work and life admin</a>'
+                    '<a href="#v1">Software development</a></nav>')
+    for prompt_set, prompts, available in prompt_sets:
+        page.extend(render_prompt_set(manifest, prompt_set, prompts, available))
     page.extend([
         "</main><script>",
         "document.addEventListener('play', event => {",
@@ -91,38 +108,56 @@ def render_html(manifest, prompts, available):
     return "\n".join(page) + "\n"
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("runs", type=Path)
-    args = parser.parse_args()
-    manifest = json.loads((HERE / "models.json").read_text())
-    prompts = json.loads((HERE / "prompts.json").read_text())
+def collect(manifest, prompt_set, runs):
+    prompts = load_prompts(prompt_set)
+    name = "measurements.json" if prompt_set == "v1" else "measurements-v2.json"
+    existing = ({} if runs else
+                {row["candidate"]: row for row in json.loads((HERE / name).read_text())})
     rows = []
     expected = set()
     for key, candidate in manifest["candidates"].items():
         slug, locale = key.split(":")
-        path = args.runs / key.replace(":", "--") / "results.json"
-        row = json.loads(path.read_text())
+        if runs:
+            path = runs / key.replace(":", "--") / "results.json"
+            row = json.loads(path.read_text())
+        else:
+            row = existing[key]
         if row["candidate"] != key:
-            raise ValueError(f"Wrong candidate in {path}")
-        expected_for_voice = {f"{slug}/{locale}/{number:02d}.mp3"
-                              for number in range(1, len(prompts[locale]) + 1)}
-        if locale != "en" and candidate["engine"] in PHONEME_ENGINES:
-            expected_for_voice.update(f"{slug}/{locale}/{number:02d}-routed.mp3" for number in MIXED)
+            raise ValueError(f"Wrong {prompt_set} candidate in the record for {key}")
+        expected_for_voice = set()
+        for number, prompt in enumerate(prompts[locale], 1):
+            base = f"{slug}/{locale}/{number:02d}"
+            expected_for_voice.add(f"{base}.mp3")
+            if has_routed_take(candidate, prompt_set, number, prompt):
+                expected_for_voice.add(f"{base}-routed.mp3")
         actual_for_voice = {item["file"] for item in row["samples"]}
         if expected_for_voice != actual_for_voice:
-            raise ValueError(f"Incomplete samples for {key}: {expected_for_voice - actual_for_voice}")
+            raise ValueError(f"Incomplete {prompt_set} samples for {key}: {expected_for_voice - actual_for_voice}")
         rows.append(row)
         expected.update(expected_for_voice)
-    samples = HERE / "samples"
+    samples = sample_directory(prompt_set)
     actual = {path.relative_to(samples).as_posix() for path in samples.rglob("*.mp3")}
     if actual != expected:
-        raise ValueError(f"Missing MP3s {expected - actual}; unexpected MP3s {actual - expected}")
-    (HERE / "measurements.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
+        raise ValueError(f"Missing {prompt_set} MP3s {expected - actual}; unexpected MP3s {actual - expected}")
+    if runs:
+        (HERE / name).write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
+    print(f"{prompt_set} has {len(rows)} measured configurations and {len(actual)} MP3 files")
+    return prompt_set, prompts, actual
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("runs", nargs="?", type=Path, help="v1 run directory")
+    parser.add_argument("--v2-runs", type=Path)
+    args = parser.parse_args()
+    manifest = json.loads((HERE / "models.json").read_text())
+    prompt_sets = []
+    if args.v2_runs or (HERE / "measurements-v2.json").is_file():
+        prompt_sets.append(collect(manifest, "v2", args.v2_runs))
+    prompt_sets.append(collect(manifest, "v1", args.runs))
     listen = HERE / "listen"
     listen.mkdir(exist_ok=True)
-    (listen / "index.html").write_text(render_html(manifest, prompts, actual))
-    print(f"{len(rows)} measured configurations and {len(actual)} MP3 files")
+    (listen / "index.html").write_text(render_html(manifest, prompt_sets))
 
 
 if __name__ == "__main__":

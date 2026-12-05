@@ -1,0 +1,602 @@
+[
+  {
+    "file": "zonos-ptq/en/02.mp3",
+    "transcript": "Your car insurance at Genshastidizh would cost around 11,500 cronor a year."
+  },
+  {
+    "file": "zonos-ptq/en/04.mp3",
+    "transcript": "The flight lands in Rio at 6.40 in the morning, and the rental desk opens at 7."
+  },
+  {
+    "file": "zonos-ptq/en/06.mp3",
+    "transcript": "The pullstar 4 and the Zekr 7X both got 5 stars in Euro NCAP."
+  },
+  {
+    "file": "zonos-ptq/en/07.mp3",
+    "transcript": "I moved 2000 Crowner from Bruxquanto to the Savings account."
+  },
+  {
+    "file": "zonos-ptq/en/09.mp3",
+    "transcript": "The meeting with the school is on Thursday. Do you want me to draft a reply?"
+  },
+  {
+    "file": "zonos-ptq/en/10.mp3",
+    "transcript": "Tramsu is about 1,700 kilometers north of Stavanger."
+  },
+  {
+    "file": "phonon-31m/en/02.mp3",
+    "transcript": "Your car insurance at Gensideide would cost around 11,500 crore a year."
+  },
+  {
+    "file": "phonon-31m/en/04.mp3",
+    "transcript": "The flight lands in Rio at 640 in the morning and the rental desk opens at 7."
+  },
+  {
+    "file": "phonon-31m/en/06.mp3",
+    "transcript": "The Paul Star 4 and the Zika 7X both got 5 stars in Euro NCAP."
+  },
+  {
+    "file": "phonon-31m/en/07.mp3",
+    "transcript": "I move 2000 Chrono from Brooks Conto to the Savings account."
+  },
+  {
+    "file": "phonon-31m/en/09.mp3",
+    "transcript": "The meeting with the school is on Thursday. Do you want me to draft a reply?"
+  },
+  {
+    "file": "phonon-31m/en/10.mp3",
+    "transcript": "Tramsu is about 1,700 km north of Stavanger."
+  },
+  {
+    "file": "piper-kathleen/en/02.mp3",
+    "transcript": "Your car insurance at G. Jansadide would cost around 11,500 cromber a year."
+  },
+  {
+    "file": "piper-kathleen/en/02-routed.mp3",
+    "transcript": "Your car insurance at YenC DIGU would cost around 11,500 Kuna a year."
+  },
+  {
+    "file": "piper-kathleen/en/03.mp3",
+    "transcript": "I found the form on Alton. You'll need to log in with Bank ID first."
+  },
+  {
+    "file": "piper-kathleen/en/03-routed.mp3",
+    "transcript": "If put in the form on Alton, you'll need to log in with Bonky to first."
+  },
+  {
+    "file": "piper-kathleen/en/04.mp3",
+    "transcript": "The flight lands in Rio at 6.40 in the morning and the rental desk opens at 7."
+  },
+  {
+    "file": "piper-kathleen/en/04-routed.mp3",
+    "transcript": "The fleet lands in Dio at 6.40 in the morning and the rental desk opens at 7."
+  },
+  {
+    "file": "piper-kathleen/en/05.mp3",
+    "transcript": "Should I send the summary to the whole team or just to Ingrid?"
+  },
+  {
+    "file": "piper-kathleen/en/05-routed.mp3",
+    "transcript": "Should you send the summary to the whole team, or just to any?"
+  },
+  {
+    "file": "piper-kathleen/en/06.mp3",
+    "transcript": "The Polestar 4 and the Zekers 7X both got 5 stars in Euro in-cap."
+  },
+  {
+    "file": "piper-kathleen/en/07.mp3",
+    "transcript": "I move 2000 Corona from Brick's Conto to the Savings account."
+  },
+  {
+    "file": "piper-kathleen/en/07-routed.mp3",
+    "transcript": "Remove 2,000 kuna from Bixkantu to the servings account."
+  },
+  {
+    "file": "piper-kathleen/en/09.mp3",
+    "transcript": "The meeting with the school is on Thursday. Do you want me to draft a reply?"
+  },
+  {
+    "file": "piper-kathleen/en/10.mp3",
+    "transcript": "Tromso is about 1,700 kilometers north of Stavanger."
+  },
+  {
+    "file": "piper-kathleen/en/10-routed.mp3",
+    "transcript": "Tonsu is about 1,700 kilometers north of Stivoma."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/02.mp3",
+    "transcript": "Your car insurance at G Gensideide would cost around 11,500 a year."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/02-routed.mp3",
+    "transcript": "Your car insurance at YenC Diga would cost around 11,500 crunut a year."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/03.mp3",
+    "transcript": "Found the form on Alton. You'll need to log in with Bank ID first."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/03-routed.mp3",
+    "transcript": "Found the form on Alton. You'll need to log in with Bonk E. Day first."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/04.mp3",
+    "transcript": "The flight lands in Rio at 6.40 in the morning, and the rental desk opens at 7."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/04-routed.mp3",
+    "transcript": "The flight lands in Hugh at 6.40 in the morning, and the rental desk opens at 7."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/05.mp3",
+    "transcript": "Should I send the summary to the whole team or just to Ingrid?"
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/05-routed.mp3",
+    "transcript": "Should I send the summary to the whole team or just to ingread?"
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/06.mp3",
+    "transcript": "The Polestar 4 and the Zekr 7X both got five stars in Euro NCAP."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/07.mp3",
+    "transcript": "It moved 2000 Corona from Bruxquanto to the savings account."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/07-routed.mp3",
+    "transcript": "It moved 2000 Kruner from Bricks Gone 2 to the Savings account."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/09.mp3",
+    "transcript": "The meeting with the school is on Thursday. Do you want me to draft a reply?"
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/10.mp3",
+    "transcript": "Tromso is about 1,700 kilometers north of Stavanger."
+  },
+  {
+    "file": "kokoro-fp32-af-heart/en/10-routed.mp3",
+    "transcript": "Tom Sur is about 1,700 kilometers north of Stavanger."
+  },
+  {
+    "file": "kitten-nano/en/02.mp3",
+    "transcript": "Your car insurance at G Gensideage would cost around 11,500 Kroner a year."
+  },
+  {
+    "file": "kitten-nano/en/02-routed.mp3",
+    "transcript": "Your car insurance at YenC Diego would cost around 11,500 Kuna a year."
+  },
+  {
+    "file": "kitten-nano/en/03.mp3",
+    "transcript": "I found the form on Alton, you'll need to log in with Bank ID of Futsd."
+  },
+  {
+    "file": "kitten-nano/en/03-routed.mp3",
+    "transcript": "I found the farm on Alton, you'll need to log in with Bunk Edoth first."
+  },
+  {
+    "file": "kitten-nano/en/04.mp3",
+    "transcript": "The flight lands in Rito at 6F in the morning and the rental desk opens at 7."
+  },
+  {
+    "file": "kitten-nano/en/04-routed.mp3",
+    "transcript": "The flight lands in NIO at 6F in the morning and the rental desk opens at 7F."
+  },
+  {
+    "file": "kitten-nano/en/05.mp3",
+    "transcript": "Should I send the summary to the whole team or just to Ingrid?"
+  },
+  {
+    "file": "kitten-nano/en/05-routed.mp3",
+    "transcript": "Should I send the summary to the whole team or just to EngYud?"
+  },
+  {
+    "file": "kitten-nano/en/06.mp3",
+    "transcript": "The pole star far and the Zika 7X both got five stars in Euro NCAP."
+  },
+  {
+    "file": "kitten-nano/en/07.mp3",
+    "transcript": "I moved 2000 Krona from Brooks-Gonto to the savings account."
+  },
+  {
+    "file": "kitten-nano/en/07-routed.mp3",
+    "transcript": "I moved 2000 Kuna from Bixcon to the savings account."
+  },
+  {
+    "file": "kitten-nano/en/09.mp3",
+    "transcript": "The meeting with the school is on Thursday. Duke, you want me to draft a reply?"
+  },
+  {
+    "file": "kitten-nano/en/10.mp3",
+    "transcript": "Trom so is about 1,700 km as north of Stavanger."
+  },
+  {
+    "file": "kitten-nano/en/10-routed.mp3",
+    "transcript": "Thompson is about 1,700 kilometers north of Stavanger."
+  },
+  {
+    "file": "supertonic-3/en/02.mp3",
+    "transcript": "Your car insurance at Gen Citage would cost around 1100-500 Kroner a year."
+  },
+  {
+    "file": "supertonic-3/en/04.mp3",
+    "transcript": "The flight lands in Rio at 6.40 in the morning and the rental desk opens at 7."
+  },
+  {
+    "file": "supertonic-3/en/06.mp3",
+    "transcript": "The Polestar 4 and the Zekers 7X both got 5 stars in Euro NCEP."
+  },
+  {
+    "file": "supertonic-3/en/07.mp3",
+    "transcript": "I moved 2000 Corona from Brook Scanto to the savings account."
+  },
+  {
+    "file": "supertonic-3/en/09.mp3",
+    "transcript": "The meeting with the school is on Thursday. Do you want me to draft a reply?"
+  },
+  {
+    "file": "supertonic-3/en/10.mp3",
+    "transcript": "Trumsu is about inton-symphundred kilometers north of Stavanger."
+  },
+  {
+    "file": "zonos-ptq/nb-NO/03.mp3",
+    "transcript": "Forsykring en ostrykkoster rundt 11.500 kroner i vår."
+  },
+  {
+    "file": "zonos-ptq/nb-NO/05.mp3",
+    "transcript": "Faktoren fra Elkepp forfalle 15. mars."
+  },
+  {
+    "file": "zonos-ptq/nb-NO/06.mp3",
+    "transcript": "Flytlander er i jo klocken 640 og vi hente bilen hos lokalese."
+  },
+  {
+    "file": "zonos-ptq/nb-NO/09.mp3",
+    "transcript": "Barnihagen holder stenkt fredag, så vi må ha en bekkepram."
+  },
+  {
+    "file": "piper-vox/nb-NO/02.mp3",
+    "transcript": "Kan du sende meg en quick-updatte før møtte?"
+  },
+  {
+    "file": "piper-vox/nb-NO/02-routed.mp3",
+    "transcript": "Kan du sende meg en quick update for en möte?"
+  },
+  {
+    "file": "piper-vox/nb-NO/03.mp3",
+    "transcript": "Forskikringen hos tryg koster rundt 11.500 kroner i året."
+  },
+  {
+    "file": "piper-vox/nb-NO/05.mp3",
+    "transcript": "Faktur an fra elseppfordfaller 15 mars."
+  },
+  {
+    "file": "piper-vox/nb-NO/06.mp3",
+    "transcript": "fly i landere i Rio-klocket 06.40 og vi hente bilen hos lokaleyser."
+  },
+  {
+    "file": "piper-vox/nb-NO/06-routed.mp3",
+    "transcript": "for lel andre i Kio Klock 06.40 og vi hente bilen hos lokalisse."
+  },
+  {
+    "file": "piper-vox/nb-NO/07.mp3",
+    "transcript": "Skal jeg senn oppsumeringen til hele time eller bare til ledarn din?"
+  },
+  {
+    "file": "piper-vox/nb-NO/07-routed.mp3",
+    "transcript": "Skal jeg senn oppsummeringen til hele timet eller bare til leder den?"
+  },
+  {
+    "file": "piper-vox/nb-NO/08.mp3",
+    "transcript": "Reporten er klar, jeg er lagt en ondepagere dokumentet."
+  },
+  {
+    "file": "piper-vox/nb-NO/08-routed.mp3",
+    "transcript": "rapporten er klar, jeg lagt en av en p-du i dokumentet."
+  },
+  {
+    "file": "piper-vox/nb-NO/09.mp3",
+    "transcript": "Barnhagen holdes stengt fredag, så vi må ha en bakkeplan."
+  },
+  {
+    "file": "piper-vox/nb-NO/09-routed.mp3",
+    "transcript": "Barnegagen holder stengt fredag, så vi må ha en backupland."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/02.mp3",
+    "transcript": "Kan du sende meg en quick uptdater før möte?"
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/02-routed.mp3",
+    "transcript": "Kondesene maj en quick update for mötet."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/03.mp3",
+    "transcript": "Forskjikringen hos trekoster rundt 11.500 kroner i året."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/05.mp3",
+    "transcript": "Fakturen fra Ellesjøp for faller 15. mars."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/06.mp3",
+    "transcript": "Fled lander i Rio-Krocken 640 og vi henter bilen hos lokalisa."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/06-routed.mp3",
+    "transcript": "Fliet lander i Hugh Crocken seks fyrte og vi hente bilen hos lokalise."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/07.mp3",
+    "transcript": "Skal jeg sennne oppsumeringen til hele teame eller bare til lederen din?"
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/07-routed.mp3",
+    "transcript": "Skal jeg sennne oppsumeringen til hele timer eller bare til lederen din?"
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/08.mp3",
+    "transcript": "Rapporten er klare. Jeg har lagt en unge pager i dokumentes."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/08-routed.mp3",
+    "transcript": "Reporten er klare. Jeg har lagt en ene peuge i dokumentes."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/09.mp3",
+    "transcript": "Barnhagen holder stengt fredag, så vi må ha en bakkuppplan."
+  },
+  {
+    "file": "canora-fp32-ingrid/nb-NO/09-routed.mp3",
+    "transcript": "Barnhagen holder stinkt fredag, så vi må ha en bakiplam."
+  },
+  {
+    "file": "zonos-ptq/pt-BR/02.mp3",
+    "transcript": "O seguro, na Guiância Liga fica em torno de 11.500 coroa por ano."
+  },
+  {
+    "file": "zonos-ptq/pt-BR/04.mp3",
+    "transcript": "Transferir duas mil coroas da Bruxquonto para a pãança."
+  },
+  {
+    "file": "zonos-ptq/pt-BR/05.mp3",
+    "transcript": "O Vult chega no galhão às seis horas e quarenta e a locadora abre a sete."
+  },
+  {
+    "file": "zonos-ptq/pt-BR/07.mp3",
+    "transcript": "Dá uma olhada no fim? Tem um Tesla Model Ips serial de três anos por 320 mil."
+  },
+  {
+    "file": "zonos-ptq/pt-BR/08.mp3",
+    "transcript": "ou aluguel do carro fica em R$2.450 por mês, conseguro o incluso."
+  },
+  {
+    "file": "piper-jeff/pt-BR/02.mp3",
+    "transcript": "O seguro na dince de ficam em torno de 11.500 corois por ano."
+  },
+  {
+    "file": "piper-jeff/pt-BR/04.mp3",
+    "transcript": "Transferir 2.000 colos da Bucos Conto para Pupança."
+  },
+  {
+    "file": "piper-jeff/pt-BR/05.mp3",
+    "transcript": "O vuxo não ganhou uma 6h40 e o alocado abacete."
+  },
+  {
+    "file": "piper-jeff/pt-BR/07.mp3",
+    "transcript": "Dá uma olhada no fim. Tem um tesla-módo e o edição de 3 anos por 320 mil."
+  },
+  {
+    "file": "piper-jeff/pt-BR/08.mp3",
+    "transcript": "O aluguel do carro FIETE real 2004, sendo 50 por mês, conseguiu o incluso."
+  },
+  {
+    "file": "kokoro-fp32-pf-dora/pt-BR/02.mp3",
+    "transcript": "O seguro na agência e digifica em torno de 11.500 coróis por ano."
+  },
+  {
+    "file": "kokoro-fp32-pf-dora/pt-BR/04.mp3",
+    "transcript": "Transferir 2.000 coroas da Bruxquonto para a polpança."
+  },
+  {
+    "file": "kokoro-fp32-pf-dora/pt-BR/05.mp3",
+    "transcript": "Vou chegar no galião a 6h40 e a locadora abre a 7."
+  },
+  {
+    "file": "kokoro-fp32-pf-dora/pt-BR/07.mp3",
+    "transcript": "Ta uma olhada no fim, tem Tesla model Y de três anos por 320 mil."
+  },
+  {
+    "file": "kokoro-fp32-pf-dora/pt-BR/08.mp3",
+    "transcript": "O aluguel do carro fica em real $2.450 por mês, conseguro em clúso."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/02.mp3",
+    "transcript": "O seguro na Gensi Digifica, em torno de 11.500 coroas por ano."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/02-routed.mp3",
+    "transcript": "O seguro na Yens Diga fica em torno de 11.500 coroas por ano."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/03.mp3",
+    "transcript": "Achei o formulário no altinho. Você vai precisar entrar com o bank e d primeiro."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/03-routed.mp3",
+    "transcript": "Achei o formulário no Alten. Você vai precisar entrar com o bank ID primeiro."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/04.mp3",
+    "transcript": "Transferir 2.000 coroas da Brooks Conto para a Pulpança."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/04-routed.mp3",
+    "transcript": "Transferir 2.000 coroas da Brexconto para a poupança."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/05.mp3",
+    "transcript": "O voo chega no galão a 6,40 e a locadora abre a 7."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/06.mp3",
+    "transcript": "Quer que eu mande um overviê para o time antes da reunião?"
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/06-routed.mp3",
+    "transcript": "Quer que eu mande um overview pro time antes da reunião?"
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/07.mp3",
+    "transcript": "Dá uma olhada no fim, tem um tesla model Y de 3 anos por 320 mil."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/07-routed.mp3",
+    "transcript": "Dá uma olhada no FEN. Tem um Tesla Model Y de 3 anos por 320 mil."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/08.mp3",
+    "transcript": "O aluguel do carro fica em R$2.450 por mês, com segura incluso."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/09.mp3",
+    "transcript": "Está pronto o onipagere. Escoloquei no documento do lado."
+  },
+  {
+    "file": "canora-fp32-beatriz/pt-BR/09-routed.mp3",
+    "transcript": "Está pronto, all one page. Coloquei no documento do lado."
+  },
+  {
+    "file": "kitten-nano/pt-BR/02.mp3",
+    "transcript": "O seguro na ggf fica em torno de 11.500 coroas por ano."
+  },
+  {
+    "file": "kitten-nano/pt-BR/02-routed.mp3",
+    "transcript": "O seguro na Iance i Dega fica em torno de 11.500 coroas por ano."
+  },
+  {
+    "file": "kitten-nano/pt-BR/03.mp3",
+    "transcript": "Achei o formulário no altinho. Você vai precisar entrar com o bank e dei primeiro."
+  },
+  {
+    "file": "kitten-nano/pt-BR/03-routed.mp3",
+    "transcript": "Achei o formulário no Alten. Você vai precisar entrar com o bank e a deprimeiro."
+  },
+  {
+    "file": "kitten-nano/pt-BR/04.mp3",
+    "transcript": "Transferi 2.000 coroas da Bruxquonto para a poupança."
+  },
+  {
+    "file": "kitten-nano/pt-BR/04-routed.mp3",
+    "transcript": "Transferir 2000 coroas da Brexcontour para a poupança."
+  },
+  {
+    "file": "kitten-nano/pt-BR/05.mp3",
+    "transcript": "O voo chega no galião a 6,40 e a locadora abre a 7."
+  },
+  {
+    "file": "kitten-nano/pt-BR/06.mp3",
+    "transcript": "Quer que eu mandi um overvio pro time antes da reunião?"
+  },
+  {
+    "file": "kitten-nano/pt-BR/06-routed.mp3",
+    "transcript": "Quer que eu mandi em aviou pro time antes da reunião?"
+  },
+  {
+    "file": "kitten-nano/pt-BR/07.mp3",
+    "transcript": "Dá uma olhada no fim. Tem tesla model e vão de três anos por 320 mil."
+  },
+  {
+    "file": "kitten-nano/pt-BR/07-routed.mp3",
+    "transcript": "Dá uma olhada no feio. Tem em tesouamado o ID 3 anos por 320 mil."
+  },
+  {
+    "file": "kitten-nano/pt-BR/08.mp3",
+    "transcript": "O aluguel do carro fica em Ráular 2004-50 por mês, conseguro o incluso."
+  },
+  {
+    "file": "kitten-nano/pt-BR/09.mp3",
+    "transcript": "Tá pronto o onipagé. Coloquei no documento do lado."
+  },
+  {
+    "file": "kitten-nano/pt-BR/09-routed.mp3",
+    "transcript": "Tá pronto ou um page? Coloquei no documento do lado."
+  },
+  {
+    "file": "kitten-pico/pt-BR/02.mp3",
+    "transcript": "O seguro na Gensi Digi fica em torno de 11.500 coroas por ano."
+  },
+  {
+    "file": "kitten-pico/pt-BR/02-routed.mp3",
+    "transcript": "O seguro na Yance de Gafica em torno de 11.500 coroas por ano."
+  },
+  {
+    "file": "kitten-pico/pt-BR/03.mp3",
+    "transcript": "Achei o formulário no altinho. Você vai precisar entrar com o bank ID primeiro."
+  },
+  {
+    "file": "kitten-pico/pt-BR/03-routed.mp3",
+    "transcript": "Achei o formulário no ontem. Você vai precisar entrar com o bank e d primeiro."
+  },
+  {
+    "file": "kitten-pico/pt-BR/04.mp3",
+    "transcript": "Transferir 2.000 coroas da Bruxquonto para Pulpasa."
+  },
+  {
+    "file": "kitten-pico/pt-BR/04-routed.mp3",
+    "transcript": "Transferir 2000 coroas da Brexconto para poupança."
+  },
+  {
+    "file": "kitten-pico/pt-BR/05.mp3",
+    "transcript": "O voo chega no galão a 6h40 e a locadora abre a sete."
+  },
+  {
+    "file": "kitten-pico/pt-BR/06.mp3",
+    "transcript": "Quer que eu mandim o overviê o Prutimi antes da reunião?"
+  },
+  {
+    "file": "kitten-pico/pt-BR/06-routed.mp3",
+    "transcript": "Quer que eu mandim alvoviu prud time antes da reunião?"
+  },
+  {
+    "file": "kitten-pico/pt-BR/07.mp3",
+    "transcript": "Dá uma olhada no fim. Tem tesla model Y de três anos por 320 mil."
+  },
+  {
+    "file": "kitten-pico/pt-BR/07-routed.mp3",
+    "transcript": "Dá uma olhada no fim. Tenho um testo módulo Y de 3 anos por 320 mil."
+  },
+  {
+    "file": "kitten-pico/pt-BR/08.mp3",
+    "transcript": "O aluguel do carro fica em real $2.450 por mês, conseguro em cruzo."
+  },
+  {
+    "file": "kitten-pico/pt-BR/09.mp3",
+    "transcript": "Tá pronto o unipajer. Coloquei no documento do lado."
+  },
+  {
+    "file": "kitten-pico/pt-BR/09-routed.mp3",
+    "transcript": "Tá pronto ou um un page? Coloquei no documento do lado."
+  },
+  {
+    "file": "supertonic-3/pt-BR/02.mp3",
+    "transcript": "O seguro na Gensi Digifica em torno de 11,500 coroas por ano."
+  },
+  {
+    "file": "supertonic-3/pt-BR/04.mp3",
+    "transcript": "Transferir 2000 coroas da Bruxiconto para a polpança."
+  },
+  {
+    "file": "supertonic-3/pt-BR/05.mp3",
+    "transcript": "O voo chega no galão às 6 de 40 e a locadora abre a 7."
+  },
+  {
+    "file": "supertonic-3/pt-BR/07.mp3",
+    "transcript": "Dá uma olhada no fim, tem um Tesla Model e de três anos por 30.000."
+  },
+  {
+    "file": "supertonic-3/pt-BR/08.mp3",
+    "transcript": "O aluguel do carro fica em R2-60xM, consigurem incluso."
+  }
+]

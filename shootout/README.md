@@ -1,13 +1,16 @@
 # Brainstorm voice shootout
 
 Run the phase 1 CPU comparison from this directory. The published evidence is in
-[RESULTS.md](RESULTS.md) and [measurements.json](measurements.json). Open
+[RESULTS.md](RESULTS.md), [v2 measurements](measurements-v2.json) and
+[v1 measurements](measurements.json). Open
 [listen/index.html](listen/index.html) from a local clone to compare the MP3s.
 The page uses relative audio paths and works offline.
 
-The 30 prompts are byte-for-byte from the first TTS spike. English ZONOS uses
-the same PTQ, KEEP-2 and speaker-encoder files, Savannah reference codes, seed
-42 and portable audio.cpp release. [#4973](https://github.com/jack-for-work/apps/issues/4973)
+[V1](prompts.json) keeps the 30 software-development prompts byte-for-byte
+from the first TTS spike. [V2](prompts-v2.json) contains the 30 invented
+everyday-work prompts supplied for the follow-up. The listening page puts v2
+first. English ZONOS uses the same PTQ, KEEP-2 and speaker-encoder files,
+Savannah reference codes, seed 42 and portable audio.cpp release. [#4973](https://github.com/jack-for-work/apps/issues/4973)
 · [Original prompt fixture and benchmark](https://github.com/jack-for-work/apps/tree/e8d546df3e6ec4d8c4b0d0a06f83a87c2526e1a3/.spike/4869)
 · [D1501](https://github.com/jack-for-work/apps/issues/693#issuecomment-7440727150)
 · [D1502](https://github.com/jack-for-work/apps/issues/693#issuecomment-7441061712)
@@ -122,7 +125,38 @@ that route from the original English baseline. The table reports the median
 of three prompt-01 takes. Sample 01 uses take 3, and the remaining prompts
 each use one take. Piper inference can vary with ONNX sampling.
 
-## Language spans
+## Everyday work and life admin rerun
+
+After the same dependency setup, run the v2 pack with the existing `scope`
+wrapper. It writes to `samples-v2/` and `runs-v2/` and keeps the v1 assets and
+measurements available for the listening page.
+
+```bash
+scope 3600 "$run_dir/venv/bin/python" run_serial.py --prompt-set v2 --resume \
+  --scratch "$run_dir" --audio-bin "$run_dir/audio" \
+  --textnorm "$run_dir/textnorm/target/debug/examples/normalize"
+python3 publish.py --v2-runs "$run_dir/runs-v2"
+```
+
+V2 uses a fixture wordlist with longest matches at word boundaries. It sends
+names and terms such as Gjensidige, Altinn, BankID, Brukskonto, Tromsø and
+Finn to Bokmål when the reply locale differs. It also routes Rio and
+Localiza through Brazilian Portuguese and terms such as `quick update`,
+`one-pager`, `overview` and `Tesla Model Y` through English. The Bokmål
+ending in `teamet` stays Bokmål and the `plan` in `backup-plan` stays Bokmål.
+A foreign `BankID` span spells out the Norwegian letter names for ID.
+The surrounding numbers and sentences stay in the reply locale. Each
+routed take uses one voice for all spans in a sentence. The baseline lets
+each engine apply its unmodified front end to the line in the reply locale.
+
+[Measurements v2](measurements-v2.json) records every take’s timing and the
+spans actually assigned to foreign-language rules. It also carries the
+available pre-synthesis normalizer text or phonemes for comparing number
+readings. English ZONOS receives raw text as in v1. The other two ZONOS
+locales use Zyphra’s native grammar before text-token synthesis. Supertonic,
+Phonon and ZONOS expose text inputs. Their mixed rows have only text baselines.
+
+## V1 language spans
 
 The detector in [frontend.py](frontend.py) uses a longest-first fixture
 wordlist. It preserves the original sequence and routes English jargon,
@@ -179,3 +213,11 @@ The [Whisper pin](pins/whisper.json) records the model and its MIT licence.
 The diagnostic checks selected prompts for recognizable words. Native
 listeners assess accent, voice quality and acceptance of the five mixed
 prompts.
+
+Run the equivalent v2 diagnostic with
+`scope 900 "$run_dir/venv/bin/python" spot_check.py "$run_dir" --prompt-set v2`.
+It checks numeric prompts for a representative configuration per engine and
+locale, and samples mixed takes for the routing shortlist. The recognizer
+can normalize digits in its transcript, so use logged text or phonemes for
+the difference between a cardinal date and an ordinal, or between digit
+spellings that produce the same transcript.

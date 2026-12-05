@@ -20,11 +20,11 @@ import time
 from urllib.request import Request, urlopen
 import wave
 
-from frontend import ESPEAK, MIXED, PHONEME_ENGINES, onnx_phones, piper_phones
+from frontend import ESPEAK, onnx_phones, piper_phones, route
+from prompt_sets import has_routed_take, load_prompts, run_directory, sample_directory
 
 HERE = Path(__file__).resolve().parent
 MANIFEST = json.loads((HERE / "models.json").read_text())
-PROMPTS = json.loads((HERE / "prompts.json").read_text())
 THREADS = 4
 SEED = 42
 
@@ -127,6 +127,8 @@ def measure(renderer, text, routed):
     pcm = first + b"".join(blocks)
     elapsed = time.perf_counter() - start
     duration = len(pcm) / (2 * rate)
+    if preview := diagnostics.pop("normalizer_preview", None):
+        diagnostics["normalized_text"] = preview()
     return pcm, rate, {
         "ttfa_s": ttfa, "audio_s": duration, "synthesis_s": elapsed, "rtf": elapsed / duration,
         **diagnostics,
@@ -155,7 +157,7 @@ def run_set(args, key, candidate, renderer, load_s, memory, run_folder, delivery
     import numpy as np
 
     slug, locale = key.split(":")
-    prompts = PROMPTS[locale]
+    prompts = load_prompts(args.prompt_set)[locale]
     results_path = run_folder / "results.json"
     details = read_json(results_path) if args.resume and results_path.exists() else None
     reuse_pcm = None
@@ -180,7 +182,7 @@ def run_set(args, key, candidate, renderer, load_s, memory, run_folder, delivery
         raise ValueError("Saved measurements use a different candidate or repetition count")
     samples = {row["file"]: row for row in details["samples"]}
     for number, text in enumerate(prompts, 1):
-        routed_enabled = candidate["engine"] in PHONEME_ENGINES and locale != "en" and number in MIXED
+        routed_enabled = has_routed_take(candidate, args.prompt_set, number, text)
         for routed in ([False, True] if routed_enabled else [False]):
             filename = f"{number:02d}" + ("-routed" if routed else "") + ".mp3"
             take_path = Path(slug) / locale / filename
@@ -197,12 +199,17 @@ def run_set(args, key, candidate, renderer, load_s, memory, run_folder, delivery
                 "file": sample_key, "prompt": number, "routed": routed,
                 **row, **audio_digest(sample_pcm, sample_rate, np),
             }
-            details["samples"] = list(samples.values())
+            if routed and args.prompt_set == "v2":
+                samples[sample_key]["foreign_spans"] = [
+                    {"locale": span.locale, "text": span.text}
+                    for span in route(text, locale, "v2") if span.locale != locale
+                ]
+            details["samples"] = sorted(samples.values(), key=lambda take: (take["prompt"], take["routed"]))
             write_json(results_path, details)
     return details
 
 
-def piper_renderer(candidate, paths):
+def piper_renderer(candidate, paths, prompt_set):
     import numpy as np
     import onnxruntime as ort
     from piper_tts.config import PiperConfig
@@ -214,7 +221,7 @@ def piper_renderer(candidate, paths):
     phonemizer = EspeakPhonemizer(voice.espeak_data_dir)
 
     def render(text, routed):
-        phones = piper_phones(phonemizer, config, text, candidate["locale"], routed)
+        phones = piper_phones(phonemizer, config, text, candidate["locale"], routed, prompt_set)
 
         def blocks():
             for phrase in phones:
@@ -256,10 +263,12 @@ def onnx_renderer(args, candidate, paths):
         style = np.fromfile(voice_path, dtype="<f4").reshape(-1, 256)
 
     g2p = None
+    normalize = None
     if engine == "canora":
         os.environ["ESPEAK_NG_BIN"] = str(args.espeak)
         module = module_from_file(paths[candidate["frontend"]])
         g2p = module.NorwegianG2P() if locale == "nb-NO" else module.PortugueseG2P()
+        normalize = getattr(module, "normalize", None)
 
     def espeak(text, language, ties):
         command = [args.espeak, "-q", "--ipa", "-v", ESPEAK[language], "-b", "1"]
@@ -269,7 +278,7 @@ def onnx_renderer(args, candidate, paths):
         return " ".join(output.stdout.split())
 
     def render(text, routed):
-        phones = onnx_phones(espeak, g2p, text, locale, routed, kitten)
+        phones = onnx_phones(espeak, g2p, text, locale, routed, kitten, args.prompt_set)
 
         def blocks():
             for position, phrase in enumerate(phones):
@@ -296,12 +305,14 @@ def onnx_renderer(args, candidate, paths):
                         audio[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)
                 yield to_pcm(audio)
 
-        return blocks(), 24000, {"phonemes": phones,
-                                 "out_of_vocab": sorted(set("".join(phones)).difference(vocab))}
+        diagnostics = {"phonemes": phones, "out_of_vocab": sorted(set("".join(phones)).difference(vocab))}
+        if args.prompt_set == "v2" and normalize and not routed:
+            diagnostics["normalizer_preview"] = lambda: normalize(text)
+        return blocks(), 24000, diagnostics
     return render
 
 
-def phonon_renderer(candidate, paths):
+def phonon_renderer(candidate, paths, prompt_set):
     import ptts
 
     ptts.set_num_threads(THREADS)
@@ -314,11 +325,12 @@ def phonon_renderer(candidate, paths):
                     if len(samples):
                         yield to_pcm(samples)
 
-        return blocks(), model.sample_rate, {}
+        diagnostics = {"normalizer_preview": lambda: ptts.normalize(text, lang="en")} if prompt_set == "v2" else {}
+        return blocks(), model.sample_rate, diagnostics
     return render
 
 
-def supertonic_renderer(candidate, paths):
+def supertonic_renderer(candidate, paths, prompt_set):
     import numpy as np
     import onnxruntime as ort
 
@@ -335,7 +347,10 @@ def supertonic_renderer(candidate, paths):
             wav, duration = model(text, language, voice, total_step=8, speed=1.05)
             yield to_pcm(wav[0, :int(model.sample_rate * duration[0].item())])
 
-        return blocks(), model.sample_rate, {"model_language": language, "denoising_steps": 8}
+        diagnostics = {"model_language": language, "denoising_steps": 8}
+        if prompt_set == "v2":
+            diagnostics["normalizer_preview"] = lambda: model.text_processor._preprocess_text(text, language)
+        return blocks(), model.sample_rate, diagnostics
     return render
 
 
@@ -431,7 +446,7 @@ def run(args):
     candidate = MANIFEST["candidates"][args.candidate]
     cache = args.scratch / "models"
     paths = {key: file_path(cache, key) for key in candidate["files"]}
-    run_folder = args.scratch / "runs" / args.candidate.replace(":", "--")
+    run_folder = run_directory(args.scratch, args.prompt_set) / args.candidate.replace(":", "--")
     run_folder.mkdir(parents=True, exist_ok=True)
     engine = candidate["engine"]
     if engine == "zonos":
@@ -463,12 +478,12 @@ def run(args):
         start = time.perf_counter()
         delivery = "complete sentence PCM"
         if engine == "piper":
-            renderer = piper_renderer(candidate, paths)
+            renderer = piper_renderer(candidate, paths, args.prompt_set)
         elif engine == "phonon":
-            renderer = phonon_renderer(candidate, paths)
+            renderer = phonon_renderer(candidate, paths, args.prompt_set)
             delivery = "streamed PCM"
         elif engine == "supertonic":
-            renderer = supertonic_renderer(candidate, paths)
+            renderer = supertonic_renderer(candidate, paths, args.prompt_set)
             delivery = "complete request PCM"
         else:
             renderer = onnx_renderer(args, candidate, paths)
@@ -480,7 +495,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate", choices=MANIFEST["candidates"])
     parser.add_argument("--scratch", type=lambda path: Path(path).resolve(), required=True)
-    parser.add_argument("--samples", type=Path, default=HERE / "samples")
+    parser.add_argument("--prompt-set", choices=("v1", "v2"), default="v1")
+    parser.add_argument("--samples", type=Path)
     parser.add_argument("--ffmpeg", type=Path, default=Path("ffmpeg"))
     parser.add_argument("--espeak", type=Path, default=Path("espeak-ng"))
     parser.add_argument("--audio-bin", type=Path)
@@ -492,6 +508,7 @@ def main():
         parser.error("--repeat must be positive")
     if args.candidate.startswith("zonos-ptq:") and not (args.audio_bin and args.textnorm):
         parser.error("ZONOS requires --audio-bin and --textnorm")
+    args.samples = args.samples or sample_directory(args.prompt_set)
     run(args)
 
 

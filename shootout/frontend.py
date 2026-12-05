@@ -1,4 +1,4 @@
-"""Fixture-scoped English routing and the phoneme adapters used in the shootout."""
+"""Fixture-scoped language routing and phoneme adapters for the shootout."""
 
 from dataclasses import dataclass
 import re
@@ -12,6 +12,18 @@ ENGLISH = re.compile(
     r"\b(?:we need to rerun the tests|the CI pipeline|pull request|"
     r"pipeline|release|deploy|rebase|merge|commit|HTTPS|VPN|CI)"
     r"(?=\b|(?:en|et)\b)",
+    re.IGNORECASE,
+)
+# Match the complete form for compounds and an explicitly inflected loan.
+V2_WORDS = {
+    "en": ("quick update", "one-pager", "backup", "teamet", "overview", "Tesla Model Y"),
+    "nb-NO": ("Gjensidige", "Altinn", "BankID", "Brukskonto", "Tromsø", "Stavanger",
+              "Ingrid", "kroner", "Finn"),
+    "pt-BR": ("Rio", "Localiza"),
+}
+V2_LOCALES = {word.casefold(): locale for locale, words in V2_WORDS.items() for word in words}
+V2_MATCH = re.compile(
+    r"\b(?:" + "|".join(re.escape(word) for word in sorted(V2_LOCALES, key=len, reverse=True)) + r")\b",
     re.IGNORECASE,
 )
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+(?=[A-ZÀ-Þ])")
@@ -31,7 +43,32 @@ class Span:
     suffix: bool = False
 
 
-def route(text, locale):
+def route_v2(text, locale):
+    spans = []
+    end = 0
+    for match in V2_MATCH.finditer(text):
+        word = match.group()
+        language = V2_LOCALES[word.casefold()]
+        if language == locale:
+            continue
+        if match.start() > end:
+            local = text[end:match.start()]
+            spans.append(Span(locale, local, attached=local.startswith(("-", ".", ","))))
+        if word.casefold() == "teamet":
+            spans.append(Span("en", word[:-2]))
+            spans.append(Span(locale, word[-2:], attached=True, suffix=True))
+        else:
+            spans.append(Span(language, word))
+        end = match.end()
+    if end < len(text):
+        local = text[end:]
+        spans.append(Span(locale, local, attached=end > 0 and local.startswith(("-", ".", ","))))
+    return spans
+
+
+def route(text, locale, prompt_set="v1"):
+    if prompt_set == "v2":
+        return route_v2(text, locale)
     """Longest known English phrase wins. Preserve the source text and suffixes."""
     if locale == "en":
         return [Span(locale, text)]
@@ -67,6 +104,20 @@ def english_text(text):
     return re.sub(r"\b(?:CI|HTTPS|VPN)\b", lambda match: names[match[0]], text).replace("-", " ")
 
 
+def span_input(span, prompt_set, reply_locale):
+    words = span.text.strip().lstrip("-")
+    prefix = ""
+    if prompt_set == "v2" and (leading := re.match(r"^[.,!?;:]+", words)):
+        prefix = leading[0]
+        words = words[leading.end():].lstrip()
+    if span.locale == "en":
+        words = english_text(words)
+    elif prompt_set == "v2" and span.locale == "nb-NO" and span.locale != reply_locale:
+        if words.casefold() == "bankid":
+            words = "Bank I D"
+    return prefix, words
+
+
 def join_phones(ps, part, span):
     if not part:
         return ps
@@ -74,7 +125,7 @@ def join_phones(ps, part, span):
     return ps + space + part if ps else part
 
 
-def piper_phones(phonemizer, config, text, locale, routed):
+def piper_phones(phonemizer, config, text, locale, routed, prompt_set="v1"):
     def one(voice, words):
         return phonemizer.phonemize(voice, words, vowel_clusters=config.vowel_clusters)
 
@@ -84,18 +135,16 @@ def piper_phones(phonemizer, config, text, locale, routed):
     result = []
     for sentence in SENTENCE_BREAK.split(text):
         ps = ""
-        for span in route(sentence, locale):
-            words = span.text.strip().lstrip("-")
+        for span in route(sentence, locale, prompt_set):
+            prefix, words = span_input(span, prompt_set, locale)
             if span.suffix:
                 phones = suffix_phones(span.text)
             else:
-                voice = "en-us" if span.locale == "en" else config.espeak_voice
-                if span.locale == "en":
-                    words = english_text(words)
+                voice = config.espeak_voice if span.locale == locale else ESPEAK[span.locale]
                 phones = " ".join("".join(clause) for clause in one(voice, words)).strip() if words else ""
                 if words and not phones and words in ".,?!;:":
                     phones = words
-            ps = join_phones(ps, phones, span)
+            ps = join_phones(ps, " ".join(filter(None, (prefix, phones))), span)
         result.append(list(ps))
     return result
 
@@ -129,7 +178,7 @@ def fold_ipa(phones, kitten=False):
     return phones
 
 
-def onnx_phones(phonemizer, native_g2p, text, locale, routed, kitten=False):
+def onnx_phones(phonemizer, native_g2p, text, locale, routed, kitten=False, prompt_set="v1"):
     def one(words, language):
         if language == locale and native_g2p:
             return native_g2p(words)[0]
@@ -142,16 +191,16 @@ def onnx_phones(phonemizer, native_g2p, text, locale, routed, kitten=False):
     result = []
     for sentence in SENTENCE_BREAK.split(text):
         ps = ""
-        for span in route(sentence, locale):
-            words = span.text.strip().lstrip("-")
+        for span in route(sentence, locale, prompt_set):
+            prefix, words = span_input(span, prompt_set, locale)
             if span.suffix:
                 phones = suffix_phones(span.text)
             elif words:
-                phones = one(english_text(words) if span.locale == "en" else words, span.locale)
+                phones = one(words, span.locale)
                 if not phones and words in ".,?!;:":
                     phones = words
             else:
-                continue
-            ps = join_phones(ps, phones.strip(), span)
+                phones = ""
+            ps = join_phones(ps, " ".join(filter(None, (prefix, phones.strip()))), span)
         result.append(ps)
     return result
