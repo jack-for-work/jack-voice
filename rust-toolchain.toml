@@ -1,0 +1,5 @@
+[toolchain]
+channel = "1.100.0"
+profile = "minimal"
+components = ["cargo", "rustc", "rust-std", "rustfmt", "clippy"]
+targets = ["x86_64-unknown-linux-gnu"]

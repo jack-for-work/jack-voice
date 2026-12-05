@@ -1,0 +1,11 @@
+implicitInputs:
+  - "/.moon/tasks/**/*.{yml,yaml}"
+  - "/.moon/workspace.yml"
+  - "/.prototools"
+  - "/rust-toolchain.toml"
+
+env:
+  JACK_TASK_HOST: "$os-$arch"
+
+taskOptions:
+  outputStyle: buffer-only-failure

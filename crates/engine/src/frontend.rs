@@ -1,0 +1,393 @@
+use crate::{Locale, espeak::Espeak, normalize};
+use anyhow::Result;
+use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd};
+use regex::{Captures, Regex};
+use std::collections::HashMap;
+use std::sync::LazyLock;
+use unicode_normalization::UnicodeNormalization;
+
+static URL: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(concat!(
+        r"(?i)\b(?:[a-z][a-z0-9+.-]*://|www\.|mailto:)[^\s<>]+",
+        r"|\b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:com|org|net|edu|gov|io|dev|no|br|co)\b(?:/[^\s<>]*)?"
+    )).expect("valid URL pattern")
+});
+
+static LEXICON: LazyLock<HashMap<String, String>> = LazyLock::new(|| {
+    let entries: HashMap<String, String> =
+        serde_json::from_str(include_str!("../data/lexicon-nb.json")).expect("valid lexicon");
+    entries
+        .into_iter()
+        .map(|(name, ipa)| (name.to_lowercase(), ipa))
+        .collect()
+});
+static NAME: LazyLock<Regex> = LazyLock::new(|| {
+    let mut names: Vec<_> = LEXICON.keys().map(|name| regex::escape(name)).collect();
+    names.sort_unstable();
+    Regex::new(&format!(r"(?i)\b(?:{})\b", names.join("|"))).expect("valid lexicon names")
+});
+
+static FOREIGN: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(concat!(
+        r"(?i)\b(?:(?P<en>we need to rerun the tests|the CI pipeline|pull request|quick update|",
+        r"one-pager|Tesla Model Y|pipeline|release|deploy|rebase|merge|commit|HTTPS|VPN|CI|",
+        r"quick|update|backup|overview|team)(?P<suffix>en|et)?",
+        r"|(?P<nb>Ingrid|Stavanger|Finn)|(?P<pt>Rio|Localiza))\b"
+    ))
+    .expect("valid language routing pattern")
+});
+static INITIALISM: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\b(?:CI|HTTPS|VPN)\b").expect("valid initialisms"));
+static SWITCH_MARK: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\((?:\^?[a-z0-9-]){2,12}\^?\)").expect("valid eSpeak switch marker")
+});
+
+static KOKORO_VOCAB: LazyLock<HashMap<char, i64>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../data/kokoro-vocab.json"))
+        .expect("valid Kokoro vocabulary")
+});
+static CANORA_VOCAB: LazyLock<HashMap<char, i64>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../data/canora-vocab.json"))
+        .expect("valid Canora vocabulary")
+});
+
+const PUNCTUATION: &str = ".,!?;:…—";
+const TIED_IPA: &[(&str, &str)] = &[
+    ("a^ɪ", "I"),
+    ("a^ʊ", "W"),
+    ("d^z", "ʣ"),
+    ("d^ʒ", "ʤ"),
+    ("e^ɪ", "A"),
+    ("o^ʊ", "O"),
+    ("ə^ʊ", "Q"),
+    ("s^s", "S"),
+    ("t^s", "ʦ"),
+    ("t^ʃ", "ʧ"),
+    ("ɔ^ɪ", "Y"),
+];
+
+fn vocabulary(locale: Locale) -> &'static HashMap<char, i64> {
+    match locale {
+        Locale::En => &KOKORO_VOCAB,
+        Locale::Nb | Locale::Pt => &CANORA_VOCAB,
+    }
+}
+
+pub fn speech_ready(text: &str, locale: Locale) -> String {
+    let text = normalize::protect_dates(text);
+    let mut reader = String::new();
+    let mut skip = 0;
+    for event in Parser::new_ext(&text, Options::ENABLE_TABLES) {
+        match event {
+            Event::Start(tag) => {
+                if skip > 0
+                    || matches!(
+                        tag,
+                        Tag::CodeBlock(_)
+                            | Tag::Table(_)
+                            | Tag::HtmlBlock
+                            | Tag::Image { .. }
+                            | Tag::Link {
+                                link_type: LinkType::Autolink | LinkType::Email,
+                                ..
+                            }
+                    )
+                {
+                    skip += 1;
+                }
+            }
+            Event::End(_) if skip > 0 => {
+                skip -= 1;
+                if skip == 0 {
+                    reader.push(' ');
+                }
+            }
+            Event::Text(text) if skip == 0 => reader.push_str(&text),
+            Event::SoftBreak | Event::HardBreak | Event::Code(_) | Event::Rule if skip == 0 => {
+                reader.push(' ');
+            }
+            Event::End(TagEnd::Paragraph | TagEnd::Heading(_) | TagEnd::Item) if skip == 0 => {
+                reader.push(' ');
+            }
+            _ => {}
+        }
+    }
+    let without_urls = URL.replace_all(&reader, |captures: &Captures<'_>| {
+        let url = &captures[0];
+        let trimmed = url.trim_end_matches(|symbol| ".,!?;:)".contains(symbol));
+        url[trimmed.len()..].to_owned()
+    });
+    let plain: String = without_urls
+        .chars()
+        .filter(|symbol| !symbol.is_control() || symbol.is_whitespace())
+        .nfc()
+        .collect();
+    normalize::normalize(
+        &plain.split_whitespace().collect::<Vec<_>>().join(" "),
+        locale,
+    )
+}
+
+pub fn chunks(text: &str) -> impl Iterator<Item = &str> {
+    let mut remainder = text.trim();
+    let mut first = true;
+    std::iter::from_fn(move || {
+        if remainder.is_empty() {
+            return None;
+        }
+        let soft = if first { 42 } else { 105 };
+        let mut end = remainder.len();
+        let mut last_space = None;
+        let mut last_word_start = 0;
+        for (index, symbol) in remainder.char_indices() {
+            if index >= soft + 24 {
+                end = last_space.unwrap_or(index);
+                break;
+            }
+            if symbol.is_ascii_whitespace() {
+                let word = &remainder[last_word_start..index];
+                let sentence = word.ends_with(['.', '!', '?', '…']);
+                let clause = index >= 16 && word.ends_with([';', ':', ',', '—']);
+                if index >= soft || sentence || clause {
+                    end = index;
+                    break;
+                }
+                last_space = Some(index);
+                last_word_start = index + symbol.len_utf8();
+            }
+        }
+        let chunk = remainder[..end].trim();
+        remainder = remainder[end..].trim_start();
+        first = false;
+        Some(chunk)
+    })
+}
+
+pub struct Phones {
+    pub ids: Vec<i64>,
+    pub phoneme_count: usize,
+}
+
+pub fn phonemize(espeak: &Espeak, text: &str, locale: Locale) -> Result<Phones> {
+    let text = text.replace(normalize::NUMBER_SPACE, " ");
+    let mut ipa = String::new();
+    let mut end = 0;
+    for name in NAME.find_iter(&text) {
+        route(espeak, &text[end..name.start()], locale, &mut ipa)?;
+        append(&mut ipa, &LEXICON[&name.as_str().to_lowercase()], false);
+        end = name.end();
+    }
+    route(espeak, &text[end..], locale, &mut ipa)?;
+    let phoneme_count = ipa.chars().count();
+    let ids = encode(&ipa, locale, |from, to| {
+        if let Some(to) = to {
+            eprintln!("jack-voice: {locale:?} phoneme substitution {from} -> {to}");
+        } else {
+            eprintln!("jack-voice: {locale:?} unsupported phoneme {from:?}");
+        }
+    });
+    Ok(Phones { ids, phoneme_count })
+}
+
+fn route(espeak: &Espeak, text: &str, locale: Locale, ipa: &mut String) -> Result<()> {
+    let mut end = 0;
+    for hit in FOREIGN.captures_iter(text) {
+        let span = hit.get(0).expect("a match always has group zero");
+        let language = if hit.name("en").is_some() {
+            Locale::En
+        } else if hit.name("nb").is_some() {
+            Locale::Nb
+        } else {
+            Locale::Pt
+        };
+        let suffix = hit.name("suffix");
+        if language == locale || (suffix.is_some() && locale != Locale::Nb) {
+            continue;
+        }
+        spell(espeak, &text[end..span.start()], locale, ipa)?;
+        let words = &text[span.start()..suffix.map_or(span.end(), |m| m.start())];
+        spell(espeak, words, language, ipa)?;
+        if let Some(suffix) = suffix {
+            let phones = if suffix.as_str().eq_ignore_ascii_case("en") {
+                "ən"
+            } else {
+                "ət"
+            };
+            append(ipa, phones, true);
+        }
+        end = span.end();
+    }
+    spell(espeak, &text[end..], locale, ipa)
+}
+
+fn spell(espeak: &Espeak, text: &str, language: Locale, ipa: &mut String) -> Result<()> {
+    let text = text.trim();
+    let mut word_start = 0;
+    let mut attached = text.starts_with('-');
+    for (index, symbol) in text.char_indices() {
+        if PUNCTUATION.contains(symbol) {
+            spell_words(espeak, &text[word_start..index], language, ipa, attached)?;
+            if !ipa.is_empty() {
+                ipa.push(symbol);
+            }
+            word_start = index + symbol.len_utf8();
+            attached = false;
+        }
+    }
+    spell_words(espeak, &text[word_start..], language, ipa, attached)
+}
+
+fn spell_words(
+    espeak: &Espeak,
+    text: &str,
+    language: Locale,
+    ipa: &mut String,
+    attached: bool,
+) -> Result<()> {
+    let words = text.trim().trim_start_matches('-');
+    if !words.chars().any(char::is_alphanumeric) {
+        return Ok(());
+    }
+    let words = if language == Locale::En {
+        INITIALISM
+            .replace_all(words, |matched: &Captures<'_>| {
+                matched[0]
+                    .chars()
+                    .map(|letter| letter.to_ascii_uppercase().to_string())
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            })
+            .replace('-', " ")
+    } else {
+        words.to_owned()
+    };
+    let spoken = espeak.phonemes(&words, language)?;
+    let spoken = SWITCH_MARK.replace_all(&spoken, "");
+    let mut phones = spoken.split_whitespace().collect::<Vec<_>>().join(" ");
+    for &(from, to) in TIED_IPA {
+        phones = phones.replace(from, to);
+    }
+    if language == Locale::Nb {
+        phones = phones
+            .replace("sʂ", "ʃ")
+            .replace(['ʂ', 'x'], "ç")
+            .replace('ɹ', "r");
+    }
+    let folded: String = phones
+        .replace(['^', '-'], "")
+        .replace('g', "ɡ")
+        .nfc()
+        .collect();
+    append(ipa, &folded, attached);
+    Ok(())
+}
+
+fn append(output: &mut String, phones: &str, attached: bool) {
+    if !phones.is_empty() {
+        if !output.is_empty() && !attached {
+            output.push(' ');
+        }
+        output.push_str(phones);
+    }
+}
+
+fn encode(phones: &str, locale: Locale, mut log: impl FnMut(char, Option<char>)) -> Vec<i64> {
+    let vocab = vocabulary(locale);
+    phones
+        .chars()
+        .filter_map(|phone| {
+            if let Some(&id) = vocab.get(&phone).filter(|&&id| id != 0) {
+                return Some(id);
+            }
+            let substitute = match phone {
+                'ʉ' => Some('u'),
+                'ʂ' | 'ɕ' => Some('ç'),
+                'ʈ' => Some('t'),
+                'ɖ' => Some('d'),
+                'ɳ' => Some('n'),
+                'ɻ' | 'ɽ' => Some('ɾ'),
+                'ɝ' => Some('ɚ'),
+                _ => None,
+            }
+            .filter(|phone| vocab.contains_key(phone));
+            log(phone, substitute);
+            substitute.map(|phone| vocab[&phone])
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn strips_markup_and_omits_code_urls_and_tables() {
+        let input = concat!(
+            "**Give me a moment**, I'm reading the *contract* and the ",
+            "[summary](https://example.com) `ignore_me()`.\n\n",
+            "```text\nDo not speak the fence.\n```\n\n",
+            "| Private | Column |\n| --- | --- |\n| Hidden | Cells |\n\n",
+            "See <https://example.net>, https://example.org/path, and www.example.no.\n",
+            "15. mars."
+        );
+        let spoken = speech_ready(input, Locale::Nb);
+        assert_eq!(
+            spoken.replace(normalize::NUMBER_SPACE, " "),
+            "Give me a moment, I'm reading the contract and the summary . See , , and . femtende mars."
+        );
+    }
+
+    #[test]
+    fn routes_words_and_substitutes_lexicon_phones_for_every_voice() {
+        let espeak = Espeak::new().unwrap();
+        let english = phonemize(&espeak, "quick update", Locale::En).unwrap().ids;
+        let bokmal = phonemize(&espeak, "quick update", Locale::Nb).unwrap().ids;
+        let portuguese = phonemize(&espeak, "quick update", Locale::Pt).unwrap().ids;
+        assert_eq!(english, bokmal);
+        assert_eq!(english, portuguese);
+        for locale in [Locale::En, Locale::Nb, Locale::Pt] {
+            let actual = phonemize(&espeak, "BRUKSKONTO", locale).unwrap().ids;
+            let expected = encode("bruːkskʊntʊ", locale, |_, _| {
+                panic!("unexpected substitution")
+            });
+            assert_eq!(actual, expected);
+            assert_ne!(
+                phonemize(&espeak, "brukskontoen", locale).unwrap().ids,
+                actual
+            );
+            let mut substitutions = Vec::new();
+            assert_eq!(
+                encode("ʉʉ", locale, |from, to| substitutions.push((from, to))),
+                [vocabulary(locale)[&'u']; 2],
+            );
+            assert_eq!(substitutions, vec![('ʉ', Some('u')); 2]);
+        }
+    }
+
+    #[test]
+    fn splits_clauses_and_bounds_long_chunks_at_character_boundaries() {
+        assert_eq!(
+            chunks("Give me a moment, I'm reading the contract.").collect::<Vec<_>>(),
+            ["Give me a moment,", "I'm reading the contract."]
+        );
+        let long = "å".repeat(200);
+        let parts = chunks(&long).collect::<Vec<_>>();
+        assert!(parts[0].len() <= 66);
+        assert!(
+            parts
+                .iter()
+                .all(|part| part.len() <= 130 && !part.is_empty())
+        );
+        assert_eq!(parts.concat(), long);
+
+        let amount = speech_ready(
+            "O seguro na Gjensidige fica em torno de 11.500 coroas por ano.",
+            Locale::Pt,
+        );
+        assert!(chunks(&amount).any(|chunk| {
+            chunk
+                .replace(normalize::NUMBER_SPACE, " ")
+                .contains("onze mil e quinhentos")
+        }));
+    }
+}

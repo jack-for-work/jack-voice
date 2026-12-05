@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Canora FP32 · ingrid",
+    "locale": "nb-NO",
+    "model": {
+      "path": "canora-norwegian/onnx/model.onnx",
+      "url": "https://huggingface.co/empiriolabsai/canora-norwegian/resolve/1beb26bfd5ed3669614e02c874ac1d5209225490/onnx/model.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE",
+      "bytes": 325500111,
+      "sha256": "5cec17e523ba1c38da6a159da74313e1f3b41294dc4aa259f278aa37919e581d"
+    },
+    "voice": {
+      "path": "canora-norwegian/voices/ingrid.bin",
+      "url": "https://huggingface.co/empiriolabsai/canora-norwegian/resolve/1beb26bfd5ed3669614e02c874ac1d5209225490/voices/ingrid.bin",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE",
+      "bytes": 522240,
+      "sha256": "958604037ab55a023be954f40d11a214cad227fa52342309da9632f61eb554c5"
+    }
+  },
+  {
+    "name": "Canora FP32 · beatriz",
+    "locale": "pt-BR",
+    "model": {
+      "path": "canora-portuguese/onnx/model.onnx",
+      "url": "https://huggingface.co/empiriolabsai/canora-portuguese/resolve/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/onnx/model.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE",
+      "bytes": 325500111,
+      "sha256": "b0c55f6b4125b551159bc13b6d27a31750f670392dacf0c7e829b1a7b304d1c7"
+    },
+    "voice": {
+      "path": "canora-portuguese/voices/beatriz.bin",
+      "url": "https://huggingface.co/empiriolabsai/canora-portuguese/resolve/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/voices/beatriz.bin",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE",
+      "bytes": 522240,
+      "sha256": "2de1d337b1c2083ce6f2968f25899b87e2f3befd7c13046d47b4b1fd23c6e783"
+    }
+  },
+  {
+    "name": "Kokoro FP32 · af_heart",
+    "locale": "en",
+    "model": {
+      "path": "Kokoro-82M-v1.0-ONNX/onnx/model.onnx",
+      "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model.onnx",
+      "role": "weights",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "bytes": 325532232,
+      "sha256": "8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb"
+    },
+    "voice": {
+      "path": "Kokoro-82M-v1.0-ONNX/voices/af_heart.bin",
+      "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_heart.bin",
+      "role": "voice",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+      "bytes": 522240,
+      "sha256": "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b"
+    }
+  }
+]
