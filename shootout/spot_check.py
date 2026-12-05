@@ -2,6 +2,7 @@
 """Transcribe selected takes with the same Whisper base pin as #4869."""
 
 import argparse
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import shutil
@@ -57,23 +58,12 @@ def cases(prompt_set):
                         yield locale, Path(candidate) / locale / f"{number:02d}-routed.mp3"
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("scratch", type=Path)
-    parser.add_argument("--prompt-set", choices=("v1", "v2"), default="v1")
-    parser.add_argument("--output", type=Path)
-    parser.add_argument("--ffmpeg", type=Path, default=Path("ffmpeg"))
-    args = parser.parse_args()
-    if args.output is None:
-        filename = "transcripts.json" if args.prompt_set == "v1" else "transcripts-v2.json"
-        args.output = HERE / filename
-    samples = sample_directory(args.prompt_set)
-
-    import numpy as np
+@contextmanager
+def whisper_model(scratch):
     from faster_whisper import WhisperModel
 
     assets = json.loads((HERE / "pins" / "whisper.json").read_text())["files"]
-    model_dir = args.scratch / "models" / "whisper-base"
+    model_dir = scratch / "models" / "whisper-base"
     model_dir.mkdir(parents=True, exist_ok=True)
     for asset in assets:
         path = model_dir / asset["name"]
@@ -91,24 +81,46 @@ def main():
 
     model = WhisperModel(str(model_dir), device="cpu", cpu_threads=THREADS, compute_type="int8",
                          local_files_only=True)
+    try:
+        yield model
+    finally:
+        del model
+        for asset in assets:
+            (model_dir / asset["name"]).unlink()
+        model_dir.rmdir()
+
+
+def transcribe_file(model, ffmpeg, path, locale):
+    import numpy as np
+
+    decoded = run_command([ffmpeg, "-v", "error", "-threads", "1",
+                           "-i", path, "-f", "f32le", "-ar", "16000",
+                           "-ac", "1", "pipe:1"], capture_output=True)
+    audio = np.frombuffer(decoded.stdout, dtype="<f4")
+    segments, _ = model.transcribe(audio, language={"en": "en", "nb-NO": "no", "pt-BR": "pt"}[locale],
+                                   beam_size=1, temperature=0.0, condition_on_previous_text=False)
+    return " ".join(segment.text.strip() for segment in segments)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("scratch", type=Path)
+    parser.add_argument("--prompt-set", choices=("v1", "v2"), default="v1")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--ffmpeg", type=Path, default=Path("ffmpeg"))
+    args = parser.parse_args()
+    if args.output is None:
+        filename = "transcripts.json" if args.prompt_set == "v1" else "transcripts-v2.json"
+        args.output = HERE / filename
+    samples = sample_directory(args.prompt_set)
+
     results = []
-    for locale, path in cases(args.prompt_set):
-        decoded = run_command([args.ffmpeg, "-v", "error", "-threads", "1",
-                               "-i", samples / path, "-f", "f32le",
-                               "-ar", "16000", "-ac", "1", "pipe:1"], capture_output=True)
-        audio = np.frombuffer(decoded.stdout, dtype="<f4")
-        segments, _ = model.transcribe(audio,
-                                       language={"en": "en", "nb-NO": "no", "pt-BR": "pt"}[locale],
-                                       beam_size=1, temperature=0.0,
-                                       condition_on_previous_text=False)
-        transcript = " ".join(segment.text.strip() for segment in segments)
-        results.append({"file": path.as_posix(), "transcript": transcript})
-        print(f"{path}: {transcript}", flush=True)
+    with whisper_model(args.scratch) as model:
+        for locale, path in cases(args.prompt_set):
+            transcript = transcribe_file(model, args.ffmpeg, samples / path, locale)
+            results.append({"file": path.as_posix(), "transcript": transcript})
+            print(f"{path}: {transcript}", flush=True)
     write_json(args.output, results)
-    del model
-    for asset in assets:
-        (model_dir / asset["name"]).unlink()
-    model_dir.rmdir()
 
 
 if __name__ == "__main__":

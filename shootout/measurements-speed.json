@@ -1,0 +1,1794 @@
+{
+  "host": "cc-jack",
+  "kernel": "7.0.14-28-pve",
+  "threads": 4,
+  "host_load_average_start": [
+    3.17333984375,
+    4.00732421875,
+    3.16552734375
+  ],
+  "prompt_set": "v2",
+  "graph_speed_checks": {
+    "canora-fp32-ingrid:nb-NO": {
+      "take": "02-routed",
+      "audio_s_at_1.0": 3.725,
+      "audio_s_at_1.45": 2.375
+    },
+    "kokoro-fp32-af-heart:en": {
+      "take": "02",
+      "audio_s_at_1.0": 6.55,
+      "audio_s_at_1.45": 4.2
+    },
+    "canora-fp32-beatriz:pt-BR": {
+      "take": "02-routed",
+      "audio_s_at_1.0": 5.775,
+      "audio_s_at_1.45": 3.625
+    }
+  },
+  "configurations": [
+    {
+      "candidate": "canora-fp32-ingrid:nb-NO",
+      "speed": 1.0,
+      "median_ttfa_s": 1.635086024994962,
+      "median_rtf": 0.40706989105711594,
+      "median_audio_s": 4.325,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.3328349509974942,
+              "audio_s": 3.725,
+              "synthesis_s": 1.3328470499254763,
+              "rtf": 0.3578112885705977,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.4447453890461475,
+              "audio_s": 4.325,
+              "synthesis_s": 1.4447599219856784,
+              "rtf": 0.33404853687530134,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ˈɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.7597569890785962,
+              "audio_s": 5.875,
+              "synthesis_s": 1.9391451270785183,
+              "rtf": 0.33006725567293926,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.635086024994962,
+              "audio_s": 3.725,
+              "synthesis_s": 1.635103764012456,
+              "rtf": 0.4389540306073707,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.0064391990890726,
+              "audio_s": 4.325,
+              "synthesis_s": 2.0064531090902165,
+              "rtf": 0.46391979400929856,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ˈɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 1.1531608890509233,
+              "audio_s": 5.875,
+              "synthesis_s": 2.9392290719551966,
+              "rtf": 0.5002943101200334,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.7411367339082062,
+              "audio_s": 3.725,
+              "synthesis_s": 1.741151939961128,
+              "rtf": 0.46742333958688,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-ingrid/nb-NO/02-routed-s1.0.mp3",
+              "leading_silence_s": 0.056666666666666664,
+              "trailing_silence_s": 0.14304166666666668,
+              "peak_dbfs": -4.129604535629369,
+              "route_locales": [
+                "nb-NO",
+                "en",
+                "nb-NO"
+              ],
+              "transcript": "Kondesene maj en quick update for mötet."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.744098978000693,
+              "audio_s": 4.325,
+              "synthesis_s": 1.7441171780228615,
+              "rtf": 0.4032640874041298,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ˈɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars.",
+              "file": "canora-fp32-ingrid/nb-NO/05-s1.0.mp3",
+              "leading_silence_s": 0.07654166666666666,
+              "trailing_silence_s": 0.16804166666666667,
+              "peak_dbfs": -2.9447490754466354,
+              "transcript": "Fakturen fra Ellesjøp for faller 15 mars."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.9165729109663516,
+              "audio_s": 5.875,
+              "synthesis_s": 2.391535609960556,
+              "rtf": 0.40706989105711594,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-ingrid/nb-NO/08-routed-s1.0.mp3",
+              "leading_silence_s": 0.056625,
+              "trailing_silence_s": 0.14304166666666668,
+              "peak_dbfs": -3.5048770983939144,
+              "route_locales": [
+                "nb-NO",
+                "en",
+                "nb-NO"
+              ],
+              "transcript": "Reporten er klare. Jeg har lagt en ene peuge i dokumentes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "canora-fp32-ingrid:nb-NO",
+      "speed": 1.15,
+      "median_ttfa_s": 1.120072240009904,
+      "median_rtf": 0.32705122421388155,
+      "median_audio_s": 3.7,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.0960780689492822,
+              "audio_s": 3.3,
+              "synthesis_s": 1.0960943419486284,
+              "rtf": 0.3321498005904935,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.1955806809710339,
+              "audio_s": 3.7,
+              "synthesis_s": 1.1955936229787767,
+              "rtf": 0.3231334116158856,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ˈɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.6514326559845358,
+              "audio_s": 5.2,
+              "synthesis_s": 1.6651301060337573,
+              "rtf": 0.32021732808341485,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.120072240009904,
+              "audio_s": 3.3,
+              "synthesis_s": 1.120085848029703,
+              "rtf": 0.33941995394839486,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.1839729539351538,
+              "audio_s": 3.7,
+              "synthesis_s": 1.1839890639530495,
+              "rtf": 0.319997044311635,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ˈɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.6756392269162461,
+              "audio_s": 5.2,
+              "synthesis_s": 1.7006663659121841,
+              "rtf": 0.32705122421388155,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.493252236978151,
+              "audio_s": 3.3,
+              "synthesis_s": 1.4932690110290423,
+              "rtf": 0.45250576091789163,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-ingrid/nb-NO/02-routed-s1.15.mp3",
+              "leading_silence_s": 0.03183333333333333,
+              "trailing_silence_s": 0.14304166666666668,
+              "peak_dbfs": -4.328882370181617,
+              "route_locales": [
+                "nb-NO",
+                "en",
+                "nb-NO"
+              ],
+              "transcript": "Kondesene, mai en quick update for møter."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.5657472260063514,
+              "audio_s": 3.7,
+              "synthesis_s": 1.5657761400798336,
+              "rtf": 0.42318274056211713,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ˈɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars.",
+              "file": "canora-fp32-ingrid/nb-NO/05-s1.15.mp3",
+              "leading_silence_s": 0.06525,
+              "trailing_silence_s": 0.16804166666666667,
+              "peak_dbfs": -3.0093534665491273,
+              "transcript": "Fakturen fra Elshöp for faller 15. mars."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.9372432919917628,
+              "audio_s": 5.2,
+              "synthesis_s": 2.233499706024304,
+              "rtf": 0.42951917423544306,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-ingrid/nb-NO/08-routed-s1.15.mp3",
+              "leading_silence_s": 0.03166666666666667,
+              "trailing_silence_s": 0.11808333333333333,
+              "peak_dbfs": -3.5354871441303097,
+              "route_locales": [
+                "nb-NO",
+                "en",
+                "nb-NO"
+              ],
+              "transcript": "Reporten er klare. Jeg har lagt en ene peuge i dokumentet."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "canora-fp32-ingrid:nb-NO",
+      "speed": 1.3,
+      "median_ttfa_s": 1.1787537819473073,
+      "median_rtf": 0.4562212463437778,
+      "median_audio_s": 3.3,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 0.9698123029666021,
+              "audio_s": 3.025,
+              "synthesis_s": 0.9698251369409263,
+              "rtf": 0.32060335105485166,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.0588548940140754,
+              "audio_s": 3.3,
+              "synthesis_s": 1.058868682011962,
+              "rtf": 0.32086929757938243,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ˈɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.59768459899351,
+              "audio_s": 4.575,
+              "synthesis_s": 1.5914293410023674,
+              "rtf": 0.3478534078693699,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.1787537819473073,
+              "audio_s": 3.025,
+              "synthesis_s": 1.1787698490079492,
+              "rtf": 0.38967598314312374,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.1164768430171534,
+              "audio_s": 3.3,
+              "synthesis_s": 2.116493750945665,
+              "rtf": 0.6413617427108076,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ˈɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.9036792758852243,
+              "audio_s": 4.575,
+              "synthesis_s": 2.210518481908366,
+              "rtf": 0.4831734386684953,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.5854257569881156,
+              "audio_s": 3.025,
+              "synthesis_s": 1.5854494909290224,
+              "rtf": 0.5241155341914124,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-ingrid/nb-NO/02-routed-s1.3.mp3",
+              "leading_silence_s": 0.03170833333333333,
+              "trailing_silence_s": 0.143,
+              "peak_dbfs": -4.424525519662647,
+              "route_locales": [
+                "nb-NO",
+                "en",
+                "nb-NO"
+              ],
+              "transcript": "Kondesene, May and Quick Update for Møder."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.4815475139766932,
+              "audio_s": 3.3,
+              "synthesis_s": 1.4815651759272441,
+              "rtf": 0.448959144220377,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ˈɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars.",
+              "file": "canora-fp32-ingrid/nb-NO/05-s1.3.mp3",
+              "leading_silence_s": 0.04541666666666667,
+              "trailing_silence_s": 0.14304166666666668,
+              "peak_dbfs": -3.013102555712161,
+              "transcript": "Fakturen fra Elkjøp for faller 15. mars."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.7824285869719461,
+              "audio_s": 4.575,
+              "synthesis_s": 2.0872122020227835,
+              "rtf": 0.4562212463437778,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-ingrid/nb-NO/08-routed-s1.3.mp3",
+              "leading_silence_s": 0.029791666666666668,
+              "trailing_silence_s": 0.11808333333333333,
+              "peak_dbfs": -3.463704162486118,
+              "route_locales": [
+                "nb-NO",
+                "en",
+                "nb-NO"
+              ],
+              "transcript": "Repoten er klare. Jeg har lagt en enn enn peuge i dokumentet."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "canora-fp32-ingrid:nb-NO",
+      "speed": 1.45,
+      "median_ttfa_s": 0.9811270809732378,
+      "median_rtf": 0.45111413962047575,
+      "median_audio_s": 2.725,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 0.8240233100950718,
+              "audio_s": 2.375,
+              "synthesis_s": 0.824036851990968,
+              "rtf": 0.3469628850488286,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 0.9346329009858891,
+              "audio_s": 2.725,
+              "synthesis_s": 0.9346456839703023,
+              "rtf": 0.3429892418239642,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ˈɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.49705184798222035,
+              "audio_s": 3.925,
+              "synthesis_s": 1.2953528929501772,
+              "rtf": 0.3300262147643764,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.12190404208377,
+              "audio_s": 2.375,
+              "synthesis_s": 1.1219168100506067,
+              "rtf": 0.472386025284466,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.2568646150175482,
+              "audio_s": 2.725,
+              "synthesis_s": 1.2568792949896306,
+              "rtf": 0.46124010825307543,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ˈɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.6387820589588955,
+              "audio_s": 3.925,
+              "synthesis_s": 1.6724046119488776,
+              "rtf": 0.42609034699334464,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 0.9811270809732378,
+              "audio_s": 2.375,
+              "synthesis_s": 0.9811455239541829,
+              "rtf": 0.41311390482281385,
+              "phonemes": [
+                "kan dɨː sˈɛnna meːɡ eːn kwˈɪk ˈʌpdAt fˈøːr mˈøːtət?"
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-ingrid/nb-NO/02-routed-s1.45.mp3",
+              "leading_silence_s": 0.026583333333333334,
+              "trailing_silence_s": 0.11804166666666667,
+              "peak_dbfs": -4.797243888843136,
+              "route_locales": [
+                "nb-NO",
+                "en",
+                "nb-NO"
+              ],
+              "transcript": "Kondesene meg en quick update for å møte."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.2457791490014642,
+              "audio_s": 2.725,
+              "synthesis_s": 1.2457932659890503,
+              "rtf": 0.45717184072992667,
+              "phonemes": [
+                "fˈɑktɨːrˌaːn frɑ ˈɛlçøːp fˈɔrfɑllər fˈɛmtɛnna mˈɑʃ."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "Fakturaen fra Elkjøp forfaller femtende mars.",
+              "file": "canora-fp32-ingrid/nb-NO/05-s1.45.mp3",
+              "leading_silence_s": 0.03166666666666667,
+              "trailing_silence_s": 0.143,
+              "peak_dbfs": -4.786198992191514,
+              "transcript": "Faktoren fra Elisjøp for faller femtene mars."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 0.7133192720357329,
+              "audio_s": 3.925,
+              "synthesis_s": 1.7706229980103672,
+              "rtf": 0.45111413962047575,
+              "phonemes": [
+                "rˈɑpːʊrtən ˌɛːr klˈar.",
+                "jˌɛːɪ har lˈɑɡt eːn wˈʌn pˈAʤɚ iː dˈuːkɨːmˌɛntət."
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-ingrid/nb-NO/08-routed-s1.45.mp3",
+              "leading_silence_s": 0.015291666666666667,
+              "trailing_silence_s": 0.11804166666666667,
+              "peak_dbfs": -3.6114831636122653,
+              "route_locales": [
+                "nb-NO",
+                "en",
+                "nb-NO"
+              ],
+              "transcript": "Repoten er klart. Jeg har lagt den 1 pegje i dokumentet."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "kokoro-fp32-af-heart:en",
+      "speed": 1.0,
+      "median_ttfa_s": 2.039287508931011,
+      "median_rtf": 0.4506782689311886,
+      "median_audio_s": 4.525,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02",
+              "ttfa_s": 3.045466425945051,
+              "audio_s": 6.55,
+              "synthesis_s": 3.045483739930205,
+              "rtf": 0.4649593496076649,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt ʤˈiːʤˈɛnsɪdˌIʤ wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kɹˈOnɚɹ ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.6991158300079405,
+              "audio_s": 3.85,
+              "synthesis_s": 1.6991433979710564,
+              "rtf": 0.4413359475249497,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tʊ ˈɪŋɡɹɪd?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "07",
+              "ttfa_s": 2.039287508931011,
+              "audio_s": 4.525,
+              "synthesis_s": 2.0393191669136286,
+              "rtf": 0.4506782689311886,
+              "phonemes": [
+                "I mˈuːvd tˈuː θˈWzənd kɹˈOnɚ fɹʌm bɹʌkskˈɔntO tə ðə sˈAvɪŋz ɐkˈWnt."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02",
+              "ttfa_s": 2.948550362023525,
+              "audio_s": 6.55,
+              "synthesis_s": 2.9485638480400667,
+              "rtf": 0.45016241954810177,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt ʤˈiːʤˈɛnsɪdˌIʤ wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kɹˈOnɚɹ ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.7576084070606157,
+              "audio_s": 3.85,
+              "synthesis_s": 1.7576234210282564,
+              "rtf": 0.45652556390344323,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tʊ ˈɪŋɡɹɪd?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "07",
+              "ttfa_s": 2.129239463014528,
+              "audio_s": 4.525,
+              "synthesis_s": 2.1292524830205366,
+              "rtf": 0.4705530349216655,
+              "phonemes": [
+                "I mˈuːvd tˈuː θˈWzənd kɹˈOnɚ fɹʌm bɹʌkskˈɔntO tə ðə sˈAvɪŋz ɐkˈWnt."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02",
+              "ttfa_s": 3.0295162410475314,
+              "audio_s": 6.55,
+              "synthesis_s": 3.029531929991208,
+              "rtf": 0.4625239587772837,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt ʤˈiːʤˈɛnsɪdˌIʤ wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kɹˈOnɚɹ ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "file": "kokoro-fp32-af-heart/en/02-s1.0.mp3",
+              "leading_silence_s": 0.331375,
+              "trailing_silence_s": 0.5134166666666666,
+              "peak_dbfs": -7.4168919248994705,
+              "transcript": "Your car insurance at G Gensideide would cost around 11,500 a year."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.71996754698921,
+              "audio_s": 3.85,
+              "synthesis_s": 1.7199834659695625,
+              "rtf": 0.44674895219988636,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tʊ ˈɪŋɡɹɪd?"
+              ],
+              "out_of_vocab": [],
+              "file": "kokoro-fp32-af-heart/en/05-s1.0.mp3",
+              "leading_silence_s": 0.2981666666666667,
+              "trailing_silence_s": 0.4884583333333333,
+              "peak_dbfs": -5.222388441887413,
+              "transcript": "Should I send the summary to the whole team or just to Ingrid?"
+            },
+            {
+              "take": "07",
+              "ttfa_s": 2.009812058066018,
+              "audio_s": 4.525,
+              "synthesis_s": 2.009827235015109,
+              "rtf": 0.4441607149204661,
+              "phonemes": [
+                "I mˈuːvd tˈuː θˈWzənd kɹˈOnɚ fɹʌm bɹʌkskˈɔntO tə ðə sˈAvɪŋz ɐkˈWnt."
+              ],
+              "out_of_vocab": [],
+              "file": "kokoro-fp32-af-heart/en/07-s1.0.mp3",
+              "leading_silence_s": 0.323,
+              "trailing_silence_s": 0.44945833333333335,
+              "peak_dbfs": -3.1062224276428596,
+              "transcript": "It moved 2000 Corona from Bruxquanto to the savings account."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "kokoro-fp32-af-heart:en",
+      "speed": 1.15,
+      "median_ttfa_s": 1.8998289169976488,
+      "median_rtf": 0.46247222097363416,
+      "median_audio_s": 4.1,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02",
+              "ttfa_s": 3.3400360189843923,
+              "audio_s": 6.025,
+              "synthesis_s": 3.340049449005164,
+              "rtf": 0.5543650537767907,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt ʤˈiːʤˈɛnsɪdˌIʤ wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kɹˈOnɚɹ ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.565496462979354,
+              "audio_s": 3.55,
+              "synthesis_s": 1.5655077709816396,
+              "rtf": 0.4409881045018703,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tʊ ˈɪŋɡɹɪd?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "07",
+              "ttfa_s": 1.8961242119548842,
+              "audio_s": 4.1,
+              "synthesis_s": 1.8961361059919,
+              "rtf": 0.46247222097363416,
+              "phonemes": [
+                "I mˈuːvd tˈuː θˈWzənd kɹˈOnɚ fɹʌm bɹʌkskˈɔntO tə ðə sˈAvɪŋz ɐkˈWnt."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02",
+              "ttfa_s": 2.7056252440670505,
+              "audio_s": 6.025,
+              "synthesis_s": 2.7056379860732704,
+              "rtf": 0.44906854540635194,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt ʤˈiːʤˈɛnsɪdˌIʤ wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kɹˈOnɚɹ ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.9516312329797074,
+              "audio_s": 3.55,
+              "synthesis_s": 1.9516454519471154,
+              "rtf": 0.549759282238624,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tʊ ˈɪŋɡɹɪd?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "07",
+              "ttfa_s": 1.8091550809331238,
+              "audio_s": 4.1,
+              "synthesis_s": 1.8091688660206273,
+              "rtf": 0.44126069902942133,
+              "phonemes": [
+                "I mˈuːvd tˈuː θˈWzənd kɹˈOnɚ fɹʌm bɹʌkskˈɔntO tə ðə sˈAvɪŋz ɐkˈWnt."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02",
+              "ttfa_s": 2.662345900083892,
+              "audio_s": 6.025,
+              "synthesis_s": 2.6623606260400265,
+              "rtf": 0.44188558108548154,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt ʤˈiːʤˈɛnsɪdˌIʤ wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kɹˈOnɚɹ ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "file": "kokoro-fp32-af-heart/en/02-s1.15.mp3",
+              "leading_silence_s": 0.297625,
+              "trailing_silence_s": 0.44458333333333333,
+              "peak_dbfs": -6.982172859524399,
+              "transcript": "Your car insurance at G Gensideide would cost around 11,500 a year."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.714300574036315,
+              "audio_s": 3.55,
+              "synthesis_s": 1.7143149070907384,
+              "rtf": 0.48290560763119394,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tʊ ˈɪŋɡɹɪd?"
+              ],
+              "out_of_vocab": [],
+              "file": "kokoro-fp32-af-heart/en/05-s1.15.mp3",
+              "leading_silence_s": 0.266125,
+              "trailing_silence_s": 0.4195833333333333,
+              "peak_dbfs": -5.043380413261928,
+              "transcript": "Should I send the summary to the whole team or just to Ingrid?"
+            },
+            {
+              "take": "07",
+              "ttfa_s": 1.8998289169976488,
+              "audio_s": 4.1,
+              "synthesis_s": 1.8998451810330153,
+              "rtf": 0.4633768734226867,
+              "phonemes": [
+                "I mˈuːvd tˈuː θˈWzənd kɹˈOnɚ fɹʌm bɹʌkskˈɔntO tə ðə sˈAvɪŋz ɐkˈWnt."
+              ],
+              "out_of_vocab": [],
+              "file": "kokoro-fp32-af-heart/en/07-s1.15.mp3",
+              "leading_silence_s": 0.29420833333333335,
+              "trailing_silence_s": 0.48770833333333335,
+              "peak_dbfs": -3.804844909535974,
+              "transcript": "moved 2000 Corona from Brux, Ganto to the savings account."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "kokoro-fp32-af-heart:en",
+      "speed": 1.3,
+      "median_ttfa_s": 1.7386967859929428,
+      "median_rtf": 0.45623099515777105,
+      "median_audio_s": 3.725,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02",
+              "ttfa_s": 2.3025313830003142,
+              "audio_s": 5.125,
+              "synthesis_s": 2.3025452580768615,
+              "rtf": 0.4492771235271925,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt ʤˈiːʤˈɛnsɪdˌIʤ wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kɹˈOnɚɹ ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.5199309720192105,
+              "audio_s": 3.25,
+              "synthesis_s": 1.5199455490801483,
+              "rtf": 0.46767555356312257,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tʊ ˈɪŋɡɹɪd?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "07",
+              "ttfa_s": 1.693422909011133,
+              "audio_s": 3.725,
+              "synthesis_s": 1.6934383200714365,
+              "rtf": 0.4546143141131373,
+              "phonemes": [
+                "I mˈuːvd tˈuː θˈWzənd kɹˈOnɚ fɹʌm bɹʌkskˈɔntO tə ðə sˈAvɪŋz ɐkˈWnt."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02",
+              "ttfa_s": 2.3509851989801973,
+              "audio_s": 5.125,
+              "synthesis_s": 2.3509997979272157,
+              "rtf": 0.4587316678882372,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt ʤˈiːʤˈɛnsɪdˌIʤ wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kɹˈOnɚɹ ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.8766822889447212,
+              "audio_s": 3.25,
+              "synthesis_s": 1.8766967059345916,
+              "rtf": 0.5774451402875667,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tʊ ˈɪŋɡɹɪd?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "07",
+              "ttfa_s": 1.8206624609883875,
+              "audio_s": 3.725,
+              "synthesis_s": 1.8206751480465755,
+              "rtf": 0.488771851824584,
+              "phonemes": [
+                "I mˈuːvd tˈuː θˈWzənd kɹˈOnɚ fɹʌm bɹʌkskˈɔntO tə ðə sˈAvɪŋz ɐkˈWnt."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02",
+              "ttfa_s": 2.2092678849585354,
+              "audio_s": 5.125,
+              "synthesis_s": 2.209286274970509,
+              "rtf": 0.4310802487747335,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt ʤˈiːʤˈɛnsɪdˌIʤ wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kɹˈOnɚɹ ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "file": "kokoro-fp32-af-heart/en/02-s1.3.mp3",
+              "leading_silence_s": 0.27270833333333333,
+              "trailing_silence_s": 0.382125,
+              "peak_dbfs": -7.35052791958223,
+              "transcript": "Your car insurance at G Gensideide would cost around 11,500 cronor a year."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.7386967859929428,
+              "audio_s": 3.25,
+              "synthesis_s": 1.738711676094681,
+              "rtf": 0.5349882080291326,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tʊ ˈɪŋɡɹɪd?"
+              ],
+              "out_of_vocab": [],
+              "file": "kokoro-fp32-af-heart/en/05-s1.3.mp3",
+              "leading_silence_s": 0.23833333333333334,
+              "trailing_silence_s": 0.38216666666666665,
+              "peak_dbfs": -5.466124245172703,
+              "transcript": "Should I send the summary to the whole team or just to Ingrid?"
+            },
+            {
+              "take": "07",
+              "ttfa_s": 1.6994449410121888,
+              "audio_s": 3.725,
+              "synthesis_s": 1.6994604569626972,
+              "rtf": 0.45623099515777105,
+              "phonemes": [
+                "I mˈuːvd tˈuː θˈWzənd kɹˈOnɚ fɹʌm bɹʌkskˈɔntO tə ðə sˈAvɪŋz ɐkˈWnt."
+              ],
+              "out_of_vocab": [],
+              "file": "kokoro-fp32-af-heart/en/07-s1.3.mp3",
+              "leading_silence_s": 0.28220833333333334,
+              "trailing_silence_s": 0.46095833333333336,
+              "peak_dbfs": -2.921712523569646,
+              "transcript": "moved 2000 Corona from Brux-Gonto to the savings account."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "kokoro-fp32-af-heart:en",
+      "speed": 1.45,
+      "median_ttfa_s": 1.4172328499844298,
+      "median_rtf": 0.4751688362327668,
+      "median_audio_s": 3.025,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02",
+              "ttfa_s": 2.09072305704467,
+              "audio_s": 4.2,
+              "synthesis_s": 2.090738715021871,
+              "rtf": 0.49779493214806453,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt ʤˈiːʤˈɛnsɪdˌIʤ wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kɹˈOnɚɹ ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.2591814880724996,
+              "audio_s": 2.65,
+              "synthesis_s": 1.259197416016832,
+              "rtf": 0.4751688362327668,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tʊ ˈɪŋɡɹɪd?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "07",
+              "ttfa_s": 1.4015295169083402,
+              "audio_s": 3.025,
+              "synthesis_s": 1.4015424619428813,
+              "rtf": 0.46331982212987816,
+              "phonemes": [
+                "I mˈuːvd tˈuː θˈWzənd kɹˈOnɚ fɹʌm bɹʌkskˈɔntO tə ðə sˈAvɪŋz ɐkˈWnt."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02",
+              "ttfa_s": 2.058772939024493,
+              "audio_s": 4.2,
+              "synthesis_s": 2.058785896981135,
+              "rtf": 0.49018711832884165,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt ʤˈiːʤˈɛnsɪdˌIʤ wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kɹˈOnɚɹ ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.1795150330290198,
+              "audio_s": 2.65,
+              "synthesis_s": 1.179527787026018,
+              "rtf": 0.44510482529283696,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tʊ ˈɪŋɡɹɪd?"
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "07",
+              "ttfa_s": 1.4172328499844298,
+              "audio_s": 3.025,
+              "synthesis_s": 1.4172504850430414,
+              "rtf": 0.46851255703902195,
+              "phonemes": [
+                "I mˈuːvd tˈuː θˈWzənd kɹˈOnɚ fɹʌm bɹʌkskˈɔntO tə ðə sˈAvɪŋz ɐkˈWnt."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02",
+              "ttfa_s": 2.02732166799251,
+              "audio_s": 4.2,
+              "synthesis_s": 2.0273352520307526,
+              "rtf": 0.48269886953113156,
+              "phonemes": [
+                "jʊɹ kˈɑːɹ ɪnʃˈʊɹɹəns æt ʤˈiːʤˈɛnsɪdˌIʤ wʊd kˈɔst ɚɹˈWnd ɪlˈɛvən θˈWzənd fˈIvhˈʌndɹɪd kɹˈOnɚɹ ɐ jˈɪɹ."
+              ],
+              "out_of_vocab": [],
+              "file": "kokoro-fp32-af-heart/en/02-s1.45.mp3",
+              "leading_silence_s": 0.25054166666666666,
+              "trailing_silence_s": 0.357125,
+              "peak_dbfs": -6.648159553381562,
+              "transcript": "Your car insurance at G Gensideide would cost around 11,500 coronary year."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.2221447980264202,
+              "audio_s": 2.65,
+              "synthesis_s": 1.222156572039239,
+              "rtf": 0.46119115926009024,
+              "phonemes": [
+                "ʃˌʊd I sˈɛnd ðə sˈʌmɚɹi tə ðə hˈOl tˈiːm, ɔːɹ ʤˈʌst tʊ ˈɪŋɡɹɪd?"
+              ],
+              "out_of_vocab": [],
+              "file": "kokoro-fp32-af-heart/en/05-s1.45.mp3",
+              "leading_silence_s": 0.22575,
+              "trailing_silence_s": 0.3494583333333333,
+              "peak_dbfs": -5.209341121276272,
+              "transcript": "Should he send the summary to the whole team or just ingrid?"
+            },
+            {
+              "take": "07",
+              "ttfa_s": 1.666673841071315,
+              "audio_s": 3.025,
+              "synthesis_s": 1.6666876031085849,
+              "rtf": 0.5509711084656479,
+              "phonemes": [
+                "I mˈuːvd tˈuː θˈWzənd kɹˈOnɚ fɹʌm bɹʌkskˈɔntO tə ðə sˈAvɪŋz ɐkˈWnt."
+              ],
+              "out_of_vocab": [],
+              "file": "kokoro-fp32-af-heart/en/07-s1.45.mp3",
+              "leading_silence_s": 0.27058333333333334,
+              "trailing_silence_s": 0.412625,
+              "peak_dbfs": -5.076605168235649,
+              "transcript": "Move 2000 Corona from Berks Gonto to the Sains account."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "canora-fp32-beatriz:pt-BR",
+      "speed": 1.0,
+      "median_ttfa_s": 2.6241016020067036,
+      "median_rtf": 0.4133971084931255,
+      "median_audio_s": 5.775,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.260841081966646,
+              "audio_s": 5.775,
+              "synthesis_s": 2.2608565780101344,
+              "rtf": 0.3914903165385514,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jˈɛnsiːdˌiːɡa fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.359937272965908,
+              "audio_s": 5.65,
+              "synthesis_s": 2.3599653219571337,
+              "rtf": 0.4176929773375458,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 2.8398028750671074,
+              "audio_s": 7.025,
+              "synthesis_s": 2.8398383141029626,
+              "rtf": 0.4042474468473968,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.681787878042087,
+              "audio_s": 5.775,
+              "synthesis_s": 2.6818015789613128,
+              "rtf": 0.4643812257941667,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jˈɛnsiːdˌiːɡa fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.3356803169008344,
+              "audio_s": 5.65,
+              "synthesis_s": 2.3356936629861593,
+              "rtf": 0.4133971084931255,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 2.826267465017736,
+              "audio_s": 7.025,
+              "synthesis_s": 2.8262902859132737,
+              "rtf": 0.40231890190936276,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.3551456229761243,
+              "audio_s": 5.775,
+              "synthesis_s": 2.355159469996579,
+              "rtf": 0.40781982164442926,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jˈɛnsiːdˌiːɡa fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-beatriz/pt-BR/02-routed-s1.0.mp3",
+              "leading_silence_s": 0.08995833333333333,
+              "trailing_silence_s": 0.4023333333333333,
+              "peak_dbfs": -2.122850220154805,
+              "route_locales": [
+                "pt-BR",
+                "nb-NO",
+                "pt-BR"
+              ],
+              "transcript": "O seguro na Yens Diga fica em torno de 11.500 coroas por ano."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.6241016020067036,
+              "audio_s": 5.65,
+              "synthesis_s": 2.624127491028048,
+              "rtf": 0.46444734354478723,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete.",
+              "file": "canora-fp32-beatriz/pt-BR/05-s1.0.mp3",
+              "leading_silence_s": 0.08991666666666667,
+              "trailing_silence_s": 0.36670833333333336,
+              "peak_dbfs": -2.863281232288826,
+              "transcript": "O voo chega no galão a 6,40 e a locadora abre a 7."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 3.7957146459957585,
+              "audio_s": 7.025,
+              "synthesis_s": 3.795732815982774,
+              "rtf": 0.5403178385740603,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-beatriz/pt-BR/08-routed-s1.0.mp3",
+              "leading_silence_s": 0.09533333333333334,
+              "trailing_silence_s": 0.379375,
+              "peak_dbfs": -1.1892739178479717,
+              "route_locales": [
+                "pt-BR"
+              ],
+              "transcript": "O aluguel do carro fica em R$2.450 por mês, conegura incluso."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "canora-fp32-beatriz:pt-BR",
+      "speed": 1.15,
+      "median_ttfa_s": 2.441745451069437,
+      "median_rtf": 0.43170923135211,
+      "median_audio_s": 5.425,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.5690756109543145,
+              "audio_s": 5.425,
+              "synthesis_s": 2.5690927939722314,
+              "rtf": 0.4735654919764482,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jˈɛnsiːdˌiːɡa fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.0550909070298076,
+              "audio_s": 5.075,
+              "synthesis_s": 2.0551059460267425,
+              "rtf": 0.404946984438767,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 2.7952995649538934,
+              "audio_s": 6.475,
+              "synthesis_s": 2.795317273004912,
+              "rtf": 0.43170923135211,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.296257938956842,
+              "audio_s": 5.425,
+              "synthesis_s": 2.296274492982775,
+              "rtf": 0.42327640423645624,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jˈɛnsiːdˌiːɡa fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.1966537069529295,
+              "audio_s": 5.075,
+              "synthesis_s": 2.1966706858947873,
+              "rtf": 0.43284151446202707,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 2.8389362359885126,
+              "audio_s": 6.475,
+              "synthesis_s": 2.8389560650102794,
+              "rtf": 0.4384488131290007,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.441745451069437,
+              "audio_s": 5.425,
+              "synthesis_s": 2.441775333019905,
+              "rtf": 0.450096835579706,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jˈɛnsiːdˌiːɡa fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-beatriz/pt-BR/02-routed-s1.15.mp3",
+              "leading_silence_s": 0.08995833333333333,
+              "trailing_silence_s": 0.38445833333333335,
+              "peak_dbfs": -1.9492740854666772,
+              "route_locales": [
+                "pt-BR",
+                "nb-NO",
+                "pt-BR"
+              ],
+              "transcript": "O seguro na Yens se diga fica em torno de 11.500 coroas por ano."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 2.024937603971921,
+              "audio_s": 5.075,
+              "synthesis_s": 2.0249671809142455,
+              "rtf": 0.39900831151019617,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete.",
+              "file": "canora-fp32-beatriz/pt-BR/05-s1.15.mp3",
+              "leading_silence_s": 0.09666666666666666,
+              "trailing_silence_s": 0.31345833333333334,
+              "peak_dbfs": -2.9768044913457663,
+              "transcript": "O voo chega no galão a 6,40 e a locadora abre a 7."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 2.696493014926091,
+              "audio_s": 6.475,
+              "synthesis_s": 2.6965073168976232,
+              "rtf": 0.41644900647067545,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-beatriz/pt-BR/08-routed-s1.15.mp3",
+              "leading_silence_s": 0.10675,
+              "trailing_silence_s": 0.34791666666666665,
+              "peak_dbfs": -1.115420558959501,
+              "route_locales": [
+                "pt-BR"
+              ],
+              "transcript": "O aluguel do carro fica em R$2.450 por mês, com segura incluso."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "canora-fp32-beatriz:pt-BR",
+      "speed": 1.3,
+      "median_ttfa_s": 2.054372436949052,
+      "median_rtf": 0.4192630236740319,
+      "median_audio_s": 4.9,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.201495287939906,
+              "audio_s": 4.9,
+              "synthesis_s": 2.201509300037287,
+              "rtf": 0.4492876122525076,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jˈɛnsiːdˌiːɡa fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.7987277889624238,
+              "audio_s": 4.375,
+              "synthesis_s": 1.7987436710391194,
+              "rtf": 0.4111414105232273,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 2.4587498020846397,
+              "audio_s": 5.7,
+              "synthesis_s": 2.4587623280240223,
+              "rtf": 0.431361811934039,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.054372436949052,
+              "audio_s": 4.9,
+              "synthesis_s": 2.0543888160027564,
+              "rtf": 0.4192630236740319,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jˈɛnsiːdˌiːɡa fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.9088960649678484,
+              "audio_s": 4.375,
+              "synthesis_s": 1.9089091359637678,
+              "rtf": 0.4363220882202898,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 2.3844659130554646,
+              "audio_s": 5.7,
+              "synthesis_s": 2.384482347057201,
+              "rtf": 0.4183302363258247,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 2.041660954011604,
+              "audio_s": 4.9,
+              "synthesis_s": 2.0416741670342162,
+              "rtf": 0.41666819735392163,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jˈɛnsiːdˌiːɡa fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-beatriz/pt-BR/02-routed-s1.3.mp3",
+              "leading_silence_s": 0.09658333333333333,
+              "trailing_silence_s": 0.32108333333333333,
+              "peak_dbfs": -2.262395176561039,
+              "route_locales": [
+                "pt-BR",
+                "nb-NO",
+                "pt-BR"
+              ],
+              "transcript": "O seguro na Yens Dega fica em torno de 11.500 corôs por ano."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.8067697490332648,
+              "audio_s": 4.375,
+              "synthesis_s": 1.8067861669696867,
+              "rtf": 0.41297969530735695,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete.",
+              "file": "canora-fp32-beatriz/pt-BR/05-s1.3.mp3",
+              "leading_silence_s": 0.156875,
+              "trailing_silence_s": 0.2931666666666667,
+              "peak_dbfs": -3.054826481007989,
+              "transcript": "O voo chega no galão a 6,40 e a locadora abre a 7."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 2.6235278570093215,
+              "audio_s": 5.7,
+              "synthesis_s": 2.623546637943946,
+              "rtf": 0.4602713399901659,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-beatriz/pt-BR/08-routed-s1.3.mp3",
+              "leading_silence_s": 0.155,
+              "trailing_silence_s": 0.3283333333333333,
+              "peak_dbfs": -0.9769839732567315,
+              "route_locales": [
+                "pt-BR"
+              ],
+              "transcript": "O aluguel do carro fica em R$2.450 por mês, com seguro incluso."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "canora-fp32-beatriz:pt-BR",
+      "speed": 1.45,
+      "median_ttfa_s": 1.615674895932898,
+      "median_rtf": 0.42068711137244713,
+      "median_audio_s": 3.775,
+      "runs": [
+        {
+          "run": 1,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.615674895932898,
+              "audio_s": 3.625,
+              "synthesis_s": 1.6156911839498207,
+              "rtf": 0.44570791281374367,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jˈɛnsiːdˌiːɡa fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.586996837053448,
+              "audio_s": 3.775,
+              "synthesis_s": 1.5870104240020737,
+              "rtf": 0.4204001123184301,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 2.02286650496535,
+              "audio_s": 4.525,
+              "synthesis_s": 2.022881538956426,
+              "rtf": 0.4470456439682709,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 2,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.4800898630637676,
+              "audio_s": 3.625,
+              "synthesis_s": 1.4801037410506979,
+              "rtf": 0.40830448028984767,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jˈɛnsiːdˌiːɡa fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": []
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.4592074069660157,
+              "audio_s": 3.775,
+              "synthesis_s": 1.459224740974605,
+              "rtf": 0.38654960025817353,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 1.9077536140102893,
+              "audio_s": 4.525,
+              "synthesis_s": 1.9077674259897321,
+              "rtf": 0.421606060992206,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": []
+            }
+          ]
+        },
+        {
+          "run": 3,
+          "takes": [
+            {
+              "take": "02-routed",
+              "ttfa_s": 1.6637581570539623,
+              "audio_s": 3.625,
+              "synthesis_s": 1.6637749810470268,
+              "rtf": 0.45897240856469707,
+              "phonemes": [
+                "ʊ sˌeɡˈuɾʊ na jˈɛnsiːdˌiːɡa fˈikæ ˈAŋ tˈoɾənʊ ʤj ˈoŋzy mˈiʊ i kˌiɲˈAŋtæs kˌoɾˈoæs poɾ ˈɐ̃nʊ."
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-beatriz/pt-BR/02-routed-s1.45.mp3",
+              "leading_silence_s": 0.14441666666666667,
+              "trailing_silence_s": 0.294625,
+              "peak_dbfs": -3.193840144270774,
+              "route_locales": [
+                "pt-BR",
+                "nb-NO",
+                "pt-BR"
+              ],
+              "transcript": "O segurna é a cedigrafica em torno de 11.000 e quem as coroço prano."
+            },
+            {
+              "take": "05",
+              "ttfa_s": 1.5623724500183016,
+              "audio_s": 3.775,
+              "synthesis_s": 1.5623855140293017,
+              "rtf": 0.4138769573587554,
+              "phonemes": [
+                "ʊ vˈoʊ ʃˈeɡæ nʊ ɡˌaleˈɐ̃ʊ̃ aːs sˈAz i kwˌaɾˈAŋtæ, i a lˌokadˈoɾæ ˈabri aːs sˈɛʧy."
+              ],
+              "out_of_vocab": [],
+              "normalized_text": "O voo chega no Galeão às seis e quarenta, e a locadora abre às sete.",
+              "file": "canora-fp32-beatriz/pt-BR/05-s1.45.mp3",
+              "leading_silence_s": 0.13941666666666666,
+              "trailing_silence_s": 0.2529166666666667,
+              "peak_dbfs": -3.541861232120303,
+              "transcript": "O voo chega no galão a 6,40 e a alucador A7."
+            },
+            {
+              "take": "08-routed",
+              "ttfa_s": 1.9035916299326345,
+              "audio_s": 4.525,
+              "synthesis_s": 1.9036091789603233,
+              "rtf": 0.42068711137244713,
+              "phonemes": [
+                "u ˌaluɡˈɛʊ dʊ kˈaxʊ fˈikæ ˈAŋ dˈoɪz mˈiʊ kwˌatrosˈAŋtʊz i sˌiŋkwˈAŋtæ xeˈIs por mˈes, koŋ sˌeɡˈuɾw ˌiŋklˈuzʊ."
+              ],
+              "out_of_vocab": [],
+              "file": "canora-fp32-beatriz/pt-BR/08-routed-s1.45.mp3",
+              "leading_silence_s": 0.13204166666666667,
+              "trailing_silence_s": 0.2775416666666667,
+              "peak_dbfs": -0.00026507636037961915,
+              "route_locales": [
+                "pt-BR"
+              ],
+              "transcript": "O aluguel do carro fica em 2.400 e 5 R$ por mês, com segura incluso."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

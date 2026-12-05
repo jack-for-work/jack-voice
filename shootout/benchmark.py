@@ -8,6 +8,7 @@ import http.client
 import importlib.util
 import io
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -27,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 MANIFEST = json.loads((HERE / "models.json").read_text())
 THREADS = 4
 SEED = 42
+SPEED_ENGINES = {"kokoro", "canora"}
 
 
 def verify(path, entry):
@@ -177,9 +179,12 @@ def run_set(args, key, candidate, renderer, load_s, memory, run_folder, delivery
             "load_s": load_s, "peak_rss_bytes": memory(),
             "host_load_average": os.getloadavg(), "benchmark": rows, "samples": [],
         }
+        if args.speed != 1.0:
+            details["speed"] = args.speed
         write_json(results_path, details)
-    elif details["candidate"] != key or len(details["benchmark"]) != args.repeat:
-        raise ValueError("Saved measurements use a different candidate or repetition count")
+    elif (details["candidate"] != key or len(details["benchmark"]) != args.repeat
+          or details.get("speed", 1.0) != args.speed):
+        raise ValueError("Saved measurements use a different candidate, repetition count, or speed")
     samples = {row["file"]: row for row in details["samples"]}
     for number, text in enumerate(prompts, 1):
         routed_enabled = has_routed_take(candidate, args.prompt_set, number, text)
@@ -277,7 +282,8 @@ def onnx_renderer(args, candidate, paths):
         output = run_command(command, input=text + "\n", capture_output=True, text=True)
         return " ".join(output.stdout.split())
 
-    def render(text, routed):
+    def render(text, routed, *, speed=args.speed):
+        speed_tensor = np.array([speed], dtype=np.float32)
         phones = onnx_phones(espeak, g2p, text, locale, routed, kitten, args.prompt_set)
 
         def blocks():
@@ -289,7 +295,7 @@ def onnx_renderer(args, candidate, paths):
                 style_index = len(ids) - 1 if kitten else len(phrase) - 1
                 inputs = {"input_ids": np.array([ids], dtype=np.int64),
                           "style": style[min(style_index, len(style) - 1)][None, :],
-                          "speed": np.ones(1, dtype=np.float32)}
+                          "speed": speed_tensor}
                 output = session.run(None, inputs)
                 audio = output[0].reshape(-1)
                 if kitten:
@@ -447,6 +453,8 @@ def run(args):
     cache = args.scratch / "models"
     paths = {key: file_path(cache, key) for key in candidate["files"]}
     run_folder = run_directory(args.scratch, args.prompt_set) / args.candidate.replace(":", "--")
+    if args.speed != 1.0:
+        run_folder = run_folder.with_name(f"{run_folder.name}-s{args.speed}")
     run_folder.mkdir(parents=True, exist_ok=True)
     engine = candidate["engine"]
     if engine == "zonos":
@@ -502,13 +510,22 @@ def main():
     parser.add_argument("--audio-bin", type=Path)
     parser.add_argument("--textnorm", type=Path)
     parser.add_argument("--repeat", type=int, default=3)
+    parser.add_argument("--speed", type=float, default=1.0,
+                        help="Speaking-speed multiplier for Kokoro and Canora")
     parser.add_argument("--resume", action="store_true", help="Reuse recorded takes and timings")
     args = parser.parse_args()
     if args.repeat < 1:
         parser.error("--repeat must be positive")
     if args.candidate.startswith("zonos-ptq:") and not (args.audio_bin and args.textnorm):
         parser.error("ZONOS requires --audio-bin and --textnorm")
-    args.samples = args.samples or sample_directory(args.prompt_set)
+    if not math.isfinite(args.speed) or args.speed <= 0:
+        parser.error("--speed must be finite and positive")
+    if args.speed != 1.0 and MANIFEST["candidates"][args.candidate]["engine"] not in SPEED_ENGINES:
+        parser.error("--speed is only supported by Kokoro and Canora")
+    if args.samples is None:
+        args.samples = sample_directory(args.prompt_set)
+        if args.speed != 1.0:
+            args.samples = args.samples.with_name(f"{args.samples.name}-s{args.speed}")
     run(args)
 
 

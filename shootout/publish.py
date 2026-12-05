@@ -8,6 +8,7 @@ from pathlib import Path
 
 from frontend import PHONEME_ENGINES
 from prompt_sets import has_routed_take, is_mixed, load_prompts, sample_directory
+from speed_round import MEASUREMENTS, SAMPLES, SPEEDS, TAKES
 
 HERE = Path(__file__).resolve().parent
 LOCALE_NAMES = {"en": "English", "nb-NO": "Norwegian Bokmål", "pt-BR": "Brazilian Portuguese"}
@@ -81,7 +82,52 @@ def render_prompt_set(manifest, prompt_set, prompts, available):
     return page
 
 
-def render_html(manifest, prompt_sets):
+def render_speed_section(manifest, measurements):
+    clips = {(row["candidate"], row["speed"], take["take"]): take
+             for row in measurements["configurations"] for take in row["runs"][-1]["takes"]}
+    expected = {(key, speed, take) for key, takes in TAKES.items()
+                for speed in SPEEDS for take in takes}
+    if set(clips) != expected:
+        raise ValueError("The speaking-speed measurements must include all selected takes")
+    actual = {path.relative_to(SAMPLES).as_posix() for path in SAMPLES.rglob("*.mp3")}
+    if actual != {clip["file"] for clip in clips.values()}:
+        raise ValueError("The speaking-speed MP3s do not match the measurements")
+
+    prompts = load_prompts("v2")
+    page = ['<section id="speaking-speed"><h2>Speaking speed</h2>']
+    for key, takes in TAKES.items():
+        slug, locale = key.split(":")
+        name = manifest["candidates"][key]["name"]
+        heading = f"speed-{slug}"
+        page.extend([
+            f'<h3 id="{heading}">{escape(name)} · {LOCALE_NAMES[locale]}</h3>',
+            f'<div class="scroll" tabindex="0" role="region" aria-labelledby="{heading}">',
+            '<table><thead><tr><th scope="col">V2 prompt</th>',
+            *[f'<th scope="col">{speed}×</th>' for speed in SPEEDS],
+            '</tr></thead><tbody>',
+        ])
+        for take in takes:
+            number = int(take.split("-")[0])
+            label = f"{number:02d}"
+            if take.endswith("-routed"):
+                label += " · Routed"
+                if clips[key, SPEEDS[0], take]["route_locales"] == [locale]:
+                    label += f" · One {locale} span"
+            prompt = prompts[locale][number - 1]
+            page.append(f'<tr><th scope="row"><span class="prompt-id">{label}</span>'
+                        f'<span lang="{locale}">{escape(prompt)}</span></th>')
+            for speed in SPEEDS:
+                clip = clips[key, speed, take]
+                content = player(f"../{SAMPLES.name}/{clip['file']}", f"{clip['audio_s']:.2f} s",
+                                 f"{name}, prompt {take}, {speed} times speed")
+                page.append(f"<td>{content}</td>")
+            page.append("</tr>")
+        page.append("</tbody></table></div>")
+    page.append("</section>")
+    return page
+
+
+def render_html(manifest, prompt_sets, speed_measurements=None):
     page = [
         '<!doctype html><html lang="en"><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -90,9 +136,15 @@ def render_html(manifest, prompt_sets):
         '<p>All clips are machine-generated. Routed takes use each span’s language '
         'while keeping the reply voice.</p>',
     ]
-    if len(prompt_sets) > 1:
-        page.append('<nav aria-label="Prompt sets"><a href="#v2">Everyday work and life admin</a>'
-                    '<a href="#v1">Software development</a></nav>')
+    if len(prompt_sets) > 1 or speed_measurements:
+        page.append('<nav aria-label="Prompt sets">')
+        if speed_measurements:
+            page.append('<a href="#speaking-speed">Speaking speed</a>')
+        if len(prompt_sets) > 1:
+            page.append('<a href="#v2">Everyday work and life admin</a>')
+        page.append('<a href="#v1">Software development</a></nav>')
+    if speed_measurements:
+        page.extend(render_speed_section(manifest, speed_measurements))
     for prompt_set, prompts, available in prompt_sets:
         page.extend(render_prompt_set(manifest, prompt_set, prompts, available))
     page.extend([
@@ -157,7 +209,8 @@ def main():
     prompt_sets.append(collect(manifest, "v1", args.runs))
     listen = HERE / "listen"
     listen.mkdir(exist_ok=True)
-    (listen / "index.html").write_text(render_html(manifest, prompt_sets))
+    speed_measurements = json.loads(MEASUREMENTS.read_text()) if MEASUREMENTS.is_file() else None
+    (listen / "index.html").write_text(render_html(manifest, prompt_sets, speed_measurements))
 
 
 if __name__ == "__main__":

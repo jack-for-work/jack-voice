@@ -8,8 +8,9 @@ The page uses relative audio paths and works offline.
 
 [V1](prompts.json) keeps the 30 software-development prompts byte-for-byte
 from the first TTS spike. [V2](prompts-v2.json) contains the 30 invented
-everyday-work prompts supplied for the follow-up. The listening page puts v2
-first. English ZONOS uses the same PTQ, KEEP-2 and speaker-encoder files,
+everyday-work prompts supplied for the follow-up. The listening page starts
+with the speaking-speed comparison and continues with v2 and v1. English
+ZONOS uses the same PTQ, KEEP-2 and speaker-encoder files,
 Savannah reference codes, seed 42 and portable audio.cpp release. [#4973](https://github.com/jack-for-work/apps/issues/4973)
 · [Original prompt fixture and benchmark](https://github.com/jack-for-work/apps/tree/e8d546df3e6ec4d8c4b0d0a06f83a87c2526e1a3/.spike/4869)
 · [D1501](https://github.com/jack-for-work/apps/issues/693#issuecomment-7440727150)
@@ -155,6 +156,29 @@ available pre-synthesis normalizer text or phonemes for comparing number
 readings. English ZONOS receives raw text as in v1. The other two ZONOS
 locales use Zyphra’s native grammar before text-token synthesis. Supertonic,
 Phonon and ZONOS expose text inputs. Their mixed rows have only text baselines.
+
+## Speaking-speed round
+
+Run from `shootout/` with the same pinned environment, four inference
+threads, and `scope` wrapper. Use a separate scratch directory for the
+speed round. The harness checks that all three graphs shorten speech at
+1.45× before rendering. It measures three passes over the three selected
+v2 takes per voice at each speed and publishes the third pass as MP3.
+The optional second command attaches recognition transcripts from the
+pinned Whisper model described below.
+
+```bash
+speed_dir="$run_dir/speed"
+scope 600 "$run_dir/venv/bin/python" speed_round.py --scratch "$speed_dir"
+scope 480 "$run_dir/venv/bin/python" speed_round.py --scratch "$speed_dir" --audit-only
+python3 publish.py
+```
+
+The round writes [measurements-speed.json](measurements-speed.json) and
+[samples-speed/](samples-speed/). For a standalone Kokoro or Canora
+benchmark use `benchmark.py --speed 1.15` with its usual arguments. The
+default is `1.0`. Other rates get their own run directory and, by default,
+their own sample directory.
 
 ## V1 language spans
 
