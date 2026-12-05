@@ -47,4 +47,6 @@ jobs:
           proto install
           printf '%s\n' "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - name: Validate the Linux engine
-        run: moon run :fmt-check :lint :test :build
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          moon run :fmt-check :lint :test :build
