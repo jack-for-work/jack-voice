@@ -686,3 +686,99 @@ mod round_two_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod round_three_tests {
+    use super::*;
+
+    #[test]
+    fn keeps_bare_code_names_even_when_the_extension_is_a_tld() {
+        for text in [
+            "VB.NET, ADO.NET and Socket.IO",
+            "README.md, setup.py, install.sh, script.pl, main.cc and lib.so",
+            "Node.js/Express … README.md#setup",
+            "main.rs file.ps tool.am data.ml model.ai app.pm types.ts app.go",
+        ] {
+            assert_eq!(speech_ready(text, Locale::En), text);
+        }
+    }
+
+    #[test]
+    fn keeps_prose_that_resembles_hosts() {
+        let prose = "Is.it fine? I agree.It works. Hello.World and end.Now.";
+        assert_eq!(speech_ready(prose, Locale::En), prose);
+    }
+
+    #[test]
+    fn requires_a_real_tld_for_a_bare_host_even_with_a_path_or_port() {
+        assert_eq!(
+            speech_ready(
+                "before paper.x7/path unknown.invalid:8080 office.dev:8080 after",
+                Locale::En
+            )
+            .replace(normalize::NUMBER_SPACE, " "),
+            "before paper.x7/path unknown.invalid:eight thousand eighty after"
+        );
+        assert_eq!(
+            speech_ready(
+                "before https://NODE.JS/docs www.Socket.IO x@example.ai 192.0.2.12 localhost:8080 after",
+                Locale::En
+            ),
+            "before after"
+        );
+    }
+
+    #[test]
+    fn ipv4_must_be_the_entire_dotted_run() {
+        assert_eq!(
+            speech_ready("Use 1.2.3.4.5 instead of 192.0.2.12 here.", Locale::En)
+                .replace(normalize::NUMBER_SPACE, " "),
+            "Use one point two point three point four point five instead of here."
+        );
+    }
+
+    #[test]
+    fn abbreviations_have_the_same_phones_as_their_expansions() {
+        let espeak = Espeak::new().unwrap();
+        for (locale, short, expanded) in [
+            (Locale::Nb, "f.eks.", "for eksempel"),
+            (Locale::Nb, "bl.a.", "blant annet"),
+            (Locale::Nb, "m.a.o.", "med andre ord"),
+            (Locale::Nb, "dvs.", "det vil si"),
+            (Locale::Nb, "osv.", "og så videre"),
+            (Locale::Nb, "t.o.m.", "til og med"),
+            (Locale::Nb, "jf.", "jamfør"),
+            (Locale::Nb, "evt.", "eventuelt"),
+            (Locale::Nb, "inkl.", "inkludert"),
+            (Locale::Nb, "pga.", "på grunn av"),
+            (Locale::Nb, "ca.", "cirka"),
+            (Locale::Nb, "kl.", "klokken"),
+            (Locale::Nb, "nr.", "nummer"),
+            (Locale::En, "e.g.", "for example"),
+            (Locale::En, "i.e.", "that is"),
+            (Locale::En, "etc.", "et cetera"),
+            (Locale::En, "vs.", "versus"),
+            (Locale::Pt, "Sr.", "senhor"),
+            (Locale::Pt, "Sra.", "senhora"),
+            (Locale::Pt, "Dr.", "doutor"),
+            (Locale::Pt, "p.ex.", "por exemplo"),
+            (Locale::Pt, "V.Sa.", "vossa senhoria"),
+        ] {
+            let spoken = speech_ready(short, locale);
+            assert_eq!(
+                phonemize(&espeak, &spoken, locale).unwrap().ids,
+                phonemize(&espeak, expanded, locale).unwrap().ids,
+                "{short} became {spoken:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn keeps_portuguese_honorific_for_expansion() {
+        assert_eq!(speech_ready("V.Sa.", Locale::Pt), "vossa senhoria");
+        assert_eq!(
+            speech_ready("Ring f.eks. Gjensidige", Locale::Nb),
+            "Ring for eksempel Gjensidige"
+        );
+    }
+}

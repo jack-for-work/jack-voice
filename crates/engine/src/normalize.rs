@@ -818,3 +818,89 @@ mod round_two_tests {
         check(Locale::Pt, "v1.2.3", "v um ponto dois ponto três");
     }
 }
+
+#[cfg(test)]
+mod round_three_tests {
+    use super::*;
+
+    fn check(locale: Locale, input: &str, expected: &str) {
+        assert_eq!(
+            normalize(input, locale).replace(NUMBER_SPACE, " "),
+            expected,
+            "{input}"
+        );
+    }
+
+    #[test]
+    fn reads_local_phone_numbers_as_digits() {
+        check(Locale::En, "555-1212", "five five five one two one two");
+    }
+
+    #[test]
+    fn reads_abbreviated_year_ranges_and_iso_months() {
+        check(
+            Locale::En,
+            "1990-95",
+            "nineteen ninety to nineteen ninety-five",
+        );
+        check(Locale::En, "2026-05", "May twenty twenty-six");
+        check(Locale::Nb, "2026-05", "mai to tusen og tjue-seks");
+        check(Locale::Pt, "2026-05", "maio de dois mil e vinte e seis");
+    }
+
+    #[test]
+    fn reads_two_part_versions_and_non_clock_dotted_numbers() {
+        check(Locale::En, "v2.0", "v two point zero");
+        check(Locale::Nb, "99.25", "nitti-ni punkt tjue-fem");
+        check(Locale::Pt, "99.25", "noventa e nove ponto vinte e cinco");
+    }
+
+    #[test]
+    fn reads_a_dotted_clock_with_seconds_before_versions() {
+        check(
+            Locale::En,
+            "14.30.15",
+            "fourteen thirty and fifteen seconds",
+        );
+        check(Locale::Nb, "14.30.15", "fjorten tretti og femten sekunder");
+        check(
+            Locale::Pt,
+            "14.30.15",
+            "quatorze e trinta e quinze segundos",
+        );
+        check(
+            Locale::En,
+            "v14.30.15",
+            "v fourteen point thirty point fifteen",
+        );
+    }
+
+    #[test]
+    fn keeps_decimal_scale_with_currency() {
+        check(Locale::En, "$1.5 million", "one point five million dollars");
+        check(
+            Locale::Pt,
+            "1,5 milhão de reais",
+            "um vírgula cinco milhão de reais",
+        );
+    }
+
+    #[test]
+    fn reads_numeric_dates_in_the_expected_order() {
+        check(
+            Locale::En,
+            "31/05/2026",
+            "the thirty-first of May twenty twenty-six",
+        );
+        check(
+            Locale::En,
+            "05.12.2026",
+            "the fifth of December twenty twenty-six",
+        );
+        check(
+            Locale::Nb,
+            "05/12/2026",
+            "femte desember to tusen og tjue-seks",
+        );
+    }
+}
