@@ -446,7 +446,8 @@ fn read_dotted(value: &str, locale: Locale) -> String {
     let parts = value.split('.').count();
     if prefix.is_empty() {
         let clock_field = |field: &str, max| field.parse::<u8>().is_ok_and(|number| number <= max);
-        if parts <= 3
+        if locale == Locale::Nb
+            && parts <= 3
             && first.len() <= 2
             && clock_field(first, 23)
             && value
@@ -756,7 +757,7 @@ mod tests {
             (Locale::En, "1,700", "one thousand seven hundred"),
             (Locale::En, "NOK 20.50", "twenty kroner and fifty ore"),
             (Locale::En, "6:40", "six forty"),
-            (Locale::En, "06.40", "six forty"),
+            (Locale::En, "06.40", "six point forty"),
             (Locale::En, "6h40", "six forty"),
             (Locale::En, "15. mars", "the fifteenth of March"),
             (
@@ -787,7 +788,7 @@ mod tests {
             ),
             (Locale::Pt, "R$ 1,01", "um real e um centavo"),
             (Locale::Pt, "6:40", "seis e quarenta"),
-            (Locale::Pt, "06.40", "seis e quarenta"),
+            (Locale::Pt, "06.40", "seis ponto quarenta"),
             (Locale::Pt, "6h40", "seis e quarenta"),
             (Locale::Pt, "15. mars", "quinze de março"),
         ];
@@ -1016,18 +1017,14 @@ mod round_three_tests {
     }
 
     #[test]
-    fn reads_a_dotted_clock_with_seconds_before_versions() {
+    fn reads_dotted_clocks_only_in_bokmal() {
         check(
             Locale::En,
             "14.30.15",
-            "fourteen thirty and fifteen seconds",
+            "fourteen point thirty point fifteen",
         );
         check(Locale::Nb, "14.30.15", "fjorten tretti og femten sekunder");
-        check(
-            Locale::Pt,
-            "14.30.15",
-            "quatorze e trinta e quinze segundos",
-        );
+        check(Locale::Pt, "14.30.15", "quatorze ponto trinta ponto quinze");
         check(
             Locale::En,
             "v14.30.15",
