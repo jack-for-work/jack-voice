@@ -1,6 +1,6 @@
 # jack-voice
 
-jack-voice is the GPL-3.0 Brainstorm speech engine. Jack starts it as a separate Linux x64 process and exchanges JSON requests and PCM frames over stdio. Each reply uses the selected voice throughout, including where the pronunciation changes languages. Models and styles are separate files supplied by the caller.
+jack-voice is the GPL-3.0 Brainstorm speech engine. Jack starts it as a separate process and exchanges JSON requests and PCM frames over stdio. Each reply uses the selected voice throughout, including where the pronunciation changes languages. Models and styles are separate files supplied by the caller.
 
 | Reply locale | Model and voice | Slow | Normal | Fast |
 | --- | --- | ---: | ---: | ---: |
@@ -8,29 +8,65 @@ jack-voice is the GPL-3.0 Brainstorm speech engine. Jack starts it as a separate
 | `nb-NO` | Canora Norwegian FP32 Ingrid | 1.3× | 1.4× | 1.45× |
 | `pt-BR` | Canora Portuguese FP32 Beatriz | 1.15× | 1.35× | 1.5× |
 
-## Build and test on Linux x64
+jack-voice ships Windows x64, macOS arm64, and Linux x64. D1523 drops Intel macOS builds because Jack’s macOS app ships exclusively for Apple Silicon.
+
+## Build and test
 
 Use [proto 0.63.1](https://moonrepo.dev/docs/proto/install). Put `~/.proto/bin`, `~/.proto/shims`, and `~/.cargo/bin` on your PATH. The root `.prototools` pins Rust 1.100.0, Moon 2.6.4, CMake 3.31.8, and Ninja 1.12.1. Proto installs CMake from Kitware and Ninja from Ninja's upstream release through its [community tool registry](https://moonrepo.dev/docs/proto/plugins#community-plugins). Trust the checkout so proto will apply those community pins.
 
-The native tools come from Debian 13. The release data installer uses Bash, curl, jq and the GNU coreutils. Python 3 builds the release data and runs the converter tests. The build uses GCC and G++ 14.2.0 (Debian `gcc-14` and `g++-14` at `14.2.0-19`), GNU binutils 2.44 (`2.44-3`), and glibc 2.41 from `libc6-dev`. Install the `build-essential`, `ca-certificates`, `curl`, `git`, `jq`, `python3` and `xz-utils` packages as in [Validate Code](.github/workflows/validate.yml).
+Build on a host matching the target so CMake can run the eSpeak NG data compiler. Install Python 3.11 or newer as `python` and the native tools for your platform.
+
+| Platform | Rust target | Native tools | Archive |
+| --- | --- | --- | --- |
+| Linux x64 | `x86_64-unknown-linux-gnu` | GCC, G++, glibc development headers and GNU binutils | `jack-voice-linux-x64.tar.gz` |
+| macOS (Apple Silicon) | `aarch64-apple-darwin` | Xcode command-line tools, including Apple Clang, `otool` and `codesign`. The deployment target is macOS 13.4. | `jack-voice-macos-arm64.tar.gz` |
+| Windows x64 | `x86_64-pc-windows-msvc` | Visual Studio 2026 C++ build tools (MSVC 14.52) and the Windows SDK. Run these commands in the x64 Developer PowerShell. | `jack-voice-windows-x64.zip` |
+
+[Validate Code](.github/workflows/validate.yml) specifies the Debian 13 GCC, binutils and glibc versions. The Linux release data installer uses Bash, curl, jq and GNU coreutils.
 
 ```sh
 proto trust .
 proto install
-moon run :fmt-check :lint :test :build
 ```
 
-[Proto's Rust plugin](https://github.com/moonrepo/rust-plugin) delegates installation to rustup and bootstraps rustup if it is missing. The installed Rust binaries live in rustup's toolchains, and cargo and rustc resolve through rustup's shims in `~/.cargo/bin`. This was verified with `rustc --version`, `rustup component list --installed`, and `rustup target list --installed`. The checked-in `rust-toolchain.toml` selects the exact release, includes rustfmt and Clippy, and selects `x86_64-unknown-linux-gnu`. Moon inherits the Rust pin from proto. CI uses the same proto and Moon commands after setup-toolchain installs proto.
+On Windows, compile the CPU-only ONNX Runtime archive before running Moon. The script verifies the 1.24.2 source pin and builds ORT and its native dependencies with the static MSVC CRT. The platform workflows cache this library by source, build settings and runner image. The archive bundling follows [Pyke's build recipe at `f267947`](https://github.com/pykeio/ort-artifacts/tree/f267947bba782f315bd667b9b2a607ab51363445/src/static-build).
 
-The release executable is `target/x86_64-unknown-linux-gnu/release/jack-voice`. The build checks `ldd` and ELF dependencies. It also produces `target/x86_64-unknown-linux-gnu/release/jack-voice-linux-x64.tar.gz` with the executable, LICENSE, and NOTICE. The release links ORT's pinned CPU archives through `ort`, the GNU runtime archives, and eSpeak NG statically. The build verifies the SHA-256 of the pinned eSpeak NG 1.52.0 commit archive, then compiles and embeds the dictionaries, voice definitions and shared phoneme tables. Each process creates a private temporary data directory for eSpeak's native loader. It removes its directory on exit and cleans up prior engine directories whose processes no longer hold a lease. If the shared parent fails the ownership or permissions check, the engine logs a warning and uses a private random directory.
+```powershell
+./scripts/build-onnxruntime-windows.ps1
+```
 
-Moon caches check results and can restore the release executable locally. Cargo manages its intermediate `target` state. Moon fingerprints the native tools, keeps cache state per checkout, and excludes model tests from the task cache because the local model cache is external state.
+Run the same Moon tasks on all platforms.
+
+```sh
+moon run :fmt-check :lint :test :build
+moon run :check-archive :smoke
+```
+
+[Proto's Rust plugin](https://github.com/moonrepo/rust-plugin) delegates installation to rustup. Put rustup's shims on your PATH. Cargo manages intermediate build state and writes the executable and archive to `target/<rust-target>/release/`. The build links eSpeak NG and ONNX Runtime statically. Linux and macOS use Pyke's pinned CPU prebuilts. The build verifies the pinned eSpeak NG 1.52.0 source checksum, then compiles and embeds the dictionaries, voice definitions and shared phoneme tables. Each process uses a private temporary data directory for the native loader. On Unix it also cleans up stale data directories under a verified per-user root.
+
+The archive check verifies the file list and licence files and inspects the extracted executable's dependencies. Linux has no ELF interpreter or shared dependencies. Windows uses a static C runtime and imports only Windows system DLLs. The executable embeds a UTF-8 process code page manifest so eSpeak NG can open non-ASCII data paths on Windows 10 version 1903 and later.
+
+On macOS, the dependency check allows `/usr/lib/libSystem.B.dylib`, `/usr/lib/libobjc.A.dylib`, `/usr/lib/libc++.1.dylib` when listed by `otool -L`, and libraries inside `/System/Library/Frameworks/*.framework/`. These ship with macOS. Pyke's pinned ONNX Runtime archive includes CoreML support, which uses Apple's Objective-C runtime.
+
+The smoke test loads the checked-in fixture model into the extracted executable and receives PCM. It measures the time from sending `cancel` to receiving `cancelled` in milliseconds and requires a response in under 100 ms.
+
+### Release artifacts
+
+The **Release artifacts** workflow builds one archive per platform and collects them in a single workflow artifact. A push of a `v*` tag publishes the bundle as a GitHub release. A manual run stages the bundle as a workflow artifact for verification.
+
+Each platform archive contains one executable, LICENSE, NOTICE and THIRD_PARTY_NOTICES. The bundle also contains the matching jack-voice source, SHA-256-verified eSpeak NG and ONNX Runtime source archives, standalone NOTICE and THIRD_PARTY_NOTICES files, and `SHA256SUMS` covering every other bundle file. Models and styles stay separate downloads.
+
+On macOS the build adds and verifies an ad-hoc signature. The executable is unnotarized. Windows executables are unsigned. Jack verifies the executable's pinned size and SHA-256 before launching it. [The app download integration checks Gatekeeper behavior on macOS](https://github.com/jack-for-work/apps/issues/4870).
+
+### Model tests
 
 ```sh
 moon run :test-models
 ```
 
-The opt-in test uses the same release executable through stdio. It prepares the Norwegian lexicon and downloads absent model or style files from the pinned URLs in [models.json](models.json) and verifies the byte count and SHA-256 of downloads and cache hits. The default cache is `${XDG_CACHE_HOME:-$HOME/.cache}/jack-voice/models`. Set `JACK_VOICE_MODEL_CACHE` to reuse a cache elsewhere. Set `JACK_VOICE_AUDIT_DIR` to save Fast WAVs for the shootout's invented recognition prompts. The test prints size, time to first PCM frame and synthesis real-time factor for the invented prompt 02 in each locale. The reported medians are from three requests after one warm-up per locale. Model loading is outside the timed interval.
+Run `python scripts/install-models.py` to prefetch the three FP32 models and six styles. The opt-in test exercises af_heart and am_puck in English, Ingrid and Lars in Bokmål, and Beatriz and pm_alex in Brazilian Portuguese.
+
+The opt-in test uses the same release executable through stdio. It prepares the Norwegian lexicon and downloads absent model or style files from the pinned URLs in [models.json](models.json) and verifies the byte count and SHA-256 of downloads and cache hits. The default cache is `${XDG_CACHE_HOME:-$HOME/.cache}/jack-voice/models`. Set `JACK_VOICE_MODEL_CACHE` to reuse a cache elsewhere. Set `JACK_VOICE_AUDIT_DIR` to save Fast WAVs for the shootout's invented recognition prompts. The test prints size, time to first PCM frame and synthesis real-time factor for the invented prompt 02 for each voice. The reported medians are from three requests after one warm-up per voice. Model loading is outside the timed interval.
 
 ## Protocol and front end
 
@@ -62,16 +98,16 @@ The opt-in model test also checks that all ten invented Bokmål prompts together
 | Component | Licence and source |
 | --- | --- |
 | jack-voice | GPL-3.0. [Repository licence](LICENSE) |
-| ONNX Runtime 1.24.2 CPU | MIT. The pinned `ort-sys` archive is from Pyke. [ONNX Runtime licence](https://github.com/microsoft/onnxruntime/blob/v1.24.2/LICENSE), [third-party notices](https://github.com/microsoft/onnxruntime/blob/v1.24.2/ThirdPartyNotices.txt) |
+| ONNX Runtime 1.24.2 CPU | MIT. Pyke supplies the Linux and macOS archives. Windows builds from the pinned upstream release commit mirrored by Pyke. [ONNX Runtime licence](https://github.com/pykeio/onnxruntime/blob/058787ceead760166e3c50a0a4cba8a833a6f53f/LICENSE), [third-party notices](https://github.com/pykeio/onnxruntime/blob/058787ceead760166e3c50a0a4cba8a833a6f53f/ThirdPartyNotices.txt) |
 | eSpeak NG 1.52.0 code and language data | GPL-3.0-or-later, with separate Unicode terms for the UCD data, and upstream notices for portions under other terms. [Source and notices](https://github.com/espeak-ng/espeak-ng/tree/1.52.0), [GPL](https://github.com/espeak-ng/espeak-ng/blob/1.52.0/COPYING), [UCD terms](https://github.com/espeak-ng/espeak-ng/blob/1.52.0/COPYING.UCD) |
 | Rust standard library | MIT or Apache-2.0, with [Rust third-party notices](https://github.com/rust-lang/rust/blob/1.100.0/COPYRIGHT). |
 | GNU glibc, libgcc, libstdc++ | glibc LGPL-2.1-or-later with exceptions for some files. libgcc and libstdc++ GPL-3.0-or-later with the GCC Runtime Library Exception. [glibc notices](https://sourceware.org/git/?p=glibc.git;a=blob;f=LICENSES;hb=refs/tags/glibc-2.41), [GCC exception](https://www.gnu.org/licenses/gcc-exception-3.1.html) |
 | Rust engine crates | See `cargo metadata --locked` for the package-level licences pinned by [Cargo.lock](Cargo.lock). `ort` and `ort-sys` are MIT or Apache-2.0. Markdown parsing (`pulldown-cmark`) and number spelling (`n2words`) are MIT. Other linked crates use MIT or Apache-2.0, with also available Unlicense, Zlib and LLVM-exception terms and Unicode-3.0 for Unicode data. |
-| Kokoro-82M FP32, af_heart and tokenizer vocabulary | Apache-2.0. [Pinned model and voice repository](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md) |
-| Canora Norwegian FP32, Ingrid and tokenizer vocabulary | Apache-2.0. [Pinned licence](https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE) |
+| Kokoro-82M FP32, af_heart, am_puck, pm_alex and tokenizer vocabulary | Apache-2.0. [Pinned model and voice repository](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md) |
+| Canora Norwegian FP32, Ingrid, Lars and tokenizer vocabulary | Apache-2.0. [Pinned licence](https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE) |
 | Canora Portuguese FP32, Beatriz and tokenizer vocabulary | Apache-2.0. [Pinned licence](https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE) |
 | NB Uttale 1.0, Standard East Norwegian written | CC0-1.0, Språkbanken. The archive has no licence file. [Pinned catalogue text](crates/engine/data/nb-uttale-catalogue.txt), [catalogue and download](https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-79/) |
 | English common words | CC BY-SA 4.0. wordfreq 3.1.1 English word forms. [Attribution and source](NOTICE) |
 | Brazilian Portuguese words | CC BY 4.0. IME-USP Brazilian Portuguese word list. [Attribution and pinned licence](NOTICE) |
 
-The phase 1 choices, pronunciation audit and sources are recorded in [shootout/RESULTS.md](https://github.com/jack-for-work/jack-voice/blob/spike/4973-shootout-v2/shootout/RESULTS.md). macOS, Windows, signing, notarization, release automation and integration into Jack are separate work.
+The phase 1 choices, pronunciation audit and sources are recorded in [shootout/RESULTS.md](https://github.com/jack-for-work/jack-voice/blob/spike/4973-shootout-v2/shootout/RESULTS.md).

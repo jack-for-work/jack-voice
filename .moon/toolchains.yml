@@ -1,6 +1,6 @@
 proto:
   version: "0.63.1"
 
-# Inherit the Rust version from .prototools. Keep the checked-in components and target.
+# Inherit the Rust version from .prototools. Keep the checked-in components.
 rust:
   syncToolchainConfig: false

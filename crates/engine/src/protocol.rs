@@ -454,12 +454,23 @@ fn work(
 }
 
 #[cfg(test)]
+fn test_stream_pair() -> (std::net::TcpStream, std::net::TcpStream) {
+    use std::net::{Ipv4Addr, TcpListener, TcpStream};
+
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let (server, _) = listener.accept().unwrap();
+    client.set_nodelay(true).unwrap();
+    server.set_nodelay(true).unwrap();
+    (client, server)
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
     use std::io::BufReader;
     use std::net::Shutdown;
-    use std::os::unix::net::UnixStream;
     use std::time::{Duration, Instant};
 
     struct Fake {
@@ -526,7 +537,7 @@ mod tests {
 
     #[test]
     fn writes_pcm_frames_in_order_and_cancels_during_inference() {
-        let (mut client, server) = UnixStream::pair().unwrap();
+        let (mut client, server) = test_stream_pair();
         client
             .set_read_timeout(Some(Duration::from_secs(2)))
             .unwrap();
@@ -616,7 +627,6 @@ mod review_tests {
     use serde_json::json;
     use std::io::BufReader;
     use std::net::Shutdown;
-    use std::os::unix::net::UnixStream;
     use std::time::{Duration, Instant};
 
     struct HeldSynth {
@@ -677,7 +687,7 @@ mod review_tests {
 
     #[test]
     fn two_live_ids_and_a_queued_cancellation_stay_independent() {
-        let (mut client, server) = UnixStream::pair().unwrap();
+        let (mut client, server) = test_stream_pair();
         client
             .set_read_timeout(Some(Duration::from_secs(3)))
             .unwrap();
@@ -816,7 +826,7 @@ mod review_tests {
 
     #[test]
     fn cancellation_reaches_the_synthesizer_while_output_is_blocked() {
-        let (mut client, server) = UnixStream::pair().unwrap();
+        let (mut client, server) = test_stream_pair();
         let input = BufReader::new(server.try_clone().unwrap());
         let (blocked, blocked_rx) = mpsc::channel();
         let (resume_tx, resume) = mpsc::channel();

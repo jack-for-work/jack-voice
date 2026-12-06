@@ -1,12 +1,16 @@
-[build]
-target = "x86_64-unknown-linux-gnu"
-
 [target.x86_64-unknown-linux-gnu]
 # Link the C++ standard library after ORT without creating a shared dependency.
 rustflags = [
     "-C", "target-feature=+crt-static",
     "-C", "link-arg=-Wl,--push-state,-Bstatic,-lstdc++,--pop-state",
 ]
+
+[target.aarch64-apple-darwin]
+# Xcode's SDK supplies libc++ as a system dylib.
+rustflags = ["-C", "link-arg=-lc++", "-C", "link-arg=-Wl,-dead_strip_dylibs"]
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
 
 [env]
 ORT_CXX_STDLIB = { value = "", force = true }

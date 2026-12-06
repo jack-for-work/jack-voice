@@ -1,11 +1,13 @@
+#[cfg(unix)]
+use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::{
     fs,
     fs::File,
     io::{BufRead, Cursor, Read, Write},
-    os::unix::fs::{DirBuilderExt, MetadataExt},
     process::{Command, Output, Stdio},
 };
 
+#[cfg(unix)]
 #[test]
 fn cleans_stale_espeak_data_at_startup_without_touching_a_running_instance() {
     let temporary = tempfile::tempdir().unwrap();
@@ -50,6 +52,7 @@ fn validate_keys_the_cargo_cache_on_the_lockfile() {
     assert!(workflow.contains("hashFiles('Cargo.lock')"));
 }
 
+#[cfg(unix)]
 #[test]
 fn falls_back_when_the_shared_espeak_directory_is_unsafe() {
     let temporary = tempfile::tempdir().unwrap();

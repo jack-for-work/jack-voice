@@ -3,6 +3,9 @@ implicitInputs:
   - "/.moon/workspace.yml"
   - "/.prototools"
   - "/rust-toolchain.toml"
+  # Cargo and Moon can modify these directories while other tasks are starting.
+  - "!/target/**"
+  - "!/.moon/cache/**"
 
 env:
   JACK_TASK_HOST: "$os-$arch"
