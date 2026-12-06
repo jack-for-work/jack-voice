@@ -1,0 +1,21 @@
+projects:
+  root: .
+
+vcs:
+  client: git
+  defaultBranch: main
+
+versionConstraint: "2.6.4"
+telemetry: false
+
+hasher:
+  ignorePatterns:
+    - "**/target/**"
+    - "**/.moon/cache/**"
+
+experiments:
+  casOutputsCache: true
+  explicitTaskOutputStyle: true
+
+cache:
+  unstable_sharedWorktreeCache: false

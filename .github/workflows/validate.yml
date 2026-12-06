@@ -1,0 +1,62 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate Code
+    runs-on: ubuntu-24.04
+    container: debian:13.7-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install Debian build prerequisites
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential ca-certificates curl git xz-utils \
+            gcc-14=14.2.0-19 g++-14=14.2.0-19 binutils=2.44-3
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Cache Cargo dependencies
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ~/.cargo/registry
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock') }}
+      - name: Set up proto and Moon
+        uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
+        with:
+          proto-version: 0.63.1
+          cache: false
+      - name: Install the pinned toolchain
+        env:
+          PROTO_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          proto trust .
+          proto install
+          printf '%s\n' "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Validate the Linux engine
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          # A pull request checkout is detached. Moon compares against local main.
+          if ! git show-ref --verify --quiet refs/heads/main; then
+            git branch main refs/remotes/origin/main
+          fi
+          moon run :fmt-check :lint :test :build

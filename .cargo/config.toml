@@ -1,0 +1,12 @@
+[build]
+target = "x86_64-unknown-linux-gnu"
+
+[target.x86_64-unknown-linux-gnu]
+# Link the C++ standard library after ORT without creating a shared dependency.
+rustflags = [
+    "-C", "target-feature=+crt-static",
+    "-C", "link-arg=-Wl,--push-state,-Bstatic,-lstdc++,--pop-state",
+]
+
+[env]
+ORT_CXX_STDLIB = { value = "", force = true }

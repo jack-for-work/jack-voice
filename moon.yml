@@ -1,0 +1,88 @@
+language: rust
+
+tasks:
+  fmt-check:
+    command: cargo fmt --all -- --check
+    inputs:
+      - moon.yml
+      - Cargo.toml
+      - Cargo.lock
+      - crates/engine/Cargo.toml
+      - crates/engine/build.rs
+      - crates/engine/src/**/*.rs
+      - src/**/*.rs
+      - tests/**/*.rs
+
+  lint:
+    command: cargo clippy --locked --workspace --all-targets -- -D warnings
+    checks: &native-checks
+      - check: fingerprint
+        script: |
+          set -e
+          gcc --version
+          g++ --version
+          ld --version
+          ldd --version
+          cmake --version
+          ninja --version
+    inputs: &test-inputs
+      - moon.yml
+      - .cargo/config.toml
+      - .github/workflows/validate.yml
+      - PROTOCOL.md
+      - Cargo.toml
+      - Cargo.lock
+      - crates/engine/Cargo.toml
+      - crates/engine/build.rs
+      - crates/engine/src/**/*.rs
+      - crates/engine/data/*.json
+      - crates/engine/data/iana-tlds.txt
+      - src/**/*.rs
+      - tests/**/*.rs
+      - tests/fixtures/*.json
+      - $RUSTFLAGS
+      - $CARGO_ENCODED_RUSTFLAGS
+      - $CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS
+    options:
+      mutex: cargo
+
+  test:
+    command: cargo test --locked --workspace
+    checks: *native-checks
+    inputs: *test-inputs
+    options:
+      mutex: cargo
+
+  build:
+    command: bash scripts/build-linux.sh
+    checks: *native-checks
+    inputs:
+      - moon.yml
+      - .cargo/config.toml
+      - Cargo.toml
+      - Cargo.lock
+      - crates/engine/Cargo.toml
+      - crates/engine/build.rs
+      - crates/engine/src/**/*.rs
+      - crates/engine/data/*.json
+      - crates/engine/data/iana-tlds.txt
+      - src/**/*.rs
+      - scripts/build-linux.sh
+      - $RUSTFLAGS
+      - $CARGO_ENCODED_RUSTFLAGS
+      - $CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS
+    outputs:
+      - target/x86_64-unknown-linux-gnu/release/jack-voice
+    options:
+      cache: local
+      mutex: cargo
+
+  test-models:
+    command: cargo test --locked --release --test real_models -- --ignored --nocapture
+    checks: *native-checks
+    inputs: *test-inputs
+    options:
+      cache: false
+      outputStyle: stream
+      mutex: cargo
+      runInCI: false
