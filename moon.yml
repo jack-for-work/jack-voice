@@ -50,7 +50,8 @@ tasks:
       - scripts/prepare_language_data.py
       - scripts/test_prepare_language_data.py
       - scripts/build-onnxruntime-windows.ps1
-      - target/ort-windows/onnxruntime.lib
+      - file: target/ort-windows/onnxruntime.lib
+        optional: true
       - scripts/install-nb-lexicon.sh
       - scripts/test-nb-lexicon.sh
       - $RUSTFLAGS

@@ -10,7 +10,9 @@ telemetry: false
 
 hasher:
   ignorePatterns:
-    - "**/target/**"
+    # The explicit Windows ORT input lives outside Cargo's own output directories.
+    - "target/*"
+    - "target/{debug,release,x86_64-unknown-linux-gnu,aarch64-apple-darwin,x86_64-pc-windows-msvc}/**"
     - "**/.moon/cache/**"
 
 experiments:
