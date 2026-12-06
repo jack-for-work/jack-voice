@@ -1,9 +1,14 @@
 use crate::Locale;
 use anyhow::{Context, Result, ensure};
-use std::ffi::{CStr, CString, c_char, c_int, c_uint, c_void};
-use std::fs::{self, DirBuilder, File, TryLockError};
+use std::ffi::{CStr, CString, c_char, c_int, c_void};
+use std::fs;
+#[cfg(unix)]
+use std::fs::{DirBuilder, File, TryLockError};
+#[cfg(unix)]
 use std::io;
+#[cfg(unix)]
 use std::os::unix::ffi::OsStrExt;
+#[cfg(unix)]
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::Path;
 use std::ptr;
@@ -16,7 +21,8 @@ const CHARS_UTF8: c_int = 1;
 const IPA_WITH_CARET_TIES: c_int = 0x02 | 0x80 | ((b'^' as c_int) << 8);
 
 unsafe extern "C" {
-    fn geteuid() -> c_uint;
+    #[cfg(unix)]
+    fn geteuid() -> std::ffi::c_uint;
     fn espeak_Initialize(
         output: c_int,
         buflen: c_int,
@@ -66,9 +72,21 @@ struct State {
 
 struct DataDirectory {
     directory: TempDir,
+    #[cfg(unix)]
     _lease: Option<File>,
 }
 
+#[cfg(windows)]
+fn data_directory(base: &Path) -> Result<DataDirectory> {
+    // The Windows temp directory already belongs to the current user.
+    Ok(DataDirectory {
+        directory: tempfile::Builder::new()
+            .prefix("jack-voice-espeak-")
+            .tempdir_in(base)?,
+    })
+}
+
+#[cfg(unix)]
 fn data_directory(base: &Path) -> Result<DataDirectory> {
     // geteuid takes no pointers and supplies the owner of newly created files.
     let uid = unsafe { geteuid() };
@@ -155,7 +173,15 @@ impl Espeak {
                 )?;
                 fs::write(path, bytes)?;
             }
+            #[cfg(unix)]
             let path = CString::new(data.directory.path().as_os_str().as_bytes())?;
+            #[cfg(windows)]
+            let path = CString::new(
+                data.directory
+                    .path()
+                    .to_str()
+                    .context("invalid Windows eSpeak data path")?,
+            )?;
             // eSpeak copies the path during initialization. The directory lives until termination.
             let rate = unsafe {
                 espeak_Initialize(

@@ -1,0 +1,85 @@
+name: Build native archives
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            runner: ubuntu-24.04
+          - target: aarch64-apple-darwin
+            runner: macos-15
+          - target: x86_64-pc-windows-msvc
+            runner: windows-2025
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Open the x64 MSVC developer environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@a102174a2b586eec2ea151a69e6fd14404a8ce7c # v1.13.0
+        with:
+          arch: x64
+      - name: Set up proto and Moon
+        uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
+        with:
+          proto-version: 0.63.1
+          cache: false
+      - name: Install the pinned toolchain
+        env:
+          PROTO_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          proto trust .
+          proto install
+          Add-Content $env:GITHUB_PATH (Join-Path $HOME ".cargo/bin")
+      - name: Identify the Windows ONNX Runtime cache
+        if: runner.os == 'Windows'
+        id: ort
+        run: |
+          if (!$env:ImageOS -or !$env:ImageVersion) { throw "Runner image fingerprint is missing" }
+          $pin = ./scripts/build-onnxruntime-windows.ps1 -PrintCacheKey
+          Add-Content $env:GITHUB_OUTPUT "key=$pin-$env:ImageOS-$env:ImageVersion"
+      - name: Cache the static Windows ONNX Runtime library
+        if: runner.os == 'Windows'
+        id: ort-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: target/ort-windows/onnxruntime.lib
+          key: ${{ steps.ort.outputs.key }}-${{ hashFiles('scripts/build-onnxruntime-windows.ps1', 'scripts/onnxruntime/CMakeLists.txt', '.prototools') }}
+      - name: Compile ONNX Runtime with /MT
+        if: runner.os == 'Windows' && steps.ort-cache.outputs.cache-hit != 'true'
+        run: ./scripts/build-onnxruntime-windows.ps1
+      - name: Build, test and verify the archive
+        id: archive
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if (!(git branch --list main)) {
+            git branch main refs/remotes/origin/main
+          }
+          moon run :build :test
+          moon run :smoke
+          $archive = python scripts/platform-build.py archive-path
+          Add-Content $env:GITHUB_OUTPUT "path=$archive"
+      - name: Upload the platform archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: platform-${{ matrix.target }}
+          path: ${{ steps.archive.outputs.path }}
+          if-no-files-found: error
+          compression-level: 0

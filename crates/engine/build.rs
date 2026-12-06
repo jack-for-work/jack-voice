@@ -8,6 +8,11 @@ const SOURCE_SHA256: &str = "cd83f84c4e495f281ac14e919aecf2834306ec1ea1b498de8ef
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
+    let target = env::var("TARGET")?;
+    if target != env::var("HOST")? {
+        return Err("build on the target host so CMake can run the eSpeak data compiler".into());
+    }
     let out_dir = env::var_os("OUT_DIR").expect("Cargo sets OUT_DIR");
     let out = Path::new(&out_dir);
     let commit = SOURCE_URL.rsplit('/').next().unwrap();
@@ -51,7 +56,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         fs::write(source_ready, SOURCE_SHA256)?;
     }
 
-    run(Command::new("cmake")
+    let mut configure = Command::new("cmake");
+    configure
         .arg("-S")
         .arg(&source)
         .arg("-B")
@@ -60,18 +66,43 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "-G",
             "Ninja",
             "-DCMAKE_BUILD_TYPE=Release",
-            "-DCMAKE_C_COMPILER=gcc",
-            // eSpeak defaults to 160 bytes, shorter than nested Cargo output paths.
-            "-DCMAKE_C_FLAGS=-DN_PATH_HOME=4096",
-            "-DCMAKE_CXX_COMPILER=g++",
             "-DBUILD_SHARED_LIBS=OFF",
+            "-DBUILD_TESTING=OFF",
             "-DUSE_MBROLA=OFF",
             "-DUSE_LIBSONIC=OFF",
             "-DUSE_LIBPCAUDIO=OFF",
             "-DUSE_ASYNC=OFF",
             "-DUSE_SPEECHPLAYER=OFF",
             "-DUSE_KLATT=OFF",
-        ]))?;
+        ]);
+    // eSpeak defaults to 160 bytes, shorter than nested Cargo output paths.
+    match target.as_str() {
+        "x86_64-unknown-linux-gnu" => configure.args([
+            "-DCMAKE_C_COMPILER=gcc",
+            "-DCMAKE_CXX_COMPILER=g++",
+            "-DCMAKE_C_FLAGS=-DN_PATH_HOME=4096",
+        ]),
+        "aarch64-apple-darwin" => configure
+            .args([
+                "-DCMAKE_C_COMPILER=clang",
+                "-DCMAKE_CXX_COMPILER=clang++",
+                "-DCMAKE_C_FLAGS=-DN_PATH_HOME=4096",
+                "-DCMAKE_OSX_ARCHITECTURES=arm64",
+            ])
+            .arg(format!(
+                "-DCMAKE_OSX_DEPLOYMENT_TARGET={}",
+                env::var("MACOSX_DEPLOYMENT_TARGET").unwrap_or_else(|_| "13.4".into())
+            )),
+        "x86_64-pc-windows-msvc" => configure.args([
+            "-DCMAKE_C_COMPILER=cl",
+            "-DCMAKE_CXX_COMPILER=cl",
+            "-DCMAKE_C_FLAGS=/DN_PATH_HOME=4096 /utf-8",
+            "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
+            "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+        ]),
+        _ => return Err(format!("unsupported target: {target}").into()),
+    };
+    run(&mut configure)?;
     run(Command::new("cmake").arg("--build").arg(&build).args([
         "--parallel",
         "4",
@@ -91,7 +122,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     println!("cargo:rustc-link-lib=static=espeak-ng");
     println!("cargo:rustc-link-lib=static=ucd");
-    println!("cargo:rustc-link-lib=m");
+    if target.ends_with("-linux-gnu") {
+        println!("cargo:rustc-link-lib=m");
+    }
     Ok(())
 }
 

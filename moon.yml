@@ -14,21 +14,16 @@ tasks:
       - tests/**/*.rs
 
   lint:
-    command: cargo clippy --locked --workspace --all-targets -- -D warnings
+    command: python scripts/platform-build.py cargo clippy --locked --workspace --all-targets -- -D warnings
     checks: &native-checks
       - check: fingerprint
         script: |
-          set -e
-          gcc --version
-          g++ --version
-          ld --version
-          ldd --version
-          cmake --version
-          ninja --version
+          python scripts/platform-build.py fingerprint
     inputs: &test-inputs
       - moon.yml
       - .cargo/config.toml
       - .github/workflows/validate.yml
+      - scripts/platform-build.py
       - PROTOCOL.md
       - Cargo.toml
       - Cargo.lock
@@ -51,49 +46,37 @@ tasks:
       - $RUSTFLAGS
       - $CARGO_ENCODED_RUSTFLAGS
       - $CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS
+      - $CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS
+      - $CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS
+      - $ORT_LIB_LOCATION
     options:
       mutex: cargo
 
   test:
-    command: cargo test --locked --workspace
+    command: python scripts/platform-build.py cargo test --locked --workspace
     checks: *native-checks
     inputs: *test-inputs
     options:
       mutex: cargo
 
   build:
-    command: bash scripts/build-linux.sh
-    checks: *native-checks
-    inputs:
-      - moon.yml
-      - .cargo/config.toml
-      - Cargo.toml
-      - Cargo.lock
-      - crates/engine/Cargo.toml
-      - crates/engine/build.rs
-      - crates/engine/src/**/*.rs
-      - crates/engine/data/*.json
-      - crates/engine/data/*.txt
-      - crates/engine/data/*.txt.gz
-      - src/**/*.rs
-      - scripts/build-linux.sh
-      - scripts/check-linux-archive.sh
-      - LICENSE
-      - NOTICE
-      - tests/data/nb-names.tsv
-      - models.json
-      - $RUSTFLAGS
-      - $CARGO_ENCODED_RUSTFLAGS
-      - $CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS
-    outputs:
-      - target/x86_64-unknown-linux-gnu/release/jack-voice
-      - target/x86_64-unknown-linux-gnu/release/jack-voice-linux-x64.tar.gz
+    command: python scripts/platform-build.py build
     options:
-      cache: local
+      cache: false
       mutex: cargo
 
+  check-archive:
+    command: python scripts/platform-build.py check
+    options:
+      cache: false
+
+  smoke:
+    command: python scripts/platform-build.py smoke
+    options:
+      cache: false
+
   test-models:
-    command: cargo test --locked --release --test real_models -- --ignored --nocapture --test-threads=1
+    command: python scripts/platform-build.py cargo test --locked --release --test real_models -- --ignored --nocapture --test-threads=1
     checks: *native-checks
     inputs: *test-inputs
     options:
@@ -110,3 +93,4 @@ tasks:
       cache: false
       outputStyle: stream
       mutex: cargo
+      os: linux
