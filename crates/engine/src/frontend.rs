@@ -330,15 +330,23 @@ static NB_USUALLY_UNSTRESSED: LazyLock<HashSet<&str>> = LazyLock::new(|| {
     .collect()
 });
 
-fn bokmal_timing<'a>(word: &str, phones: &'a str, within_phrase: bool) -> Cow<'a, str> {
-    if !phones.contains(['ˈ', 'ˌ']) {
-        return Cow::Borrowed(phones);
+fn bokmal_timing<'a>(
+    nb: &'a NbUttale,
+    word: &str,
+    phones: &'a str,
+    within_phrase: bool,
+) -> Cow<'a, str> {
+    let stressed = phones.contains(['ˈ', 'ˌ']);
+    let function_word = NB_USUALLY_UNSTRESSED.contains(word.to_lowercase().as_str());
+    if stressed && within_phrase && function_word {
+        return Cow::Owned(phones.replace(['ˈ', 'ˌ'], ""));
     }
-    if within_phrase && NB_USUALLY_UNSTRESSED.contains(word.to_lowercase().as_str()) {
-        Cow::Owned(phones.replace(['ˈ', 'ˌ'], ""))
+    let phones = if !stressed && !within_phrase && function_word {
+        nb.stressed_variant(word).unwrap_or(phones)
     } else {
-        NB_STRESSED_ONSET.replace_all(phones, "${2}${1}${3}")
-    }
+        phones
+    };
+    NB_STRESSED_ONSET.replace_all(phones, "${2}${1}${3}")
 }
 
 pub struct Phones {
@@ -379,7 +387,7 @@ pub fn phonemize(
                 .trim_start()
                 .starts_with(char::is_alphanumeric);
             let phones = if locale == Locale::Nb && route.nb_uttale {
-                bokmal_timing(&text[span.clone()], &phones, within_phrase)
+                bokmal_timing(nb, &text[span.clone()], &phones, within_phrase)
             } else {
                 Cow::Borrowed(phones.as_ref())
             };

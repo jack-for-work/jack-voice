@@ -119,6 +119,16 @@ impl NbUttale {
     }
 
     pub(crate) fn lookup_folded(&self, word: &str, folded: &str) -> Option<(&str, bool)> {
+        let (variants, exact) = self.lookup_variants(word, folded)?;
+        Some((variants.split('|').next().unwrap(), exact))
+    }
+
+    pub(crate) fn stressed_variant(&self, word: &str) -> Option<&str> {
+        let (variants, _) = self.lookup_variants(word, &caseless::default_case_fold_str(word))?;
+        variants.split('|').find(|variant| variant.contains('ˈ'))
+    }
+
+    fn lookup_variants(&self, word: &str, folded: &str) -> Option<(&str, bool)> {
         let mut lo = 0;
         let mut hi = self.offsets.len().saturating_sub(1);
         let len = hi;
@@ -136,11 +146,10 @@ impl NbUttale {
             if compare_folded(spelling, folded) != Ordering::Equal {
                 break;
             }
-            let preferred = variants.split('|').next().unwrap();
             if spelling == word {
-                return Some((preferred, true));
+                return Some((variants, true));
             }
-            first.get_or_insert((preferred, false));
+            first.get_or_insert((variants, false));
         }
         first
     }

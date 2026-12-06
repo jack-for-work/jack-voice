@@ -27,7 +27,7 @@ fn nb_names() {
             let voice_route = route_word(&lexicon, word, locale, false);
             if voice_route.language == Locale::Nb {
                 let expected = if locale == Locale::Nb && voice_route.nb_uttale {
-                    bokmal_timing(word, expected, false)
+                    bokmal_timing(&lexicon, word, expected, false)
                 } else {
                     Cow::Borrowed(expected)
                 };
