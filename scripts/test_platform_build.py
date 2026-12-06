@@ -319,7 +319,7 @@ class ReleaseWorkflows(unittest.TestCase):
             "GCC RUNTIME LIBRARY EXCEPTION",
         ):
             with self.subTest(section=section):
-                self.assertIn(section, notices)
+                self.assertTrue(section in notices, f"missing section: {section}")
 
 
 class BuildInputs(unittest.TestCase):

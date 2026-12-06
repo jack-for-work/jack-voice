@@ -26,6 +26,12 @@ on:
       - '.github/workflows/build-platforms.yml'
       - '.github/workflows/release.yml'
   workflow_dispatch:
+    inputs:
+      ort_cache:
+        description: Windows ONNX Runtime cache restore
+        type: choice
+        options: [use, skip]
+        default: use
 
 permissions:
   contents: read
@@ -37,3 +43,5 @@ concurrency:
 jobs:
   platform:
     uses: ./.github/workflows/build-platforms.yml
+    with:
+      skip_ort_cache: ${{ inputs.ort_cache == 'skip' }}

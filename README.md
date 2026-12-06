@@ -22,7 +22,7 @@ Build on a host matching the target so CMake can run the eSpeak NG data compiler
 | macOS (Apple Silicon) | `aarch64-apple-darwin` | Xcode command-line tools, including Apple Clang, `otool` and `codesign`. The deployment target is macOS 13.4. | `jack-voice-macos-arm64.tar.gz` |
 | Windows x64 | `x86_64-pc-windows-msvc` | Visual Studio 2026 C++ build tools (MSVC 14.52) and the Windows SDK. Run these commands in the x64 Developer PowerShell. | `jack-voice-windows-x64.zip` |
 
-[Validate Code](.github/workflows/validate.yml) specifies the Debian 13 GCC, binutils and glibc versions. The Linux release data installer uses Bash, curl, jq and GNU coreutils.
+[Validate Code](.github/workflows/validate.yml) specifies the Debian 13 GCC, binutils and glibc versions. The statically linked glibc patch level changes only when the `libc6-dev` pin changes. The Linux release data installer uses Bash, curl, jq and GNU coreutils.
 
 ```sh
 proto trust .

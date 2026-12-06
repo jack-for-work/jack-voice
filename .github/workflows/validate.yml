@@ -29,7 +29,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends build-essential ca-certificates curl git jq python-is-python3 xz-utils \
-            gcc-14=14.2.0-19 g++-14=14.2.0-19 binutils=2.44-3
+            gcc-14=14.2.0-19 g++-14=14.2.0-19 binutils=2.44-3 libc6-dev=2.41-12+deb13u5
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

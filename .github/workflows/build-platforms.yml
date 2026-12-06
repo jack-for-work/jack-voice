@@ -2,6 +2,10 @@ name: Build native archives
 
 on:
   workflow_call:
+    inputs:
+      skip_ort_cache:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,7 +36,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends build-essential ca-certificates curl git jq python-is-python3 xz-utils \
-            gcc-14=14.2.0-19 g++-14=14.2.0-19 binutils=2.44-3
+            gcc-14=14.2.0-19 g++-14=14.2.0-19 binutils=2.44-3 libc6-dev=2.41-12+deb13u5
       - name: Check out the source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,30 +67,34 @@ jobs:
         if: runner.os == 'Windows'
         id: ort
         shell: pwsh
+        env:
+          ORT_BUILD_HASH: ${{ hashFiles('scripts/build-onnxruntime-windows.ps1', 'scripts/onnxruntime/CMakeLists.txt', '.prototools') }}
         run: |
           if (!$env:ImageOS -or !$env:ImageVersion) { throw "Runner image fingerprint is missing" }
           $pin = ./scripts/build-onnxruntime-windows.ps1 -PrintCacheKey
-          Add-Content $env:GITHUB_OUTPUT "key=$pin-$env:ImageOS-$env:ImageVersion"
+          Add-Content $env:GITHUB_OUTPUT "key=$pin-$env:ImageOS-$env:ImageVersion-$env:ORT_BUILD_HASH"
       - name: Restore the static Windows ONNX Runtime library
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && !inputs.skip_ort_cache
         id: ort-cache
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: target/ort-windows/onnxruntime.lib
-          key: ${{ steps.ort.outputs.key }}-${{ hashFiles('scripts/build-onnxruntime-windows.ps1', 'scripts/onnxruntime/CMakeLists.txt', '.prototools') }}
+          key: ${{ steps.ort.outputs.key }}
       - name: Compile ONNX Runtime with /MT
         if: runner.os == 'Windows' && steps.ort-cache.outputs.cache-hit != 'true'
         shell: pwsh
         run: ./scripts/build-onnxruntime-windows.ps1
       - name: Check the Windows ONNX Runtime CRT
         if: runner.os == 'Windows'
-        run: python scripts/platform-build.py check-windows-crt target/ort-windows/onnxruntime.lib
+        run: |
+          sha256sum target/ort-windows/onnxruntime.lib
+          python scripts/platform-build.py check-windows-crt target/ort-windows/onnxruntime.lib
       - name: Save the static Windows ONNX Runtime library
         if: runner.os == 'Windows' && steps.ort-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: target/ort-windows/onnxruntime.lib
-          key: ${{ steps.ort-cache.outputs.cache-primary-key }}
+          key: ${{ steps.ort.outputs.key }}
       - name: Build, test and verify the archive
         id: archive
         run: |
