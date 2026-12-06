@@ -1,2 +1,4 @@
+LICENSE text eol=lf
+NOTICE text eol=lf
 tests/fixtures/*.onnx binary
 crates/engine/data/*.txt.gz binary

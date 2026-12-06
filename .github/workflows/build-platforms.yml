@@ -55,16 +55,33 @@ jobs:
           if (!$env:ImageOS -or !$env:ImageVersion) { throw "Runner image fingerprint is missing" }
           $pin = ./scripts/build-onnxruntime-windows.ps1 -PrintCacheKey
           Add-Content $env:GITHUB_OUTPUT "key=$pin-$env:ImageOS-$env:ImageVersion"
-      - name: Cache the static Windows ONNX Runtime library
+      - name: Restore the static Windows ONNX Runtime library
         if: runner.os == 'Windows'
         id: ort-cache
-        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: target/ort-windows/onnxruntime.lib
           key: ${{ steps.ort.outputs.key }}-${{ hashFiles('scripts/build-onnxruntime-windows.ps1', 'scripts/onnxruntime/CMakeLists.txt', '.prototools') }}
       - name: Compile ONNX Runtime with /MT
         if: runner.os == 'Windows' && steps.ort-cache.outputs.cache-hit != 'true'
         run: ./scripts/build-onnxruntime-windows.ps1
+      - name: Check the Windows ONNX Runtime CRT
+        if: runner.os == 'Windows'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $directives = dumpbin /NOLOGO /DIRECTIVES target/ort-windows/onnxruntime.lib
+          if ($directives -match 'RuntimeLibrary=MD_|DEFAULTLIB:"?(MSVCRT|MSVCPRT)([." ]|$)') {
+            throw "The ONNX Runtime archive includes dynamic CRT object files"
+          }
+          if (!($directives -match 'RuntimeLibrary=MT_StaticRelease')) {
+            throw "The ONNX Runtime archive has no static release CRT directives"
+          }
+      - name: Save the static Windows ONNX Runtime library
+        if: runner.os == 'Windows' && steps.ort-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: target/ort-windows/onnxruntime.lib
+          key: ${{ steps.ort-cache.outputs.cache-primary-key }}
       - name: Build, test and verify the archive
         id: archive
         run: |

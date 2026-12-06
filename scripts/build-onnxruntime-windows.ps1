@@ -55,7 +55,8 @@ try {
         "-Donnxruntime_USE_DML=OFF"
         "-Donnxruntime_USE_WINML=OFF"
     )
-    & $cmake -S "$PSScriptRoot/onnxruntime" -B $build -G Ninja @options
+    # Pyke also leaves upstream compiler warnings enabled without promoting them to errors.
+    & $cmake --compile-no-warning-as-error -S "$PSScriptRoot/onnxruntime" -B $build -G Ninja @options
     & $cmake --build $build --target ort_static --parallel ([Environment]::ProcessorCount)
 
     New-Item -ItemType Directory -Force -Path $output | Out-Null
