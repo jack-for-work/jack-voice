@@ -87,6 +87,13 @@ class PrepareLanguageDataTest(unittest.TestCase):
             ],
         )
 
+    def test_english_list_includes_common_word_forms(self):
+        path = ROOT / PINS["frequency_lists"]["en"]["list_path"]
+        words = set(path.read_text(encoding="utf-8").splitlines())
+        expected = {"is", "called", "running", "opened", "later", "november",
+                    "microsoft", "ai", "pr", "html", "claude", "windows", "done"}
+        self.assertEqual(expected - words, set())
+
     def test_frequency_licences_and_release_asset_are_pinned(self):
         allowed = {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0"}
         for pin in PINS["frequency_lists"].values():
