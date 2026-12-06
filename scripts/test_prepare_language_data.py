@@ -128,6 +128,13 @@ class PrepareLanguageDataTest(unittest.TestCase):
         self.assertEqual(packed.read_bytes(), release.read_bytes())
         self.assertEqual(packed.stat().st_mode & 0o777, 0o644)
 
+    def test_portuguese_notice_credits_the_original_dictionary_license(self):
+        notice = (ROOT / "NOTICE").read_text(encoding="utf-8")
+        self.assertRegex(
+            notice,
+            r"(?m)^- br\.ispell[^\n]+GNU GPL with no version specified[^\n]+GPL version 2 section 9",
+        )
+
     def test_private_download_failure_explains_anonymous_access(self):
         root = Path(self.enterContext(TemporaryDirectory()))
         (root / "scripts").mkdir()
