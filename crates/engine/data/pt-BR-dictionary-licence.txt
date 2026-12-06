@@ -1,0 +1,10 @@
+Lista de todas as palavras do português brasileiro
+Paulo Feofiloff, Instituto de Matemática e Estatística, Universidade de São Paulo
+Publisher page: https://www.ime.usp.br/~pf/dicios/
+Data: https://www.ime.usp.br/~pf/dicios/br-utf8.txt
+
+Esta lista de palavras foi preparada a partir do trabalho de Ricardo Ueda Karpischek para o Dicionário br.ispell.
+O uso do material está sujeito à licença Creative Commons Attribution (CC BY).
+
+The publisher's notice links to CC BY 4.0:
+https://creativecommons.org/licenses/by/4.0/deed.pt-br

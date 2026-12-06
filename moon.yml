@@ -37,6 +37,7 @@ tasks:
       - crates/engine/src/**/*.rs
       - crates/engine/data/*.json
       - crates/engine/data/*.txt
+      - crates/engine/data/*.txt.gz
       - src/**/*.rs
       - tests/**/*.rs
       - tests/fixtures/*
@@ -73,20 +74,25 @@ tasks:
       - crates/engine/src/**/*.rs
       - crates/engine/data/*.json
       - crates/engine/data/*.txt
+      - crates/engine/data/*.txt.gz
       - src/**/*.rs
       - scripts/build-linux.sh
+      - scripts/check-linux-archive.sh
+      - LICENSE
+      - NOTICE
       - models.json
       - $RUSTFLAGS
       - $CARGO_ENCODED_RUSTFLAGS
       - $CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS
     outputs:
       - target/x86_64-unknown-linux-gnu/release/jack-voice
+      - target/x86_64-unknown-linux-gnu/release/jack-voice-linux-x64.tar.gz
     options:
       cache: local
       mutex: cargo
 
   test-models:
-    command: cargo test --locked --release --test real_models -- --ignored --nocapture
+    command: cargo test --locked --release --test real_models -- --ignored --nocapture --test-threads=1
     checks: *native-checks
     inputs: *test-inputs
     options:

@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import io
 import json
@@ -45,10 +46,12 @@ class PrepareLanguageDataTest(unittest.TestCase):
     def test_checked_in_language_data_matches_manifest_pins(self):
         nb = PINS["nb_uttale"]
         pinned = {nb["catalogue_snapshot"]: nb["catalogue_snapshot_sha256"]}
-        pinned.update({
-            f"crates/engine/data/common-{locale}.txt": pin["list_sha256"]
-            for locale, pin in PINS["frequency_lists"].items()
-        })
+        for source in PINS["frequency_lists"].values():
+            data = ROOT / source["list_path"]
+            content = gzip.decompress(data.read_bytes()) if data.suffix == ".gz" else data.read_bytes()
+            self.assertEqual(hashlib.sha256(content).hexdigest(), source["list_sha256"], str(data))
+            if "license_snapshot" in source:
+                pinned[source["license_snapshot"]] = source["license_snapshot_sha256"]
         for path, sha256 in pinned.items():
             self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), sha256, path)
 
@@ -89,9 +92,10 @@ class PrepareLanguageDataTest(unittest.TestCase):
         for pin in PINS["frequency_lists"].values():
             self.assertIn(pin["license"], allowed)
         packed = PINS["nb_uttale"]["release"]
-        self.assertRegex(packed["url"], r"/releases/download/[^/]+/east-written\.tsv\.gz$")
+        self.assertRegex(packed["url"], r"/releases/download/[^/]+/east-written(?:-r\d+)?\.tsv\.gz$")
         self.assertRegex(packed["sha256"], r"^[a-f0-9]{64}$")
         self.assertGreater(packed["bytes"], 0)
+        self.assertIn("public", packed["anonymous_access"])
         self.assertTrue((ROOT / "NOTICE").is_file())
 
     def test_installer_verifies_and_replaces_a_corrupt_map_without_the_source_zip(self):

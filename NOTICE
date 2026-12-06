@@ -10,7 +10,7 @@ NB Uttale v1.0, Standard East Norwegian written style, by Språkbanken at the Na
 
 ## English common words
 
-Shiberu English Word Frequency List 2026 by Shiberu (https://shiberu.app/english-frequency-list), licensed under CC BY-SA 4.0. Jack Voice extracts the lemma column, case-folds and NFC-normalizes it, deduplicates, and sorts. The resulting list is distributed under CC BY-SA 4.0. The source README records the corpus credits.
+Shiberu English Word Frequency List 2026 by Shiberu (https://shiberu.app/english-frequency-list), licensed under CC BY-SA 4.0. Jack Voice keeps lowercase lemmas through rank 30,000, normalizes Unicode composition and case, deduplicates, and sorts. The resulting list is distributed under CC BY-SA 4.0. The source README records the corpus credits.
 
 - Source README <https://shiberu.app/data/frequency/en-frequency-2026-README.txt>
 - CC BY-SA 4.0 legal code <https://creativecommons.org/licenses/by-sa/4.0/>
@@ -22,13 +22,13 @@ Shiberu English Word Frequency List 2026 by Shiberu (https://shiberu.app/english
 - Creative Commons YouTube, per-video CC BY, via Common Pile v0.1 <https://huggingface.co/common-pile>
 - English Wikipedia contributors, CC BY-SA 4.0 <https://en.wikipedia.org/>
 
-## Portuguese common words
+## Brazilian Portuguese words
 
-Leipzig Corpora Collection / Wortschatz Leipzig, Universität Leipzig. The Portuguese list uses the publisher's own word-frequency API response for `por_news_2013_1M`, for which the publisher's OpenAPI declaration specifies CC BY 4.0. Jack Voice extracts the first 15,000 ranked word entries, case-folds and NFC-normalizes them, deduplicates, and sorts.
+*Lista de todas as palavras do português brasileiro*, curated by Paulo Feofiloff at the University of São Paulo's Institute of Mathematics and Statistics, based on Ricardo Ueda Karpischek's br.ispell dictionary. The publisher makes the UTF-8 word list available under CC BY 4.0. Jack Voice normalizes case and Unicode composition, removes duplicates and gzip-compresses the sorted words.
 
-- Licence declaration <https://api.wortschatz-leipzig.de/ws/swagger-ui/index.html>
+- Publisher, licence and downloads <https://www.ime.usp.br/`pf/dicios/>
+- Pinned licence notice in `crates/engine/data/pt-BR-dictionary-licence.txt`
 - CC BY 4.0 legal code <https://creativecommons.org/licenses/by/4.0/>
-- D. Goldhahn, T. Eckart and U. Quasthoff (2012), *Building Large Monolingual Dictionaries at the Leipzig Corpora Collection: From 100 to 200 Languages* <https://aclanthology.org/L12-1154/>
 
 ## Other data
 

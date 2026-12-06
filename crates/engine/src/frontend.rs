@@ -1,10 +1,12 @@
 use crate::{Locale, espeak::Espeak, nb_uttale::NbUttale, normalize};
 use anyhow::Result;
 use caseless::default_case_fold_str;
+use flate2::read::GzDecoder;
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd};
 use regex::{Captures, Regex};
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
+use std::io::Read;
 use std::net::Ipv6Addr;
 use std::sync::LazyLock;
 use unicode_normalization::UnicodeNormalization;
@@ -70,8 +72,14 @@ static NB_TOKEN: LazyLock<Regex> = LazyLock::new(|| {
 });
 static EN_WORDS: LazyLock<HashSet<&str>> =
     LazyLock::new(|| include_str!("../data/common-en.txt").lines().collect());
-static PT_WORDS: LazyLock<HashSet<&str>> =
-    LazyLock::new(|| include_str!("../data/common-pt-BR.txt").lines().collect());
+static PT_WORDS_TEXT: LazyLock<String> = LazyLock::new(|| {
+    let mut words = String::new();
+    GzDecoder::new(&include_bytes!("../data/common-pt-BR.txt.gz")[..])
+        .read_to_string(&mut words)
+        .expect("valid Portuguese word list");
+    words
+});
+static PT_WORDS: LazyLock<HashSet<&str>> = LazyLock::new(|| PT_WORDS_TEXT.lines().collect());
 
 static INITIALISM: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\b(?:CI|HTTPS|VPN)\b").expect("valid initialisms"));
@@ -300,6 +308,32 @@ fn abbreviation(word: &str, following: &str, locale: Locale) -> bool {
                 .all(|part| part.len() == 1 && part.as_bytes()[0].is_ascii_alphabetic()))
 }
 
+// eSpeak places its stress marker at the vowel, after the onset consonants.
+const NB_VOWELS: &str = "aeiouyɑɐɒæəɛɜɞɘɵɤɨɪʊʉʏʌɔœøɶɯɚɝ";
+static NB_STRESSED_ONSET: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!("([ˈˌ])([^{NB_VOWELS}ˈˌː ]+)([{NB_VOWELS}])"))
+        .expect("Bokmål stress pattern")
+});
+static NB_USUALLY_UNSTRESSED: LazyLock<HashSet<&str>> = LazyLock::new(|| {
+    concat!(
+        "at av de deg dem den der dere det du en er et for han har hun i ",
+        "jeg kan med meg men og om på seg som til var vi"
+    )
+    .split_whitespace()
+    .collect()
+});
+
+fn bokmal_timing<'a>(word: &str, phones: &'a str, within_phrase: bool) -> Cow<'a, str> {
+    if !phones.contains(['ˈ', 'ˌ']) {
+        return Cow::Borrowed(phones);
+    }
+    if within_phrase && NB_USUALLY_UNSTRESSED.contains(word.to_lowercase().as_str()) {
+        Cow::Owned(phones.replace(['ˈ', 'ˌ'], ""))
+    } else {
+        NB_STRESSED_ONSET.replace_all(phones, "${2}${1}${3}")
+    }
+}
+
 pub struct Phones {
     pub ids: Vec<i64>,
 }
@@ -334,6 +368,14 @@ pub fn phonemize(
         }
         if let Some(phones) = route.phones {
             spell(espeak, &text[start..span.start], language, &mut ipa)?;
+            let within_phrase = text[span.end..]
+                .trim_start()
+                .starts_with(char::is_alphanumeric);
+            let phones = if locale == Locale::Nb && route.nb_uttale {
+                bokmal_timing(&text[span.clone()], &phones, within_phrase)
+            } else {
+                Cow::Borrowed(phones.as_ref())
+            };
             append(&mut ipa, &phones, text[..span.start].ends_with('-'));
             start = span.end;
             language = locale;
@@ -359,6 +401,7 @@ struct Route<'a> {
     language: Locale,
     phones: Option<Cow<'a, str>>,
     reason: &'static str,
+    nb_uttale: bool,
 }
 
 impl<'a> Route<'a> {
@@ -367,6 +410,7 @@ impl<'a> Route<'a> {
             language,
             reason,
             phones: None,
+            nb_uttale: false,
         }
     }
 
@@ -375,6 +419,14 @@ impl<'a> Route<'a> {
             language: Locale::Nb,
             reason,
             phones: Some(phones.into()),
+            nb_uttale: false,
+        }
+    }
+
+    fn nb_uttale(phones: impl Into<Cow<'a, str>>, reason: &'static str) -> Self {
+        Self {
+            nb_uttale: true,
+            ..Self::norwegian(phones, reason)
         }
     }
 }
@@ -439,59 +491,100 @@ fn route_word<'a>(
     if let Some(phones) = override_phones(word) {
         return Route::norwegian(phones, "hand override");
     }
+    if let Some(phones) = match word {
+        "Kiwi" | "KIWI" => Some("ˈkiːvɪ"),
+        "Rema" | "REMA" => Some("ˈreːmɑ"),
+        _ => None,
+    } {
+        return Route::norwegian(phones, "case-sensitive brand override");
+    }
     let folded = default_case_fold_str(word);
+    let dictionary = nb.lookup_folded(word, &folded);
+    let nb_letters = folded.contains(['æ', 'ø', 'å']);
+    let capitalized = !sentence_initial && word.starts_with(char::is_uppercase);
+    let exact_capitalized = capitalized && dictionary.is_some_and(|(_, exact)| exact);
+    if (nb_letters || exact_capitalized || matches!(word, "NAV" | "obos"))
+        && let Some((phones, exact)) = dictionary
+    {
+        return dictionary_reading(phones, exact);
+    }
+
     let in_english = in_english_list(&folded);
-    let in_portuguese = PT_WORDS.contains(folded.as_str());
+    let in_portuguese = reply != Locale::Nb && PT_WORDS.contains(folded.as_str());
+    let lowercase = !word.chars().any(char::is_uppercase);
     if (reply == Locale::En && in_english) || (reply == Locale::Pt && in_portuguese) {
         return Route::speak(reply, "common reply-locale word");
     }
     if reply == Locale::Pt && in_english {
-        return Route::speak(Locale::En, "common English word absent from reply lexicon");
+        return if lowercase {
+            Route::speak(Locale::En, "common English word absent from reply lexicon")
+        } else {
+            Route::speak(reply, "capitalized word in Portuguese reply")
+        };
     }
 
-    let nb_letters = folded.contains(['æ', 'ø', 'å']);
-    let capitalized = !sentence_initial && word.starts_with(char::is_uppercase);
     let uncommon_lowercase = !in_english
         && !in_portuguese
-        && word == folded
+        && lowercase
         && word.chars().filter(|ch| ch.is_alphabetic()).count() >= 6;
-    let dictionary = nb.lookup_folded(word, &folded);
     let dictionary_evidence =
         reply == Locale::Nb || nb_letters || capitalized || uncommon_lowercase;
     if dictionary_evidence && let Some((phones, exact)) = dictionary {
-        let reason = if exact {
-            "NB Uttale exact"
-        } else {
-            "NB Uttale case-folded"
-        };
-        return Route::norwegian(phones, reason);
+        return dictionary_reading(phones, exact);
     }
 
     if let Some(compound) = nb.compound(word)
         && (reply == Locale::Nb
-            || nb_letters
-            || compound.has_linker
-            || compound.parts.iter().any(|part| {
-                let folded = default_case_fold_str(part);
-                !in_english_list(&folded) && !PT_WORDS.contains(folded.as_str())
-            }))
+            || (!english_compound(&folded)
+                && (nb_letters
+                    || compound.has_linker
+                    || credible_norwegian_parts(nb, &compound.parts, reply))))
     {
         if let Some((phones, exact)) = dictionary {
-            return Route::norwegian(
-                phones,
-                if exact {
-                    "NB Uttale exact"
-                } else {
-                    "NB Uttale case-folded"
-                },
-            );
+            return dictionary_reading(phones, exact);
         }
-        return Route::norwegian(compound.phones, "NB Uttale compound");
+        return Route::nb_uttale(compound.phones, "NB Uttale compound");
     }
     if in_english && reply == Locale::Nb && nb.is_available() {
         return Route::speak(Locale::En, "common English word absent from reply lexicon");
     }
     Route::speak(reply, "reply-locale eSpeak fallback")
+}
+
+fn dictionary_reading(phones: &str, exact: bool) -> Route<'_> {
+    let reason = if exact {
+        "NB Uttale exact"
+    } else {
+        "NB Uttale case-folded"
+    };
+    Route::nb_uttale(phones, reason)
+}
+
+fn credible_norwegian_parts(nb: &NbUttale, parts: &[&str], reply: Locale) -> bool {
+    let mut has_uncommon_part = false;
+    for part in parts {
+        let folded = default_case_fold_str(part);
+        // A capitalized name found only inside the split does not establish a compound.
+        if !nb
+            .lookup_folded(&folded, &folded)
+            .is_some_and(|(_, exact)| exact)
+        {
+            return false;
+        }
+        has_uncommon_part |= match reply {
+            Locale::En => !in_english_list(&folded),
+            Locale::Pt => !PT_WORDS.contains(folded.as_str()),
+            Locale::Nb => unreachable!("already Norwegian"),
+        };
+    }
+    has_uncommon_part
+}
+
+fn english_compound(folded: &str) -> bool {
+    folded.char_indices().skip(3).any(|(index, _)| {
+        let (left, right) = folded.split_at(index);
+        right.chars().count() >= 3 && in_english_list(left) && in_english_list(right)
+    })
 }
 
 fn override_phones(word: &str) -> Option<Cow<'static, str>> {
@@ -1102,7 +1195,7 @@ mod round_one_language_tests {
         let espeak = Espeak::new().unwrap();
         let lexicon = NbUttale::from_text("møtet\tˈmøːtə\nteam\tˈtiːm\n".into()).unwrap();
         let actual = phonemize(&espeak, &lexicon, "Team-møtet", Locale::Nb, false, true).unwrap();
-        assert_eq!(actual.ids, encode("ˈtiːmˈmøːtə", Locale::Nb, |_, _| {}));
+        assert_eq!(actual.ids, encode("tˈiːmmˈøːtə", Locale::Nb, |_, _| {}));
     }
 
     #[test]
@@ -1146,5 +1239,22 @@ mod round_two_language_tests {
             })
             .collect();
         assert!(mismatches.is_empty(), "{mismatches:?}");
+    }
+}
+
+#[cfg(test)]
+mod nb_uttale_timing_tests {
+    use super::*;
+
+    #[test]
+    fn aligns_bokmal_stress_without_dropping_vowel_length() {
+        let espeak = Espeak::new().unwrap();
+        let nb = NbUttale::from_text("Bergen\tˈbærɡən\nfor\tˈfɔr\nkan\tˈkɑːn\n".into()).unwrap();
+        assert_eq!(
+            phonemize(&espeak, &nb, "For Bergen kan", Locale::Nb, false, true)
+                .unwrap()
+                .ids,
+            encode("fɔr bˈærɡən kˈɑːn", Locale::Nb, |_, _| {})
+        );
     }
 }

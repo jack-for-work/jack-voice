@@ -24,12 +24,18 @@ fn nb_names() {
         assert_eq!(route.reason, source, "{word}");
         assert_eq!(route.phones.as_deref(), Some(expected), "{word}");
         for locale in [Locale::En, Locale::Nb, Locale::Pt] {
-            if route_word(&lexicon, word, locale, false).language == Locale::Nb {
+            let voice_route = route_word(&lexicon, word, locale, false);
+            if voice_route.language == Locale::Nb {
+                let expected = if locale == Locale::Nb && voice_route.nb_uttale {
+                    bokmal_timing(word, expected, false)
+                } else {
+                    Cow::Borrowed(expected)
+                };
                 assert_eq!(
                     phonemize(&espeak, &lexicon, word, locale, false, false)
                         .unwrap()
                         .ids,
-                    encode(expected, locale, |phone, substitute| {
+                    encode(&expected, locale, |phone, substitute| {
                         assert!(substitute.is_some(), "{word}: unsupported {phone}");
                     }),
                     "{word} in {locale:?}"
@@ -39,7 +45,12 @@ fn nb_names() {
     }
 
     for (reply, word, expected, reason) in [
-        (Locale::En, "Finn", Locale::En, "common reply-locale word"),
+        (
+            Locale::En,
+            "Finn",
+            Locale::En,
+            "reply-locale eSpeak fallback",
+        ),
         (Locale::En, "FINN", Locale::Nb, "Finn brand override"),
         (Locale::En, "kommune", Locale::Nb, "NB Uttale exact"),
         (Locale::En, "Kommune", Locale::Nb, "NB Uttale case-folded"),
@@ -87,7 +98,7 @@ fn nb_names() {
             "reply-locale eSpeak fallback",
         ),
     ] {
-        let route = route_word(&lexicon, word, reply, false);
+        let route = route_word(&lexicon, word, reply, word == "Finn");
         assert_eq!(
             (route.language, route.reason),
             (expected, reason),

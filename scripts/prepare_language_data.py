@@ -64,6 +64,7 @@ def nofabet_to_ipa(text, archive_ipa):
 
 # NB Uttale uses PP and DT where other tag sets use PREP and DET.
 FUNCTION_POS = {"KN", "PN", "PP", "DT", "PREP", "ADV", "DET"}
+PREFERRED_CONTENT_POS = {"VB", "JJ", "VERB", "ADJ"}
 
 
 def remove_expansions(entries):
@@ -97,8 +98,9 @@ def packed_entries(archive, member):
                 continue
             spelling = nfc(row["wordform"])
             ipa = nofabet_to_ipa(row["nofabet_transcription"], row["ipa_transcription"])
-            has_function, frequency = entries[spelling].get(ipa, (False, 0))
-            entries[spelling][ipa] = (has_function or pos in FUNCTION_POS, frequency + 1)
+            priority = 2 if pos in FUNCTION_POS else int(pos in PREFERRED_CONTENT_POS)
+            previous_priority, frequency = entries[spelling].get(ipa, (0, 0))
+            entries[spelling][ipa] = (max(priority, previous_priority), frequency + 1)
     remove_expansions(entries)
     for spelling in sorted(entries, key=lambda word: (word.casefold(), word)):
         readings = entries[spelling]
@@ -172,20 +174,35 @@ def prepare_nb(cache, pin):
     return output
 
 
+def english_lemmas(stream, max_rank):
+    for row in csv.DictReader(stream, delimiter="\t"):
+        if int(row["rank"]) > max_rank:
+            break
+        lemma = row["lemma"]
+        if lemma and not any(letter.isupper() for letter in lemma):
+            yield lemma
+
+
 def prepare_frequencies(cache):
     for locale, pin in PINS["frequency_lists"].items():
         source = fetch(cache, pin)
         with source.open(encoding="utf-8") as stream:
             if locale == "en":
-                words = (row["lemma"] for row in csv.DictReader(stream, delimiter="\t"))
+                words = english_lemmas(stream, pin["max_rank"])
             else:
-                words = (row["word"] for row in json.load(stream))
+                words = (line.strip() for line in stream)
             folded = {nfc(word).casefold() for word in words if word}
-        output = ROOT / f"crates/engine/data/common-{locale}.txt"
         result = ("\n".join(sorted(folded)) + "\n").encode()
         if hashlib.sha256(result).hexdigest() != pin["list_sha256"]:
             raise ValueError(f"Generated word list for {locale} differs from the pin")
-        output.write_bytes(result)
+        output = ROOT / pin["list_path"]
+        if output.suffix == ".gz":
+            with output.open("wb") as file, gzip.GzipFile(
+                filename="", mode="wb", fileobj=file, mtime=0, compresslevel=6
+            ) as compressed:
+                compressed.write(result)
+        else:
+            output.write_bytes(result)
 
 
 def main():

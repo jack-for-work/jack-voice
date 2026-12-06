@@ -79,13 +79,14 @@
     "source_path": "nb-uttale-source.zip",
     "catalogue_snapshot": "crates/engine/data/nb-uttale-catalogue.txt",
     "tsv_bytes": 22677734,
-    "tsv_sha256": "f1a6f07abb4e81c7b5820f419ee8d0d6c591f16e3e64b37f61b3bf83f4a52b62",
+    "tsv_sha256": "7519ff210d37df80a32a69a1a75406b95088ec576abf4ee6aa9a96c9ef32a655",
     "catalogue_snapshot_sha256": "1b3ccd22943e24c368a146538f1f6bf2ca0a0563f10bfc192aaf966fe6e58ad4",
     "release": {
       "tag": "data-nb-uttale-1.0",
-      "url": "https://github.com/jack-for-work/jack-voice/releases/download/data-nb-uttale-1.0/east-written.tsv.gz",
-      "bytes": 4541326,
-      "sha256": "38b915ea1a74b195e62c579d6ae23f158842554d088f150d69ab0d80b5bf8c89"
+      "url": "https://github.com/jack-for-work/jack-voice/releases/download/data-nb-uttale-1.0/east-written-r2.tsv.gz",
+      "bytes": 4539901,
+      "sha256": "fddb9f3a5634cbc02c6374170c043db37bcf69dfbcac35843742e8347600ea97",
+      "anonymous_access": "Anonymous downloads work once jack-for-work/jack-voice is public. CI uses JACK_VOICE_GITHUB_TOKEN while the repository is private."
     }
   },
   "frequency_lists": {
@@ -96,16 +97,21 @@
       "license_url": "https://shiberu.app/english-frequency-list#licence-and-credit",
       "bytes": 1596576,
       "sha256": "2f61092610bf4ab6b32be168dfe45558093d859cebb99dd50b500eab40b2b8fe",
-      "list_sha256": "39945595adef5530d775aa5191b7fbca002d42bf15857bce1a4af305edf116cc"
+      "list_sha256": "a0f856c20aecef141f774ba8b54096537fc5c4a1d427e42269572eee81c393df",
+      "max_rank": 30000,
+      "list_path": "crates/engine/data/common-en.txt"
     },
     "pt-BR": {
-      "source_path": "leipzig-pt-15000.json",
-      "url": "https://api.wortschatz-leipzig.de/ws/words/por_news_2013_1M/wordlist/?limit=15000",
+      "source_path": "br-utf8.txt",
+      "url": "https://www.ime.usp.br/~pf/dicios/br-utf8.txt",
       "license": "CC-BY-4.0",
-      "license_url": "https://api.wortschatz-leipzig.de/ws/v3/api-docs",
-      "bytes": 615200,
-      "sha256": "594dc56dc1a5e1af4ead0424eaec46126f53df85e675b32114789fbcb7e1828f",
-      "list_sha256": "6917b33bb982686532dc8707ece5087fb9bc818814aaa2b10e3a9db5e380c201"
+      "license_url": "https://www.ime.usp.br/~pf/dicios/",
+      "license_snapshot": "crates/engine/data/pt-BR-dictionary-licence.txt",
+      "license_snapshot_sha256": "6cf3bfdfe931a419c4623ce5819bff44c6d9d2f14b464661cdc261cdad459c6c",
+      "bytes": 2927338,
+      "sha256": "36ae3cead899c9746d116d2332422bc5ba23476132449d9f06911ef396bf3558",
+      "list_path": "crates/engine/data/common-pt-BR.txt.gz",
+      "list_sha256": "7916ba90d7b07cbd61ea416fd21c0a18e28054bd62a5362eaca3b5cc46a6bcb3"
     }
   }
 }
