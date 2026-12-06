@@ -61,6 +61,10 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           python -B -m unittest discover -s scripts -p test_platform_build.py
+      - name: Check generated Rust crate notices
+        run: |
+          cargo install cargo-about --version 0.9.3 --locked --features cli
+          python scripts/generate-crate-notices.py --check
       - name: Validate the Linux engine
         env:
           JACK_VOICE_GITHUB_TOKEN: ${{ github.token }}

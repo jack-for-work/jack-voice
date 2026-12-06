@@ -95,6 +95,8 @@ The opt-in model test also checks that all ten invented Bokmål prompts together
 
 ## Licences
 
+After updating `Cargo.lock`, run `cargo install cargo-about --version 0.9.3 --locked --features cli` and `python scripts/generate-crate-notices.py` to refresh the Rust crate licences in `THIRD_PARTY_NOTICES`. Validate checks the generated text for all three targets.
+
 | Component | Licence and source |
 | --- | --- |
 | jack-voice | GPL-3.0. [Repository licence](LICENSE) |
