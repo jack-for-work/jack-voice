@@ -258,16 +258,10 @@ fn write_wave(path: &Path, pcm: &[i16]) {
     file.flush().unwrap();
 }
 
-#[test]
-#[ignore = "downloads and verifies the three FP32 models on demand; run moon run :test-models"]
-fn release_streams_the_pinned_voices() {
-    let manifest: Manifest = serde_json::from_str(include_str!("../models.json")).unwrap();
-    let prompts: HashMap<String, Vec<String>> =
-        serde_json::from_str(include_str!("fixtures/prompts-v2.json")).unwrap();
-    let cache = cache_dir();
+fn prepare_nb_map(cache: &Path) {
     let prepared = Command::new("bash")
         .arg("scripts/install-nb-lexicon.sh")
-        .env("JACK_VOICE_MODEL_CACHE", &cache)
+        .env("JACK_VOICE_MODEL_CACHE", cache)
         .output()
         .unwrap();
     assert!(
@@ -275,6 +269,44 @@ fn release_streams_the_pinned_voices() {
         "{}",
         String::from_utf8_lossy(&prepared.stderr)
     );
+}
+
+#[test]
+#[ignore = "runs the pinned Bokmål model; run moon run :test-models"]
+fn bokmal_normal_audio_length_matches_main() {
+    // Normal speed, all ten invented Bokmål prompts, main at da2d423.
+    const MAIN_SAMPLES: usize = 1_047_000;
+    let manifest: Manifest = serde_json::from_str(include_str!("../models.json")).unwrap();
+    let prompts: HashMap<String, Vec<String>> =
+        serde_json::from_str(include_str!("fixtures/prompts-v2.json")).unwrap();
+    let cache = cache_dir();
+    prepare_nb_map(&cache);
+    let model = manifest
+        .voices
+        .iter()
+        .find(|model| model.locale == "nb-NO")
+        .unwrap();
+    let mut client = Client::start(&cache);
+    client.load(model, &cache);
+    let samples: usize = prompts["nb-NO"]
+        .iter()
+        .map(|text| client.speak("nb-NO", text, "normal").pcm.len())
+        .sum();
+    println!("Bokmål duration, {samples} samples versus {MAIN_SAMPLES} on main");
+    assert!(
+        samples.abs_diff(MAIN_SAMPLES) * 100 <= MAIN_SAMPLES * 5,
+        "Bokmål Normal audio differed by more than 5% from main ({samples} vs {MAIN_SAMPLES} samples)"
+    );
+}
+
+#[test]
+#[ignore = "downloads and verifies the three FP32 models on demand; run moon run :test-models"]
+fn release_streams_the_pinned_voices() {
+    let manifest: Manifest = serde_json::from_str(include_str!("../models.json")).unwrap();
+    let prompts: HashMap<String, Vec<String>> =
+        serde_json::from_str(include_str!("fixtures/prompts-v2.json")).unwrap();
+    let cache = cache_dir();
+    prepare_nb_map(&cache);
     let audit_dir = env::var_os("JACK_VOICE_AUDIT_DIR").map(PathBuf::from);
     println!(
         "Binary bytes: {}",

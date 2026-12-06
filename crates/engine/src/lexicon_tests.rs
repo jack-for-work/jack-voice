@@ -146,6 +146,9 @@ fn nb_names_function_word_readings() {
         ("om", "ˈɔm"),
         ("når", "ˈnɔr"),
         ("der", "ˈdæːr"),
+        ("er", "ˈæːr"),
+        ("kan", "ˈkɑn"),
+        ("ser", "ˈseːr"),
         ("log", "ˈloːɡ"),
     ] {
         let route = route_word(&lexicon, word, Locale::Nb, false);
@@ -218,4 +221,40 @@ fn nb_names_applies_the_norwegian_reading_to_lowercase_kommune() {
         let route = route_word(&lexicon, "kommune", locale, false);
         assert_eq!(route.phones.as_deref(), Some("kʊˈmʉːnə"));
     }
+}
+
+#[test]
+#[ignore = "requires the real NB Uttale map; run moon run :test-nb-lexicon"]
+fn nb_names_routes_the_entire_fixture_and_norwegian_names_in_foreign_replies() {
+    let path = PathBuf::from(env::var_os("JACK_VOICE_NB_LEXICON").unwrap());
+    let lexicon = NbUttale::load(&path).unwrap();
+    let names = [
+        "Henrik",
+        "Stavanger",
+        "Bjørn",
+        "Lars",
+        "Ingrid",
+        "Solveig",
+        "Sigrid",
+        "Kari",
+        "Trondheim",
+        "Bergen",
+        "Kiwi",
+        "Rema",
+    ];
+    let mut mismatches = Vec::new();
+    for word in CASES
+        .lines()
+        .skip(1)
+        .map(|line| line.split_once('\t').unwrap().0)
+        .chain(names)
+    {
+        for reply in [Locale::En, Locale::Pt] {
+            let route = route_word(&lexicon, word, reply, false);
+            if route.language != Locale::Nb || route.phones.is_none() {
+                mismatches.push((word, reply, route.reason));
+            }
+        }
+    }
+    assert!(mismatches.is_empty(), "{mismatches:?}");
 }

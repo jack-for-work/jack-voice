@@ -64,13 +64,24 @@ class PrepareLanguageDataTest(unittest.TestCase):
                 "bord,NN,B OO1 R,'buːr\n"
                 "bord,NN,B OA1 R,'boːr\n"
                 "bord,VB,B OO1 R,'buːr\n"
+                "er,NN,EE1 AX0 R,'eː.ər\n"
+                "er,VB,AE1 R,'æːr\n"
+                "kan,NN,K AA1 N,'kɑːn\n"
+                "kan,NN,K AA1 N,'kɑːn\n"
+                "kan,VB,K AH1 N,'kɑn\n"
+                "ser,NN,EH1 S AX0 R,'ɛ.sər\n"
+                "ser,VB,S EE1 R,'seːr\n"
                 "log,NN,L OAH0 G AH0 R IH2 T M AX0,lɔ.gɑ.\"rɪt.mə\n"
                 "log,VB,L OA1 G,'loːg\n"
                 "logaritme,NN,L OAH0 G AH0 R IH2 T M AX0,lɔ.gɑ.\"rɪt.mə\n",
             )
         self.assertEqual(
             b"".join(packed_entries(archive, "written.csv")).decode().splitlines(),
-            ["bord\tˈbuːr|ˈboːr", "for\tˈfɔr|ˈfuːr", "log\tˈloːɡ", "logaritme\tlɔɡɑˈrɪtmə"],
+            [
+                "bord\tˈbuːr|ˈboːr", "er\tˈæːr|ˈeːər", "for\tˈfɔr|ˈfuːr",
+                "kan\tˈkɑn|ˈkɑːn", "log\tˈloːɡ", "logaritme\tlɔɡɑˈrɪtmə",
+                "ser\tˈseːr|ˈɛsər",
+            ],
         )
 
     def test_frequency_licences_and_release_asset_are_pinned(self):
@@ -105,3 +116,29 @@ class PrepareLanguageDataTest(unittest.TestCase):
         self.assertEqual(Path(installed), packed)
         self.assertEqual(packed.read_bytes(), release.read_bytes())
         self.assertEqual(packed.stat().st_mode & 0o777, 0o644)
+
+    def test_english_lemmas_exclude_capitalized_names_and_rank_30001(self):
+        from prepare_language_data import english_lemmas
+
+        source = io.StringIO(
+            "rank\tlemma\tper_million\n"
+            "1\tthe\t100\n2\tIngrid\t30\n29999\tquick\t1\n"
+            "30000\tdeck\t1\n30001\tkommune\t1\n"
+        )
+        self.assertEqual(list(english_lemmas(source, 30_000)), ["the", "quick", "deck"])
+
+    def test_private_download_failure_explains_anonymous_access(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        (root / "scripts").mkdir()
+        script = root / "scripts/install-nb-lexicon.sh"
+        shutil.copy(ROOT / "scripts/install-nb-lexicon.sh", script)
+        config = {"nb_uttale": {"path": "east-written.tsv.gz", "release": {
+            "url": (root / "missing.gz").as_uri(), "bytes": 5, "sha256": "0" * 64,
+        }}}
+        (root / "models.json").write_text(json.dumps(config))
+        env = dict(os.environ, JACK_VOICE_MODEL_CACHE=str(root / "cache"))
+        env.pop("JACK_VOICE_GITHUB_TOKEN", None)
+        failed = subprocess.run(["bash", str(script)], env=env, text=True, capture_output=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("Anonymous downloads work once the repository is public", failed.stderr)
+        self.assertIn("JACK_VOICE_GITHUB_TOKEN", failed.stderr)

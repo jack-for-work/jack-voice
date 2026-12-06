@@ -1121,3 +1121,30 @@ mod round_one_language_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod round_two_language_tests {
+    use super::*;
+
+    #[test]
+    fn protects_portuguese_words_and_requires_lowercase_for_english_switches() {
+        let nb = NbUttale::default();
+        let cases = [
+            ("Ligue", Locale::Pt),
+            ("ligue", Locale::Pt),
+            ("camas", Locale::Pt),
+            ("amado", Locale::Pt),
+            ("mote", Locale::Pt),
+            ("Quick", Locale::Pt),
+            ("quick", Locale::En),
+        ];
+        let mismatches: Vec<_> = cases
+            .into_iter()
+            .filter_map(|(word, expected)| {
+                let actual = route_word(&nb, word, Locale::Pt, false).language;
+                (actual != expected).then_some((word, actual, expected))
+            })
+            .collect();
+        assert!(mismatches.is_empty(), "{mismatches:?}");
+    }
+}
