@@ -261,7 +261,12 @@ def main():
         print(archive.relative_to(ROOT).as_posix())
         return
     if options.operation == "build":
-        cargo(["build", "--locked", "--release", "--target-dir", str(ROOT / "target")], target)
+        build_args = ["--locked", "--release", "--target-dir", str(ROOT / "target")]
+        if windows:
+            # Eliminate the PE wall-clock timestamp and the generated PDB identifier.
+            cargo(["rustc", *build_args, "--", "-Clink-arg=/Brepro", "-Clink-arg=/DEBUG:NONE"], target)
+        else:
+            cargo(["build", *build_args], target)
         binary = release / executable
         if target.endswith("-apple-darwin"):
             subprocess.run(["xcrun", "strip", "-S", "-x", binary], check=True)
