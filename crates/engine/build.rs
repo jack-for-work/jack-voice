@@ -98,30 +98,38 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ])
         .arg(format!("-DCMAKE_MAKE_PROGRAM={ninja}"));
     // eSpeak defaults to 160 bytes, shorter than nested Cargo output paths.
+    let unix_flags = format!(
+        "-DCMAKE_C_FLAGS=-DN_PATH_HOME=4096 \"-ffile-prefix-map={}=/espeak-ng\"",
+        source.display()
+    );
     match target.as_str() {
         "x86_64-unknown-linux-gnu" => configure.args([
             "-DCMAKE_C_COMPILER=gcc",
             "-DCMAKE_CXX_COMPILER=g++",
-            "-DCMAKE_C_FLAGS=-DN_PATH_HOME=4096",
+            &unix_flags,
         ]),
         "aarch64-apple-darwin" => configure
             .args([
                 "-DCMAKE_C_COMPILER=clang",
                 "-DCMAKE_CXX_COMPILER=clang++",
-                "-DCMAKE_C_FLAGS=-DN_PATH_HOME=4096",
+                &unix_flags,
                 "-DCMAKE_OSX_ARCHITECTURES=arm64",
             ])
             .arg(format!(
                 "-DCMAKE_OSX_DEPLOYMENT_TARGET={}",
                 env::var("MACOSX_DEPLOYMENT_TARGET").unwrap_or_else(|_| "13.4".into())
             )),
-        "x86_64-pc-windows-msvc" => configure.args([
-            "-DCMAKE_C_COMPILER=cl",
-            "-DCMAKE_CXX_COMPILER=cl",
-            "-DCMAKE_C_FLAGS=/DN_PATH_HOME=4096 /utf-8",
-            "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
-            "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
-        ]),
+        "x86_64-pc-windows-msvc" => configure
+            .args([
+                "-DCMAKE_C_COMPILER=cl",
+                "-DCMAKE_CXX_COMPILER=cl",
+                "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
+                "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+            ])
+            .arg(format!(
+                "-DCMAKE_C_FLAGS=/DN_PATH_HOME=4096 /utf-8 /d1trimfile:\"{}\"",
+                source.display()
+            )),
         _ => return Err(format!("unsupported target: {target}").into()),
     };
     run(&mut configure)?;

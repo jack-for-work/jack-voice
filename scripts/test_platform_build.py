@@ -114,6 +114,7 @@ class PlatformArchives(unittest.TestCase):
         for dependency in (
             "@rpath/libonnxruntime.dylib",
             "/usr/local/lib/libonnxruntime.dylib",
+            "/System/Library/Frameworks/../../..",
             "/System/Library/Frameworks/CoreML.framework/../../../libSystem.B.dylib",
             "/System/Library/PrivateFrameworks/CoreML.framework/Versions/A/CoreML",
             "/System/Library/Frameworks/CoreML.framework//CoreML",

@@ -18,7 +18,7 @@ Build on a host matching the target so CMake can run the eSpeak NG data compiler
 | --- | --- | --- | --- |
 | Linux x64 | `x86_64-unknown-linux-gnu` | GCC, G++, glibc development headers and GNU binutils | `jack-voice-linux-x64.tar.gz` |
 | macOS (Apple Silicon) | `aarch64-apple-darwin` | Xcode command-line tools, including Apple Clang, `otool` and `codesign`. The deployment target is macOS 13.4. | `jack-voice-macos-arm64.tar.gz` |
-| Windows x64 | `x86_64-pc-windows-msvc` | Visual Studio 2022 C++ build tools and the Windows SDK. Run these commands in the x64 Developer PowerShell. | `jack-voice-windows-x64.zip` |
+| Windows x64 | `x86_64-pc-windows-msvc` | Visual Studio 2026 C++ build tools (MSVC 14.52) and the Windows SDK. Run these commands in the x64 Developer PowerShell. | `jack-voice-windows-x64.zip` |
 
 [Validate Code](.github/workflows/validate.yml) specifies the Debian 13 GCC, binutils and glibc versions. The Linux release data installer uses Bash, curl, jq and GNU coreutils.
 
@@ -50,7 +50,9 @@ The smoke test loads the checked-in fixture model into the extracted executable 
 
 ### Release artifacts
 
-Run the **Release artifacts** workflow manually to build one archive per platform and collect them in a single workflow artifact. Each platform archive contains one executable, LICENSE and NOTICE. The bundle also contains a matching `git archive` of the dispatch commit, a standalone NOTICE, and `SHA256SUMS` covering the archives and NOTICE. Models and styles stay separate downloads.
+The **Release artifacts** workflow builds one archive per platform and collects them in a single workflow artifact. A push of a `v*` tag publishes the bundle as a GitHub release. A manual run stages the bundle as a workflow artifact for verification.
+
+Each platform archive contains one executable, LICENSE, NOTICE and THIRD_PARTY_NOTICES. The bundle also contains the matching jack-voice source, SHA-256-verified eSpeak NG and ONNX Runtime source archives, standalone NOTICE and THIRD_PARTY_NOTICES files, and `SHA256SUMS` covering every other bundle file. Models and styles stay separate downloads.
 
 On macOS the build adds and verifies an ad-hoc signature. The executable is unnotarized. Windows executables are unsigned. Jack verifies the executable's pinned size and SHA-256 before launching it. [The app download integration checks Gatekeeper behavior on macOS](https://github.com/jack-for-work/apps/issues/4870).
 
@@ -60,7 +62,9 @@ On macOS the build adds and verifies an ad-hoc signature. The executable is unno
 moon run :test-models
 ```
 
-The opt-in test uses the same release executable through stdio. It prepares the Norwegian lexicon and downloads absent model or style files from the pinned URLs in [models.json](models.json) and verifies the byte count and SHA-256 of downloads and cache hits. The default cache is `${XDG_CACHE_HOME:-$HOME/.cache}/jack-voice/models`. Set `JACK_VOICE_MODEL_CACHE` to reuse a cache elsewhere. Set `JACK_VOICE_AUDIT_DIR` to save Fast WAVs for the shootout's invented recognition prompts. The test prints size, time to first PCM frame and synthesis real-time factor for the invented prompt 02 in each locale. The reported medians are from three requests after one warm-up per locale. Model loading is outside the timed interval.
+Run `python scripts/install-models.py` to prefetch the three FP32 models and six styles. The opt-in test exercises af_heart and am_puck in English, Ingrid and Lars in Bokmål, and Beatriz and pm_alex in Brazilian Portuguese.
+
+The opt-in test uses the same release executable through stdio. It prepares the Norwegian lexicon and downloads absent model or style files from the pinned URLs in [models.json](models.json) and verifies the byte count and SHA-256 of downloads and cache hits. The default cache is `${XDG_CACHE_HOME:-$HOME/.cache}/jack-voice/models`. Set `JACK_VOICE_MODEL_CACHE` to reuse a cache elsewhere. Set `JACK_VOICE_AUDIT_DIR` to save Fast WAVs for the shootout's invented recognition prompts. The test prints size, time to first PCM frame and synthesis real-time factor for the invented prompt 02 for each voice. The reported medians are from three requests after one warm-up per voice. Model loading is outside the timed interval.
 
 ## Protocol and front end
 
@@ -97,8 +101,8 @@ The opt-in model test also checks that all ten invented Bokmål prompts together
 | Rust standard library | MIT or Apache-2.0, with [Rust third-party notices](https://github.com/rust-lang/rust/blob/1.100.0/COPYRIGHT). |
 | GNU glibc, libgcc, libstdc++ | glibc LGPL-2.1-or-later with exceptions for some files. libgcc and libstdc++ GPL-3.0-or-later with the GCC Runtime Library Exception. [glibc notices](https://sourceware.org/git/?p=glibc.git;a=blob;f=LICENSES;hb=refs/tags/glibc-2.41), [GCC exception](https://www.gnu.org/licenses/gcc-exception-3.1.html) |
 | Rust engine crates | See `cargo metadata --locked` for the package-level licences pinned by [Cargo.lock](Cargo.lock). `ort` and `ort-sys` are MIT or Apache-2.0. Markdown parsing (`pulldown-cmark`) and number spelling (`n2words`) are MIT. Other linked crates use MIT or Apache-2.0, with also available Unlicense, Zlib and LLVM-exception terms and Unicode-3.0 for Unicode data. |
-| Kokoro-82M FP32, af_heart and tokenizer vocabulary | Apache-2.0. [Pinned model and voice repository](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md) |
-| Canora Norwegian FP32, Ingrid and tokenizer vocabulary | Apache-2.0. [Pinned licence](https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE) |
+| Kokoro-82M FP32, af_heart, am_puck, pm_alex and tokenizer vocabulary | Apache-2.0. [Pinned model and voice repository](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md) |
+| Canora Norwegian FP32, Ingrid, Lars and tokenizer vocabulary | Apache-2.0. [Pinned licence](https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE) |
 | Canora Portuguese FP32, Beatriz and tokenizer vocabulary | Apache-2.0. [Pinned licence](https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE) |
 | NB Uttale 1.0, Standard East Norwegian written | CC0-1.0, Språkbanken. The archive has no licence file. [Pinned catalogue text](crates/engine/data/nb-uttale-catalogue.txt), [catalogue and download](https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-79/) |
 | English common words | CC BY-SA 4.0. wordfreq 3.1.1 English word forms. [Attribution and source](NOTICE) |

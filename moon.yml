@@ -44,8 +44,11 @@ tasks:
       - tests/fixtures/*
       - tests/data/*.tsv
       - NOTICE
+      - THIRD_PARTY_NOTICES
       - scripts/prepare_language_data.py
       - scripts/test_prepare_language_data.py
+      - scripts/build-onnxruntime-windows.ps1
+      - target/ort-windows/onnxruntime.lib
       - scripts/install-nb-lexicon.sh
       - scripts/test-nb-lexicon.sh
       - $RUSTFLAGS
@@ -71,6 +74,7 @@ tasks:
       - scripts/platform-build.py
       - LICENSE
       - NOTICE
+      - THIRD_PARTY_NOTICES
       - $RUSTFLAGS
       - $CARGO_ENCODED_RUSTFLAGS
       - $CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS
@@ -88,6 +92,7 @@ tasks:
       - scripts/platform-build.py
       - LICENSE
       - NOTICE
+      - THIRD_PARTY_NOTICES
     options:
       cache: false
       outputStyle: stream
@@ -98,6 +103,7 @@ tasks:
       - scripts/platform-build.py
       - LICENSE
       - NOTICE
+      - THIRD_PARTY_NOTICES
       - tests/fixtures/style-as-waveform.onnx
     options:
       cache: false

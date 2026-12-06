@@ -7,6 +7,15 @@ on:
     branches: [main]
     paths:
       - '**/build.rs'
+      - '.cargo/**'
+      - '.prototools'
+      - 'rust-toolchain.toml'
+      - 'LICENSE'
+      - 'NOTICE'
+      - 'THIRD_PARTY_NOTICES'
+      - '.gitattributes'
+      - 'tests/fixtures/**'
+      - 'crates/engine/src/espeak.rs'
       - '**/Cargo.lock'
       - '**/Cargo.toml'
       - 'scripts/**'
@@ -15,8 +24,6 @@ on:
       - '.github/workflows/platform.yml'
       - '.github/workflows/build-platforms.yml'
       - '.github/workflows/release.yml'
-  merge_group:
-    types: [checks_requested]
   workflow_dispatch:
 
 permissions:
@@ -24,7 +31,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   platform:

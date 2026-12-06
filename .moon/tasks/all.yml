@@ -4,7 +4,11 @@ implicitInputs:
   - "/.prototools"
   - "/rust-toolchain.toml"
   # Cargo and Moon can modify these directories while other tasks are starting.
-  - "!/target/**"
+  - "!/target/debug/**"
+  - "!/target/release/**"
+  - "!/target/x86_64-unknown-linux-gnu/**"
+  - "!/target/aarch64-apple-darwin/**"
+  - "!/target/x86_64-pc-windows-msvc/**"
   - "!/.moon/cache/**"
 
 env:

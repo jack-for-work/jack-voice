@@ -25,6 +25,7 @@ TARGETS = {
     ("Darwin", "arm64"): ("aarch64-apple-darwin", "macos-arm64"),
     ("Windows", "amd64"): ("x86_64-pc-windows-msvc", "windows-x64"),
 }
+ARCHIVE_NOTICES = ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES")
 MACOS_MINIMUM = "13.4"  # Deployment target of the pinned Pyke archive.
 # macOS ships these exact dylibs. Pyke's CoreML-enabled archive uses the
 # Objective-C runtime, and the system libc++ is allowed when otool reports it.
@@ -66,7 +67,14 @@ def cargo(args, target):
             raise ValueError("run scripts/build-onnxruntime-windows.ps1 before building or testing")
         env["ORT_LIB_PATH"] = str(library.parent)
         env["ORT_PREFER_DYNAMIC_LINK"] = "0"
-    subprocess.run(["cargo", args[0], "--target", target, *args[1:]], env=env, check=True)
+    cargo_home = Path(env.get("CARGO_HOME") or Path.home() / ".cargo").resolve()
+    remap = [
+        "--remap-path-prefix", f"{ROOT}=/jack-voice",
+        "--remap-path-prefix", f"{cargo_home}=/cargo",
+    ]
+    # Cargo merges this array with the target linker flags in .cargo/config.toml.
+    config = f"target.{target}.rustflags={json.dumps(remap, ensure_ascii=False)}"
+    subprocess.run(["cargo", "--config", config, args[0], "--target", target, *args[1:]], env=env, check=True)
 
 
 def fingerprint(target):
@@ -90,7 +98,7 @@ def fingerprint(target):
 
 
 def create_archive(path, binary):
-    files = (binary, ROOT / "LICENSE", ROOT / "NOTICE")
+    files = (binary, *(ROOT / name for name in ARCHIVE_NOTICES))
     if path.name.endswith(".zip"):
         with zipfile.ZipFile(path, "w") as archive:
             for file in files:
@@ -113,7 +121,7 @@ def create_archive(path, binary):
 
 
 def extract_checked_binary(path, binary):
-    expected = sorted((binary.name, "LICENSE", "NOTICE"))
+    expected = sorted((binary.name, *ARCHIVE_NOTICES))
     if path.name.endswith(".zip"):
         with zipfile.ZipFile(path) as archive:
             members = archive.infolist()
@@ -121,7 +129,9 @@ def extract_checked_binary(path, binary):
                 not stat.S_ISREG(member.external_attr >> 16) for member in members
             ):
                 raise ValueError(f"unexpected zip contents: {archive.namelist()!r}")
-            for name in ("LICENSE", "NOTICE"):
+            if not (archive.getinfo(binary.name).external_attr >> 16) & 0o111:
+                raise ValueError("archived binary is not executable")
+            for name in ARCHIVE_NOTICES:
                 if archive.read(name) != (ROOT / name).read_bytes():
                     raise ValueError(f"archived {name} differs from the checkout")
             with archive.open(binary.name) as data, binary.open("wb") as output:
@@ -135,7 +145,7 @@ def extract_checked_binary(path, binary):
                 raise ValueError(f"unexpected tar contents: {archive.getnames()!r}")
             if not archive.getmember(binary.name).mode & 0o111:
                 raise ValueError("archived binary is not executable")
-            for name in ("LICENSE", "NOTICE"):
+            for name in ARCHIVE_NOTICES:
                 with archive.extractfile(name) as data:
                     if data.read() != (ROOT / name).read_bytes():
                         raise ValueError(f"archived {name} differs from the checkout")
@@ -170,11 +180,7 @@ def check_dependencies(binary, target):
                 path,
             )
             parts = path.split("/")
-            if (
-                not framework
-                or any(part in (".", "..") for part in parts)
-                or re.fullmatch(r"(?:lib)?onnxruntime.*\.dylib", parts[-1], re.IGNORECASE)
-            ):
+            if not framework or any(part in (".", "..") for part in parts):
                 raise ValueError(f"unexpected macOS dependency: {path}")
     else:
         report = command("dumpbin", "/NOLOGO", "/DEPENDENTS", binary)
@@ -185,6 +191,17 @@ def check_dependencies(binary, target):
         for name in dependencies:
             if name not in WINDOWS_DLLS and not name.startswith(("api-ms-win-core-", "ext-ms-win-")):
                 raise ValueError(f"unexpected Windows dependency: {name}")
+
+
+def check_windows_crt(library):
+    report = command("dumpbin", "/NOLOGO", "/DIRECTIVES", library)
+    runtimes = set(re.findall(r'RuntimeLibrary=([^"\s]*)', report))
+    for runtime in sorted(runtimes - {"MT_StaticRelease"}):
+        raise ValueError(f"unexpected ONNX Runtime RuntimeLibrary directive: {runtime}")
+    if re.search(r'DEFAULTLIB:"?(MSVCRT[D]?|MSVCPRT[D]?|LIBCMTD|LIBCPMTD)([." ]|$)', report, re.I | re.M):
+        raise ValueError("The ONNX Runtime archive includes dynamic or debug CRT object files")
+    if not runtimes:
+        raise ValueError("The ONNX Runtime archive has no static release CRT directives")
 
 
 def smoke_test(binary, directory):
@@ -258,9 +275,16 @@ def check_archive(path, executable, target, smoke=False, display_name=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("build", "check", "smoke", "archive-path", "cargo", "fingerprint"))
+    parser.add_argument("operation", choices=(
+        "build", "check", "smoke", "archive-path", "cargo", "fingerprint", "check-windows-crt",
+    ))
     parser.add_argument("args", nargs=argparse.REMAINDER)
     options = parser.parse_args()
+    if options.operation == "check-windows-crt":
+        if len(options.args) != 1:
+            parser.error("expected exactly one Windows ONNX Runtime library filename")
+        check_windows_crt(Path(options.args[0]))
+        return
     target, name = native_target()
     if options.operation == "cargo":
         cargo(options.args, target)

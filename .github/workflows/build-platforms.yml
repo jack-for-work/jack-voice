@@ -15,16 +15,24 @@ jobs:
         include:
           - target: x86_64-unknown-linux-gnu
             runner: ubuntu-24.04
+            container: debian:13.7-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
           - target: aarch64-apple-darwin
             runner: macos-15
           - target: x86_64-pc-windows-msvc
             runner: windows-2025
     runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
     timeout-minutes: 90
     defaults:
       run:
-        shell: pwsh
+        shell: bash
     steps:
+      - name: Install Debian build prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential ca-certificates curl git jq python-is-python3 xz-utils \
+            gcc-14=14.2.0-19 g++-14=14.2.0-19 binutils=2.44-3
       - name: Check out the source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,13 +52,17 @@ jobs:
         env:
           PROTO_GITHUB_TOKEN: ${{ github.token }}
         run: |
-          $PSNativeCommandUseErrorActionPreference = $true
           proto trust .
           proto install
-          Add-Content $env:GITHUB_PATH (Join-Path $HOME ".cargo/bin")
+          cargo_bin="$HOME/.cargo/bin"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            cargo_bin=$(cygpath -w "$cargo_bin")
+          fi
+          printf '%s\n' "$cargo_bin" >> "$GITHUB_PATH"
       - name: Identify the Windows ONNX Runtime cache
         if: runner.os == 'Windows'
         id: ort
+        shell: pwsh
         run: |
           if (!$env:ImageOS -or !$env:ImageVersion) { throw "Runner image fingerprint is missing" }
           $pin = ./scripts/build-onnxruntime-windows.ps1 -PrintCacheKey
@@ -58,43 +70,35 @@ jobs:
       - name: Restore the static Windows ONNX Runtime library
         if: runner.os == 'Windows'
         id: ort-cache
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: target/ort-windows/onnxruntime.lib
           key: ${{ steps.ort.outputs.key }}-${{ hashFiles('scripts/build-onnxruntime-windows.ps1', 'scripts/onnxruntime/CMakeLists.txt', '.prototools') }}
       - name: Compile ONNX Runtime with /MT
         if: runner.os == 'Windows' && steps.ort-cache.outputs.cache-hit != 'true'
+        shell: pwsh
         run: ./scripts/build-onnxruntime-windows.ps1
       - name: Check the Windows ONNX Runtime CRT
         if: runner.os == 'Windows'
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          $directives = dumpbin /NOLOGO /DIRECTIVES target/ort-windows/onnxruntime.lib
-          if ($directives -match 'RuntimeLibrary=MD_|DEFAULTLIB:"?(MSVCRT|MSVCPRT)([." ]|$)') {
-            throw "The ONNX Runtime archive includes dynamic CRT object files"
-          }
-          if (!($directives -match 'RuntimeLibrary=MT_StaticRelease')) {
-            throw "The ONNX Runtime archive has no static release CRT directives"
-          }
+        run: python scripts/platform-build.py check-windows-crt target/ort-windows/onnxruntime.lib
       - name: Save the static Windows ONNX Runtime library
         if: runner.os == 'Windows' && steps.ort-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: target/ort-windows/onnxruntime.lib
           key: ${{ steps.ort-cache.outputs.cache-primary-key }}
       - name: Build, test and verify the archive
         id: archive
         run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          if (!(git branch --list main)) {
+          if ! git show-ref --verify --quiet refs/heads/main; then
             git branch main refs/remotes/origin/main
-          }
-          moon run :build :test
+          fi
+          moon run :lint :test :build
           moon run :smoke
-          $archive = python scripts/platform-build.py archive-path
-          Add-Content $env:GITHUB_OUTPUT "path=$archive"
+          printf 'path=%s\n' "$(python scripts/platform-build.py archive-path)" >> "$GITHUB_OUTPUT"
       - name: Smoke-test Windows with a non-ASCII temp path
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $temp = Join-Path $env:RUNNER_TEMP "Bjørn-ø"

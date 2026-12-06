@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::env;
 use std::fs::{self, File};
 use std::io::{self, BufRead, BufReader, Read, Write};
@@ -314,7 +314,14 @@ fn release_streams_the_pinned_voices() {
             .unwrap()
             .len()
     );
+    let mut audited_locales = HashSet::new();
     for model in manifest.voices {
+        let voice = model.voice.path.file_stem().unwrap().to_str().unwrap();
+        let audit_name = if audited_locales.insert(model.locale.clone()) {
+            model.locale.clone()
+        } else {
+            format!("{}-{voice}", model.locale)
+        };
         let mut client = Client::start(&cache);
         client.load(&model, &cache);
         let cases = &prompts[&model.locale];
@@ -322,7 +329,7 @@ fn release_streams_the_pinned_voices() {
         let normal: [Speech; 3] =
             std::array::from_fn(|_| client.speak(&model.locale, &cases[1], "normal"));
         println!(
-            "{} prompt 02 Normal: TTFA {:.3} s, RTF {:.3}, audio {:.3} s (cold TTFA {:.3} s)",
+            "{} {voice} prompt 02 Normal: TTFA {:.3} s, RTF {:.3}, audio {:.3} s (cold TTFA {:.3} s)",
             model.locale,
             median(normal.each_ref().map(|run| run.ttfa.as_secs_f64())),
             median(normal.each_ref().map(Speech::rtf)),
@@ -365,7 +372,7 @@ fn release_streams_the_pinned_voices() {
             if let Some(dir) = &audit_dir {
                 fs::create_dir_all(dir).unwrap();
                 write_wave(
-                    &dir.join(format!("{}-{:02}.wav", model.locale, index + 1)),
+                    &dir.join(format!("{audit_name}-{:02}.wav", index + 1)),
                     &speech.pcm,
                 );
             }
