@@ -378,6 +378,18 @@ class ReleaseWorkflows(unittest.TestCase):
             "626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799",
         )
 
+    def test_rust_std_copyright_requires_refresh_after_a_toolchain_bump(self):
+        with tempfile.TemporaryDirectory() as temp:
+            checkout = Path(temp)
+            shutil.copyfile(ROOT / RUST_STD_COPYRIGHT, checkout / RUST_STD_COPYRIGHT)
+            (checkout / "rust-toolchain.toml").write_text(
+                '[toolchain]\nchannel = "999.0.0"\n', encoding="utf-8",
+            )
+            with patch(f"{__name__}.ROOT", checkout), self.assertRaisesRegex(
+                AssertionError, r"Refresh RUST_STD_COPYRIGHT\.html for Rust 999\.0\.0",
+            ):
+                self.test_rust_std_copyright_matches_the_pinned_toolchain()
+
     def test_crate_notices_exclude_build_and_dev_only_dependencies(self):
         with (ROOT / "about.toml").open("rb") as config_file:
             config = tomllib.load(config_file)

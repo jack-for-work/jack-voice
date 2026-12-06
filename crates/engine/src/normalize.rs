@@ -1299,29 +1299,55 @@ mod part_two_tests {
                 "1999-13",
                 "nineteen ninety-nine to twenty thirteen",
             ),
+        ] {
+            check(locale, input, expected);
+        }
+    }
+
+    #[test]
+    fn reads_implausible_year_ranges_as_months() {
+        for (locale, input, expected) in [
+            (Locale::En, "Years 2020-12", "Years December twenty twenty"),
+            (Locale::En, "Years 2026-05", "Years May twenty twenty-six"),
             (
-                Locale::Nb,
-                "År 2010-12",
-                "År to tusen og ti til to tusen og tolv",
+                Locale::En,
+                "The 2020-12 season",
+                "The December twenty twenty season",
             ),
+            (Locale::Nb, "År 2020-12", "År desember to tusen og tjue"),
             (
                 Locale::Nb,
-                "Sesong 2010-12",
-                "Sesong to tusen og ti til to tusen og tolv",
+                "Sesong 2020-12",
+                "Sesong desember to tusen og tjue",
             ),
             (
                 Locale::Pt,
-                "Anos 2010-12",
-                "Anos dois mil e dez a dois mil e doze",
+                "Anos 2020-12",
+                "Anos dezembro de dois mil e vinte",
             ),
             (
                 Locale::Pt,
-                "Temporada 2010-12",
-                "Temporada dois mil e dez a dois mil e doze",
+                "Temporada 2020-12",
+                "Temporada dezembro de dois mil e vinte",
             ),
         ] {
             check(locale, input, expected);
         }
+    }
+
+    #[test]
+    fn limits_abbreviated_year_ranges_to_twenty_years() {
+        check(
+            Locale::En,
+            "Years 2020-40",
+            "Years twenty twenty to twenty forty",
+        );
+        check(Locale::En, "Years 2020-41", "Years twenty twenty forty-one");
+        check(
+            Locale::En,
+            "Years 2026-13",
+            "Years twenty twenty-six thirteen",
+        );
     }
 
     #[test]
