@@ -275,3 +275,29 @@ fn nb_names_protects_english_prose_with_norwegian_names() {
         ]
     );
 }
+
+#[test]
+#[ignore = "requires the real NB Uttale map; run moon run :test-nb-lexicon"]
+fn nb_names_routes_capitalized_english_in_portuguese() {
+    let path = PathBuf::from(env::var_os("JACK_VOICE_NB_LEXICON").unwrap());
+    let lexicon = NbUttale::load(&path).unwrap();
+    let text = "o Deadline do Budget, o Pull e o Quick";
+    let routes: Vec<_> = routed_spans(&lexicon, text, Locale::Pt, true)
+        .into_iter()
+        .map(|(span, route)| (&text[span], route.language))
+        .collect();
+    assert_eq!(
+        routes,
+        [
+            ("o", Locale::Pt),
+            ("Deadline", Locale::En),
+            ("do", Locale::Pt),
+            ("Budget", Locale::En),
+            ("o", Locale::Pt),
+            ("Pull", Locale::En),
+            ("e", Locale::Pt),
+            ("o", Locale::Pt),
+            ("Quick", Locale::En),
+        ]
+    );
+}

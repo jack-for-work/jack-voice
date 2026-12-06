@@ -1230,7 +1230,7 @@ mod round_two_language_tests {
     use super::*;
 
     #[test]
-    fn protects_portuguese_words_and_requires_lowercase_for_english_switches() {
+    fn protects_portuguese_and_sentence_initial_words() {
         let nb = NbUttale::default();
         let cases = [
             ("Ligue", Locale::Pt),
@@ -1238,7 +1238,7 @@ mod round_two_language_tests {
             ("camas", Locale::Pt),
             ("amado", Locale::Pt),
             ("mote", Locale::Pt),
-            ("Quick", Locale::Pt),
+            ("Quick", Locale::En),
             ("quick", Locale::En),
         ];
         let mismatches: Vec<_> = cases
@@ -1249,6 +1249,10 @@ mod round_two_language_tests {
             })
             .collect();
         assert!(mismatches.is_empty(), "{mismatches:?}");
+        assert_eq!(
+            route_word(&nb, "Quick", Locale::Pt, true).language,
+            Locale::Pt
+        );
     }
 }
 
