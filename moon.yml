@@ -13,8 +13,8 @@ fileGroups:
     - crates/engine/data/*.json
     - crates/engine/data/*.txt
     - crates/engine/data/*.txt.gz
+    - crates/engine/data/nb-names.tsv
     - src/**/*.rs
-    - tests/data/nb-names.tsv
     - models.json
     - scripts/build-onnxruntime-windows.ps1
     - scripts/onnxruntime/CMakeLists.txt
@@ -46,7 +46,6 @@ tasks:
       - PROTOCOL.md
       - tests/**/*.rs
       - tests/fixtures/*
-      - tests/data/*.tsv
       - NOTICE
       - THIRD_PARTY_NOTICES
       - scripts/prepare_language_data.py

@@ -94,7 +94,7 @@ static PT_WORDS_TEXT: LazyLock<String> = LazyLock::new(|| {
 });
 static PT_WORDS: LazyLock<HashSet<&str>> = LazyLock::new(|| PT_WORDS_TEXT.lines().collect());
 static NB_NAMES: LazyLock<HashSet<&str>> = LazyLock::new(|| {
-    include_str!("../../../tests/data/nb-names.tsv")
+    include_str!("../data/nb-names.tsv")
         .lines()
         .skip(1)
         .filter_map(|line| line.split_once('\t').map(|(word, _)| word))
