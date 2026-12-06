@@ -8,6 +8,8 @@ jack-voice is the GPL-3.0 Brainstorm speech engine. Jack starts it as a separate
 | `nb-NO` | Canora Norwegian FP32 Ingrid | 1.3× | 1.4× | 1.45× |
 | `pt-BR` | Canora Portuguese FP32 Beatriz | 1.15× | 1.35× | 1.5× |
 
+jack-voice ships Windows x64, macOS arm64, and Linux x64. D1523 drops Intel macOS builds because Jack’s macOS app ships exclusively for Apple Silicon.
+
 ## Build and test
 
 Use [proto 0.63.1](https://moonrepo.dev/docs/proto/install). Put `~/.proto/bin`, `~/.proto/shims`, and `~/.cargo/bin` on your PATH. The root `.prototools` pins Rust 1.100.0, Moon 2.6.4, CMake 3.31.8, and Ninja 1.12.1. Proto installs CMake from Kitware and Ninja from Ninja's upstream release through its [community tool registry](https://moonrepo.dev/docs/proto/plugins#community-plugins). Trust the checkout so proto will apply those community pins.
