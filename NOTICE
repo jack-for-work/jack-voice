@@ -21,6 +21,7 @@ The English list uses Sean Reed's TSV export of the small English word-form list
 
 *Lista de todas as palavras do português brasileiro*, curated by Paulo Feofiloff at the University of São Paulo's Institute of Mathematics and Statistics, based on Ricardo Ueda Karpischek's br.ispell dictionary. The publisher makes the UTF-8 word list available under CC BY 4.0. Jack Voice normalizes case and Unicode composition, removes duplicates and gzip-compresses the sorted words.
 
+- br.ispell by Ricardo Ueda Karpischek is licensed under the GNU GPL with no version specified. GPL version 2 section 9 permits distribution under GPL-3.0. <https://github.com/fititnt/br.ispell-dicionario-portugues-brasileiro/blob/1fe7b79f4746e36dfbfb0feb578960efc94088e1/br.ispell/README> <https://www.gnu.org/licenses/old-licenses/gpl-2.0.html#section9>
 - Publisher, licence and downloads <https://www.ime.usp.br/`pf/dicios/>
 - Pinned licence notice in `crates/engine/data/pt-BR-dictionary-licence.txt`
 - CC BY 4.0 legal code <https://creativecommons.org/licenses/by/4.0/>
