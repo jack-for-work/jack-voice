@@ -6,5 +6,11 @@
   "Altinn": "ɑltɪn",
   "BankID": "bɑŋkiːdeː",
   "Helsenorge": "ˈhɛlsəˌnɔrɡə",
-  "kroner": "kruːnər"
+  "kroner": "kruːnər",
+  "case_sensitive": {
+    "Kiwi": "ˈkiːvɪ",
+    "KIWI": "ˈkiːvɪ",
+    "Rema": "ˈreːmɑ",
+    "REMA": "ˈreːmɑ"
+  }
 }

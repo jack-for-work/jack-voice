@@ -40,16 +40,29 @@ static TLDS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
 static REAL_SIGN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\br\$").expect("valid real currency symbol"));
 
-static LEXICON: LazyLock<HashMap<String, String>> = LazyLock::new(|| {
-    let entries: HashMap<String, String> =
+#[derive(serde::Deserialize)]
+struct Lexicon {
+    #[serde(flatten)]
+    entries: HashMap<String, String>,
+    case_sensitive: HashMap<String, String>,
+}
+
+static LEXICON: LazyLock<Lexicon> = LazyLock::new(|| {
+    let mut data: Lexicon =
         serde_json::from_str(include_str!("../data/lexicon-nb.json")).expect("valid lexicon");
-    entries
+    data.entries = data
+        .entries
         .into_iter()
         .map(|(name, ipa)| (name.to_lowercase(), ipa))
-        .collect()
+        .collect();
+    data
 });
 static NAME: LazyLock<Regex> = LazyLock::new(|| {
-    let mut names: Vec<_> = LEXICON.keys().map(|name| regex::escape(name)).collect();
+    let mut names: Vec<_> = LEXICON
+        .entries
+        .keys()
+        .map(|name| regex::escape(name))
+        .collect();
     names.sort_unstable();
     Regex::new(&format!(
         r"(?i)\A(?P<name>{})(?:-?(?P<definite>ene|en|et|a))?(?P<suffix>[-'’]?s)?\z",
@@ -506,12 +519,8 @@ fn route_word<'a>(
     if let Some(phones) = override_phones(word) {
         return Route::norwegian(phones, "hand override");
     }
-    if let Some(phones) = match word {
-        "Kiwi" | "KIWI" => Some("ˈkiːvɪ"),
-        "Rema" | "REMA" => Some("ˈreːmɑ"),
-        _ => None,
-    } {
-        return Route::norwegian(phones, "case-sensitive brand override");
+    if let Some(phones) = LEXICON.case_sensitive.get(word) {
+        return Route::norwegian(phones.as_str(), "case-sensitive brand override");
     }
     let folded = default_case_fold_str(word);
     let dictionary = nb.lookup_folded(word, &folded);
@@ -612,7 +621,7 @@ fn english_compound(folded: &str) -> bool {
 
 fn override_phones(word: &str) -> Option<Cow<'static, str>> {
     let entry = NAME.captures(word)?;
-    let base = &LEXICON[&entry["name"].to_lowercase()];
+    let base = &LEXICON.entries[&entry["name"].to_lowercase()];
     let definite = entry.name("definite");
     let possessive = entry.name("suffix").is_some();
     if definite.is_none() && !possessive {
