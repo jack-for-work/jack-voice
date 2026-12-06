@@ -826,7 +826,7 @@ mod review_tests {
 
     #[test]
     fn cancellation_reaches_the_synthesizer_while_output_is_blocked() {
-        let (mut client, server) = UnixStream::pair().unwrap();
+        let (mut client, server) = test_stream_pair();
         let input = BufReader::new(server.try_clone().unwrap());
         let (blocked, blocked_rx) = mpsc::channel();
         let (resume_tx, resume) = mpsc::channel();

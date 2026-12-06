@@ -50,6 +50,8 @@ def cargo(args, target):
     env = os.environ.copy()
     if target.endswith("-apple-darwin"):
         env["MACOSX_DEPLOYMENT_TARGET"] = MACOS_MINIMUM
+        # The pinned Darwin rust-objcopy cannot find its libLLVM on hosted runners.
+        env["CARGO_PROFILE_RELEASE_STRIP"] = "none"
     if target.endswith("-windows-msvc"):
         location = env.get("ORT_LIB_LOCATION") or str(ROOT / "target/ort-windows")
         library = Path(location).resolve() / "onnxruntime.lib"
@@ -63,7 +65,8 @@ def cargo(args, target):
 def fingerprint(target):
     print(target, flush=True)
     for tool in ("cmake", "ninja"):
-        print(command(tool, "--version").strip())
+        executable = command("proto", "bin", tool, "--reporter", "text").strip()
+        print(command(executable, "--version").strip())
     if target.endswith("-linux-gnu"):
         for tool in ("gcc", "g++", "ld", "ldd"):
             print(command(tool, "--version").strip())
@@ -92,7 +95,7 @@ def create_archive(path, binary):
                 with archive.open(entry, "w") as member, file.open("rb") as data:
                     shutil.copyfileobj(data, member)
     else:
-        with path.open("wb") as output, gzip.GzipFile(filename="", fileobj=output, mtime=0) as zipped:
+        with path.open("wb") as output, gzip.GzipFile(filename="", mode="wb", fileobj=output, mtime=0) as zipped:
             with tarfile.open(fileobj=zipped, mode="w", format=tarfile.USTAR_FORMAT) as archive:
                 for file in files:
                     entry = tarfile.TarInfo(file.name)
@@ -261,6 +264,7 @@ def main():
         cargo(["build", "--locked", "--release", "--target-dir", str(ROOT / "target")], target)
         binary = release / executable
         if target.endswith("-apple-darwin"):
+            subprocess.run(["xcrun", "strip", "-S", "-x", binary], check=True)
             subprocess.run(["codesign", "--force", "--sign", "-", binary], check=True)
         # Publish the final filename only after verification. Stage on the same volume.
         with tempfile.TemporaryDirectory(dir=release) as temp:

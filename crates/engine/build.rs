@@ -56,7 +56,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         fs::write(source_ready, SOURCE_SHA256)?;
     }
 
-    let mut configure = Command::new("cmake");
+    let cmake = proto_bin("cmake")?;
+    let ninja = proto_bin("ninja")?;
+    let mut configure = Command::new(&cmake);
     configure
         .arg("-S")
         .arg(&source)
@@ -74,7 +76,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "-DUSE_ASYNC=OFF",
             "-DUSE_SPEECHPLAYER=OFF",
             "-DUSE_KLATT=OFF",
-        ]);
+        ])
+        .arg(format!("-DCMAKE_MAKE_PROGRAM={ninja}"));
     // eSpeak defaults to 160 bytes, shorter than nested Cargo output paths.
     match target.as_str() {
         "x86_64-unknown-linux-gnu" => configure.args([
@@ -103,7 +106,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         _ => return Err(format!("unsupported target: {target}").into()),
     };
     run(&mut configure)?;
-    run(Command::new("cmake").arg("--build").arg(&build).args([
+    run(Command::new(cmake).arg("--build").arg(&build).args([
         "--parallel",
         "4",
         "--target",
@@ -128,7 +131,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-fn run(command: &mut Command) -> io::Result<()> {
+fn proto_bin(tool: &str) -> io::Result<String> {
+    let output = run(Command::new("proto").args(["bin", tool, "--reporter", "text"]))?;
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
+}
+
+fn run(command: &mut Command) -> io::Result<std::process::Output> {
     let output = command.output()?;
     if !output.status.success() {
         return Err(io::Error::other(format!(
@@ -138,5 +146,5 @@ fn run(command: &mut Command) -> io::Result<()> {
             String::from_utf8_lossy(&output.stderr)
         )));
     }
-    Ok(())
+    Ok(output)
 }

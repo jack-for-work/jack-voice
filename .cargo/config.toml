@@ -7,7 +7,7 @@ rustflags = [
 
 [target.aarch64-apple-darwin]
 # Xcode's SDK supplies libc++ as a system dylib.
-rustflags = ["-C", "link-arg=-lc++"]
+rustflags = ["-C", "link-arg=-lc++", "-C", "link-arg=-Wl,-dead_strip_dylibs"]
 
 [target.x86_64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"]

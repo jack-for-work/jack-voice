@@ -64,16 +64,19 @@ tasks:
     options:
       cache: false
       mutex: cargo
+      outputStyle: stream
 
   check-archive:
     command: python scripts/platform-build.py check
     options:
       cache: false
+      outputStyle: stream
 
   smoke:
     command: python scripts/platform-build.py smoke
     options:
       cache: false
+      outputStyle: stream
 
   test-models:
     command: python scripts/platform-build.py cargo test --locked --release --test real_models -- --ignored --nocapture --test-threads=1

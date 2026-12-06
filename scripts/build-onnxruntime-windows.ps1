@@ -6,6 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
+$ProgressPreference = "SilentlyContinue"
 $version = "1.24.2"
 $commit = "058787ceead760166e3c50a0a4cba8a833a6f53f"
 $checksum = "effd7da5ab292b18618e2d0675daba14dceef62d04ab3d7adf1c0ffb8a4eeb01"
@@ -21,6 +22,8 @@ $temporary = Join-Path $workspace ("ort-" + [guid]::NewGuid().ToString("N").Subs
 $archive = Join-Path $temporary "source.tar.gz"
 $source = Join-Path $temporary "src"
 $build = Join-Path $temporary "build"
+$cmake = proto bin cmake --reporter text
+$ninja = proto bin ninja --reporter text
 $elapsed = [System.Diagnostics.Stopwatch]::StartNew()
 
 try {
@@ -36,6 +39,7 @@ try {
     $options = @(
         "-DORT_SOURCE=$source"
         "-DCMAKE_BUILD_TYPE=Release"
+        "-DCMAKE_MAKE_PROGRAM=$ninja"
         "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded"
         "-DONNX_USE_MSVC_STATIC_RUNTIME=ON"
         "-Dprotobuf_MSVC_STATIC_RUNTIME=ON"
@@ -51,8 +55,8 @@ try {
         "-Donnxruntime_USE_DML=OFF"
         "-Donnxruntime_USE_WINML=OFF"
     )
-    cmake -S "$PSScriptRoot/onnxruntime" -B $build -G Ninja @options
-    cmake --build $build --target ort_static --parallel ([Environment]::ProcessorCount)
+    & $cmake -S "$PSScriptRoot/onnxruntime" -B $build -G Ninja @options
+    & $cmake --build $build --target ort_static --parallel ([Environment]::ProcessorCount)
 
     New-Item -ItemType Directory -Force -Path $output | Out-Null
     Move-Item -Force -LiteralPath (Join-Path $build "bundle/onnxruntime.lib") -Destination $library
