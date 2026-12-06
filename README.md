@@ -42,7 +42,7 @@ moon run :check-archive :smoke
 
 [Proto's Rust plugin](https://github.com/moonrepo/rust-plugin) delegates installation to rustup. Put rustup's shims on your PATH. Cargo manages intermediate build state and writes the executable and archive to `target/<rust-target>/release/`. The build links eSpeak NG and ONNX Runtime statically. Linux and macOS use Pyke's pinned CPU prebuilts. The build verifies the pinned eSpeak NG 1.52.0 source checksum, then compiles and embeds the dictionaries, voice definitions and shared phoneme tables. Each process uses a private temporary data directory for the native loader. On Unix it also cleans up stale data directories under a verified per-user root.
 
-The archive check verifies the file list and licence files and inspects the extracted executable's dependencies. Linux has no ELF interpreter or shared dependencies. Windows uses a static C runtime and imports only Windows system DLLs.
+The archive check verifies the file list and licence files and inspects the extracted executable's dependencies. Linux has no ELF interpreter or shared dependencies. Windows uses a static C runtime and imports only Windows system DLLs. The executable embeds a UTF-8 process code page manifest so eSpeak NG can open non-ASCII data paths on Windows 10 version 1903 and later.
 
 On macOS, the dependency check allows `/usr/lib/libSystem.B.dylib`, `/usr/lib/libobjc.A.dylib`, `/usr/lib/libc++.1.dylib` when listed by `otool -L`, and libraries inside `/System/Library/Frameworks/*.framework/`. These ship with macOS. Pyke's pinned ONNX Runtime archive includes CoreML support, which uses Apple's Objective-C runtime.
 

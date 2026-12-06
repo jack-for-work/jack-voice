@@ -5,6 +5,8 @@ fileGroups:
     - .cargo/config.toml
     - Cargo.toml
     - Cargo.lock
+    - build.rs
+    - windows.manifest
     - crates/engine/Cargo.toml
     - crates/engine/build.rs
     - crates/engine/src/**/*.rs
