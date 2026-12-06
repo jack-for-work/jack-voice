@@ -14,12 +14,14 @@ import subprocess
 import tarfile
 import tempfile
 from textwrap import dedent
+import tomllib
 import unittest
 from unittest.mock import patch
 import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+RUST_STD_COPYRIGHT = "RUST_STD_COPYRIGHT.html"
 
 
 def load_script(name):
@@ -51,6 +53,9 @@ class PlatformArchives(unittest.TestCase):
             notice = ROOT / "THIRD_PARTY_NOTICES"
             # The fixture can be generated at the pre-fix commit too.
             members[notice.name] = notice.read_bytes() if notice.exists() else b"third-party notices"
+        rust_copyright = ROOT / RUST_STD_COPYRIGHT
+        if rust_copyright.exists():
+            members[RUST_STD_COPYRIGHT] = rust_copyright.read_bytes()
         if tampered:
             members[tampered] = b"changed"
         if extra:
@@ -78,12 +83,25 @@ class PlatformArchives(unittest.TestCase):
                 archive, binary, _ = self.archive(extension)
                 build.extract_checked_binary(archive, binary)
                 self.assertEqual(binary.read_bytes(), b"executable fixture")
-                for file in ("NOTICE", "THIRD_PARTY_NOTICES"):
+                for file in ("NOTICE", "THIRD_PARTY_NOTICES", RUST_STD_COPYRIGHT):
                     archive, binary, _ = self.archive(extension, tampered=file)
                     self.assert_error(
                         f"archived {file} differs from the checkout",
                         build.extract_checked_binary, archive, binary,
                     )
+
+    def test_build_archives_include_rust_std_copyright(self):
+        for extension in (".tar.gz", ".zip"):
+            with self.subTest(extension=extension):
+                archive, binary, _ = self.archive(extension)
+                binary.write_bytes(b"executable fixture")
+                build.create_archive(archive, binary)
+                if extension == ".zip":
+                    with zipfile.ZipFile(archive) as contents:
+                        self.assertIn(RUST_STD_COPYRIGHT, contents.namelist())
+                else:
+                    with tarfile.open(archive, "r:gz") as contents:
+                        self.assertIn(RUST_STD_COPYRIGHT, contents.getnames())
 
     def test_rejects_missing_third_party_notices(self):
         for extension, kind in ((".tar.gz", "tar"), (".zip", "zip")):
@@ -212,12 +230,13 @@ class ReleaseWorkflows(unittest.TestCase):
     def test_bundle_checks_notices_and_source_assets(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
         self.assertIn('git show "$GITHUB_SHA:THIRD_PARTY_NOTICES" > release/THIRD_PARTY_NOTICES', workflow)
+        self.assertIn(f'git show "$GITHUB_SHA:{RUST_STD_COPYRIGHT}" > release/{RUST_STD_COPYRIGHT}', workflow)
         self.assertIn("python3 scripts/fetch-release-sources.py release", workflow)
         self.assertIn("sha256sum --check SHA256SUMS", workflow)
         sums = re.search(r"(?m)^\s+sha256sum (.+) \| tee SHA256SUMS$", workflow)
         self.assertIsNotNone(sums)
         for asset in ("jack-voice-*", "espeak-ng-*-source.tar.gz", "onnxruntime-*-source.tar.gz",
-                      "NOTICE", "THIRD_PARTY_NOTICES"):
+                      "NOTICE", "THIRD_PARTY_NOTICES", RUST_STD_COPYRIGHT):
             self.assertIn(asset, sums[1].split())
 
     def test_linux_build_matches_validate_toolchain(self):
@@ -320,6 +339,50 @@ class ReleaseWorkflows(unittest.TestCase):
         ):
             with self.subTest(section=section):
                 self.assertTrue(section in notices, f"missing section: {section}")
+
+    def test_notices_include_verbatim_rust_and_linux_runtime_licences(self):
+        notices = (ROOT / "THIRD_PARTY_NOTICES").read_bytes()
+        # Files from Rust 1.100.0, glibc 2.41, and GCC 14.2.0.
+        for heading, size, digest in (
+            ("Source: https://github.com/rust-lang/rust/tree/1.100.0", 1571,
+             "172020dbfd5b53a226dfde77616190a48dcff519b0bc0e6deb91a8450782c4af"),
+            ("--- Rust LICENSE-MIT ---", 1068,
+             "b71bd43a069ca0641a9ecfe585ca7b3c53b5cc1608f8b68321168698e28b5ea1"),
+            ("--- Rust LICENSE-APACHE ---", 9723,
+             "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"),
+            ("--- Rust addr2line 0.27.1 LICENSE-MIT ---", 1069,
+             "e99d88d232bf57d70f0fb87f6b496d44b6653f99f8a63d250a54c61ea4bcde40"),
+            ("--- Rust compiler_builtins 0.1.160 LICENSE.txt ---", 15078,
+             "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b"),
+            ("--- Rust compiler_builtins 0.1.160 libm/LICENSE.txt ---", 14088,
+             "3823dda7cf046602f4b4e77ec8e227863dc4736037cc85bb33d9f19febe16bb7"),
+            ("--- GNU C Library LICENSES ---", 19665,
+             "b22a69aa3f80a5201818c66cb0df0f25f9fa13cf5861b0093a058dbd12d50dce"),
+            ("--- GNU C Library COPYING.LIB ---", 26530,
+             "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"),
+            ("--- GCC COPYING.RUNTIME ---", 3324,
+             "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"),
+        ):
+            with self.subTest(heading=heading):
+                marker = f"{heading}\n\n".encode()
+                offset = notices.find(marker)
+                self.assertGreaterEqual(offset, 0, f"missing {heading}")
+                start = offset + len(marker)
+                self.assertEqual(hashlib.sha256(notices[start:start + size]).hexdigest(), digest)
+
+    def test_rust_std_copyright_matches_the_pinned_toolchain(self):
+        copyright_file = ROOT / RUST_STD_COPYRIGHT
+        self.assertTrue(copyright_file.is_file(), f"missing {RUST_STD_COPYRIGHT}")
+        self.assertEqual(
+            hashlib.sha256(copyright_file.read_bytes()).hexdigest(),
+            "626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799",
+        )
+
+    def test_crate_notices_exclude_build_and_dev_only_dependencies(self):
+        with (ROOT / "about.toml").open("rb") as config_file:
+            config = tomllib.load(config_file)
+        self.assertIs(config.get("ignore-build-dependencies"), True)
+        self.assertIs(config.get("ignore-dev-dependencies"), True)
 
 
 class BuildInputs(unittest.TestCase):

@@ -1253,6 +1253,41 @@ mod round_two_language_tests {
     use super::*;
 
     #[test]
+    fn keeps_exact_norwegian_readings_before_english_er_forms() {
+        let nb = NbUttale::from_text(
+            "ganger\tˈɡɑŋər\nplaner\tˈplɑːnər|plɑˈneːr\nspiller\tˈspɪlər\n".into(),
+        )
+        .unwrap();
+        let actual = ["ganger", "planer", "spiller"].map(|word| {
+            let route = route_word(&nb, word, Locale::En, false);
+            (word, route.language, route.reason, route.phones)
+        });
+        assert_eq!(
+            actual,
+            [
+                (
+                    "ganger",
+                    Locale::Nb,
+                    "NB Uttale exact",
+                    Some(Cow::Borrowed("ˈɡɑŋər"))
+                ),
+                (
+                    "planer",
+                    Locale::Nb,
+                    "NB Uttale exact",
+                    Some(Cow::Borrowed("ˈplɑːnər"))
+                ),
+                (
+                    "spiller",
+                    Locale::Nb,
+                    "NB Uttale exact",
+                    Some(Cow::Borrowed("ˈspɪlər"))
+                ),
+            ]
+        );
+    }
+
+    #[test]
     fn routes_english_word_forms_before_coincidental_norwegian_compounds() {
         let nb = NbUttale::from_text(
             concat!(
