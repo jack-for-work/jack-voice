@@ -567,15 +567,16 @@ fn read_dotted(value: &str, locale: Locale, before: &str) -> String {
             return value.to_owned();
         }
     }
-    if !version && parts == 2 && locale != Locale::Nb {
-        return decimal_cardinal(value, locale);
-    }
     let point = match locale {
         Locale::En => " point ",
         Locale::Nb if !version && parts == 2 => " punkt ",
         Locale::Nb => " punktum ",
         Locale::Pt => " ponto ",
     };
+    if !version && parts == 2 && locale != Locale::Nb {
+        let (_, fraction) = value.split_once('.').unwrap();
+        return read_decimal(first, fraction, point.trim(), locale);
+    }
     let parts = value
         .split('.')
         .map(|part| cardinal(part, locale))
@@ -617,7 +618,7 @@ fn read_range(
 ) -> String {
     if start.len() == 4
         && end.len() == 2
-        && let (Ok(1100..=2999), Ok(short_year)) = (start.parse::<u32>(), end.parse::<u32>())
+        && let (Ok(year @ 1100..=2999), Ok(short_year)) = (start.parse::<u32>(), end.parse::<u32>())
     {
         let season = |word: &str| {
             matches!(
@@ -640,7 +641,15 @@ fn read_range(
                 Locale::Pt => format!("{} de {year}", month[2]),
             };
         }
-        return join_range(&read_year(start, locale), &cardinal(end, locale), locale);
+        let mut end_year = year / 100 * 100 + short_year;
+        if end_year < year {
+            end_year += 100;
+        }
+        return join_range(
+            &read_year(start, locale),
+            &read_year(&end_year.to_string(), locale),
+            locale,
+        );
     }
     let start = ungroup(start, locale);
     let end = ungroup(end, locale);
