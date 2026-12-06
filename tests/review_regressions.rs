@@ -72,3 +72,21 @@ fn cancellation_documents_the_final_frame_boundary() {
     let protocol = include_str!("../PROTOCOL.md");
     assert!(protocol.contains("No frames for the cancelled request follow `cancelled`."));
 }
+
+#[test]
+fn explicit_missing_or_invalid_nb_map_fails_at_startup() {
+    let temporary = tempfile::tempdir().unwrap();
+    let invalid = temporary.path().join("east-written.tsv.gz");
+    for exists in [false, true] {
+        if exists {
+            fs::write(&invalid, "not a gzip").unwrap();
+        }
+        let output = Command::new(env!("CARGO_BIN_EXE_jack-voice"))
+            .env("JACK_VOICE_NB_LEXICON", &invalid)
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        assert!(!output.status.success());
+        assert!(String::from_utf8_lossy(&output.stderr).contains("NB Uttale map"));
+    }
+}
