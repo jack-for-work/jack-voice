@@ -499,7 +499,7 @@ fn routed_spans<'a>(
 
 fn in_english_list(folded: &str) -> bool {
     EN_WORDS.contains(folded)
-        || ["s", "es"].into_iter().any(|suffix| {
+        || ["s", "es", "er", "ers"].into_iter().any(|suffix| {
             folded
                 .strip_suffix(suffix)
                 .is_some_and(|base| base.len() >= 3 && EN_WORDS.contains(base))
@@ -566,8 +566,9 @@ fn route_word<'a>(
     }
 
     if let Some(compound) = nb.compound(word)
-        && (reply == Locale::Nb
-            || (!english_compound(&folded)
+        && (reply == Locale::Nb && !in_english
+            || (reply != Locale::Nb
+                && !english_compound(&folded)
                 && (nb_letters
                     || compound.has_linker
                     || credible_norwegian_parts(nb, &compound.parts, reply))))
