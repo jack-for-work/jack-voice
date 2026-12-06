@@ -58,12 +58,13 @@ jobs:
           path: ~/.cache/jack-voice/models/nb-uttale
           key: nb-uttale-${{ hashFiles('models.json', 'scripts/install-nb-lexicon.sh') }}
       - name: Test native archives and release packaging
-        run: python -B -m unittest discover -s scripts -p test_platform_build.py
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          python -B -m unittest discover -s scripts -p test_platform_build.py
       - name: Validate the Linux engine
         env:
           JACK_VOICE_GITHUB_TOKEN: ${{ github.token }}
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           # A pull request checkout is detached. Moon compares against local main.
           if ! git show-ref --verify --quiet refs/heads/main; then
             git branch main refs/remotes/origin/main
