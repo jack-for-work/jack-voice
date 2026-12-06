@@ -90,6 +90,9 @@ jobs:
       - name: Build, test and verify the archive
         id: archive
         run: |
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          fi
           if ! git show-ref --verify --quiet refs/heads/main; then
             git branch main refs/remotes/origin/main
           fi
