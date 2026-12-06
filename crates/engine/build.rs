@@ -18,8 +18,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let commit = SOURCE_URL.rsplit('/').next().unwrap();
     let source = out.join(format!("espeak-ng-{commit}"));
     let build = out.join("espeak-build");
+    let windows = target.ends_with("-windows-msvc");
+    let source_revision = if windows {
+        format!("{SOURCE_SHA256}\nmsvc-compat")
+    } else {
+        SOURCE_SHA256.to_owned()
+    };
     let source_ready = out.join("espeak-source-ready");
-    if !fs::read_to_string(&source_ready).is_ok_and(|checksum| checksum == SOURCE_SHA256)
+    if !fs::read_to_string(&source_ready).is_ok_and(|revision| revision == source_revision)
         || !source.is_dir()
     {
         for dir in [&source, &build] {
@@ -53,7 +59,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "elseif (USE_LIBSONIC)\n  FetchContent_Declare(sonic-git",
             ),
         )?;
-        fs::write(source_ready, SOURCE_SHA256)?;
+        if windows {
+            // MSVC has no #include_next. Use the existing compatibility implementations.
+            for name in ["endian.h", "getopt.h", "unistd.h"] {
+                let header = source.join("src/include/compat").join(name);
+                let content = fs::read_to_string(&header)?;
+                let probe = format!("#if __has_include_next(<{name}>)");
+                assert!(
+                    content.contains(&probe),
+                    "unexpected eSpeak NG header: {name}"
+                );
+                fs::write(header, content.replace(&probe, "#if 0"))?;
+            }
+        }
+        fs::write(source_ready, source_revision)?;
     }
 
     let cmake = proto_bin("cmake")?;
@@ -127,6 +146,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo:rustc-link-lib=static=ucd");
     if target.ends_with("-linux-gnu") {
         println!("cargo:rustc-link-lib=m");
+    } else if windows {
+        println!("cargo:rustc-link-lib=advapi32");
     }
     Ok(())
 }

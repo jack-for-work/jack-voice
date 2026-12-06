@@ -27,9 +27,9 @@ TARGETS = {
 }
 MACOS_MINIMUM = "13.4"  # Deployment target of the pinned Pyke archive.
 WINDOWS_DLLS = {
-    "advapi32.dll", "bcrypt.dll", "bcryptprimitives.dll", "crypt32.dll", "dbghelp.dll",
+    "advapi32.dll", "bcrypt.dll", "bcryptprimitives.dll", "crypt32.dll", "dbghelp.dll", "dxgi.dll",
     "iphlpapi.dll", "kernel32.dll", "kernelbase.dll", "mswsock.dll", "ntdll.dll",
-    "ole32.dll", "oleaut32.dll", "pathcch.dll", "psapi.dll", "secur32.dll",
+    "ole32.dll", "oleaut32.dll", "pathcch.dll", "psapi.dll", "secur32.dll", "setupapi.dll",
     "shlwapi.dll", "user32.dll", "userenv.dll", "version.dll", "ws2_32.dll",
 }
 
