@@ -26,6 +26,13 @@ TARGETS = {
     ("Windows", "amd64"): ("x86_64-pc-windows-msvc", "windows-x64"),
 }
 MACOS_MINIMUM = "13.4"  # Deployment target of the pinned Pyke archive.
+# macOS ships these exact dylibs. Pyke's CoreML-enabled archive uses the
+# Objective-C runtime, and the system libc++ is allowed when otool reports it.
+MACOS_SYSTEM_DYLIBS = {
+    "/usr/lib/libSystem.B.dylib",
+    "/usr/lib/libobjc.A.dylib",
+    "/usr/lib/libc++.1.dylib",
+}
 WINDOWS_DLLS = {
     "advapi32.dll", "bcrypt.dll", "bcryptprimitives.dll", "crypt32.dll", "dbghelp.dll", "dxgi.dll",
     "iphlpapi.dll", "kernel32.dll", "kernelbase.dll", "mswsock.dll", "ntdll.dll",
@@ -155,9 +162,18 @@ def check_dependencies(binary, target):
         print(dependencies, end="")
         for line in dependencies.splitlines()[1:]:
             path = line.strip().split(" (compatibility version ", 1)[0]
-            if not re.fullmatch(
-                r"/usr/lib/(?:libSystem|libc\+\+)[^/]*\.dylib|/System/Library/Frameworks/.+",
+            if path in MACOS_SYSTEM_DYLIBS:
+                continue
+            # Allow dependencies inside Apple system frameworks only.
+            framework = re.fullmatch(
+                r"/System/Library/Frameworks/[^/]+\.framework/(?:[^/]+/)*[^/]+",
                 path,
+            )
+            parts = path.split("/")
+            if (
+                not framework
+                or any(part in (".", "..") for part in parts)
+                or re.fullmatch(r"(?:lib)?onnxruntime.*\.dylib", parts[-1], re.IGNORECASE)
             ):
                 raise ValueError(f"unexpected macOS dependency: {path}")
     else:
