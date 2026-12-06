@@ -8,7 +8,9 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -230,6 +232,47 @@ class ReleaseWorkflows(unittest.TestCase):
             source = engine if filename.startswith("espeak-ng-") else windows
             self.assertIn(url.rsplit("/", 1)[-1], source)
             self.assertIn(digest, source)
+
+
+class BuildInputs(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("moon"), "requires the pinned Moon toolchain")
+    def test_moon_hash_changes_when_the_windows_ort_library_changes(self):
+        library = "target/ort-windows/onnxruntime.lib"
+        moon_config = (ROOT / "moon.yml").read_text()
+        input_spec = re.search(
+            rf"(?m)^      - (?:file: )?{re.escape(library)}(?:\n        optional: true)?$",
+            moon_config,
+        )
+        self.assertIsNotNone(input_spec)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in (".gitignore", ".prototools", ".moon/workspace.yml", ".moon/tasks/all.yml"):
+                destination = root / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, destination)
+            subprocess.run(["git", "init", "--quiet", "--initial-branch=main"], cwd=root, check=True)
+            subprocess.run(
+                ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "Fixture"],
+                cwd=root, check=True,
+            )
+            (root / "moon.yml").write_text(
+                'tasks:\n  probe:\n    command: "python -c pass"\n    inputs:\n' + input_spec[0] + "\n",
+                encoding="utf-8",
+            )
+            archive = root / library
+            archive.parent.mkdir(parents=True)
+            hashes = []
+            for data in (b"first ORT archive", b"second ORT archive"):
+                archive.write_bytes(data)
+                run = subprocess.run(
+                    ["moon", "run", ":probe", "--no-actions"], cwd=root,
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(run.returncode, 0, run.stderr)
+                last_run = root / ".moon/cache/states/root/probe/lastRun.json"
+                hashes.append(json.loads(last_run.read_bytes())["hash"])
+            self.assertNotEqual(*hashes)
 
 
 class ModelAssets(unittest.TestCase):
