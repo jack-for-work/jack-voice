@@ -331,3 +331,18 @@ fn nb_names_routes_capitalized_english_in_portuguese() {
         ]
     );
 }
+
+#[test]
+fn stresses_phrase_final_bokmal_function_words() {
+    let espeak = Espeak::new().unwrap();
+    let lexicon = NbUttale::from_text("det\tdə|ˈdeː\ngår\tˈɡoːr\nom\tˈɔm\n".into()).unwrap();
+    for (text, expected) in [("om det.", "ɔm dˈeː."), ("om det går.", "ɔm də ɡˈoːr.")] {
+        assert_eq!(
+            phonemize(&espeak, &lexicon, text, Locale::Nb, false, true)
+                .unwrap()
+                .ids,
+            encode(expected, Locale::Nb, |_, _| {}),
+            "{text}"
+        );
+    }
+}
