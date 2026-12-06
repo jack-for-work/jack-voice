@@ -200,6 +200,9 @@ class ReleaseWorkflows(unittest.TestCase):
         packages = re.search(r"(apt-get install -y --no-install-recommends .*\\\n\s+.*)", validate)[1]
         self.assertIn(packages.splitlines()[0], platform)
         self.assertIn(packages.splitlines()[1].strip(), platform)
+        safe_workspace = 'git config --global --add safe.directory "$GITHUB_WORKSPACE"'
+        self.assertIn(safe_workspace, validate)
+        self.assertIn(safe_workspace, platform)
 
     def test_pinned_source_download_rejects_tampering(self):
         fetch = load_script("fetch-release-sources")
