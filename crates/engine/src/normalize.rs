@@ -912,7 +912,7 @@ mod tests {
             ),
             (Locale::Pt, "R$ 1,01", "um real e um centavo"),
             (Locale::Pt, "6:40", "seis e quarenta"),
-            (Locale::Pt, "06.40", "seis ponto quatro zero"),
+            (Locale::Pt, "06.40", "seis vírgula quatro zero"),
             (Locale::Pt, "6h40", "seis e quarenta"),
             (Locale::Pt, "15. mars", "quinze de março"),
         ];
@@ -1123,11 +1123,7 @@ mod round_three_tests {
 
     #[test]
     fn reads_abbreviated_year_ranges_and_iso_months() {
-        check(
-            Locale::En,
-            "1990-95",
-            "nineteen ninety to nineteen ninety-five",
-        );
+        check(Locale::En, "1990-95", "nineteen ninety to ninety-five");
         check(Locale::En, "2026-05", "May twenty twenty-six");
         check(Locale::Nb, "2026-05", "mai to tusen og tjue-seks");
         check(Locale::Pt, "2026-05", "maio de dois mil e vinte e seis");
@@ -1137,7 +1133,7 @@ mod round_three_tests {
     fn reads_two_part_versions_and_non_clock_dotted_numbers() {
         check(Locale::En, "v2.0", "v two point zero");
         check(Locale::Nb, "99.25", "nitti-ni punkt tjue-fem");
-        check(Locale::Pt, "99.25", "noventa e nove ponto dois cinco");
+        check(Locale::Pt, "99.25", "noventa e nove vírgula dois cinco");
     }
 
     #[test]
@@ -1273,14 +1269,37 @@ mod part_two_tests {
 
     #[test]
     fn part_two_distinguishes_season_ranges_from_iso_months() {
-        check(
-            Locale::En,
-            "2010-11 season",
-            "twenty ten to twenty eleven season",
-        );
+        check(Locale::En, "2010-11 season", "twenty ten to eleven season");
         check(Locale::En, "3000-11", "three thousand to eleven");
         check(Locale::En, "0000-01", "zero to one");
         check(Locale::En, "2010-11", "November twenty ten");
+        for (locale, input, expected) in [
+            (
+                Locale::En,
+                "Years 1999-12",
+                "Years nineteen ninety-nine to twelve",
+            ),
+            (
+                Locale::En,
+                "Season 1999-12",
+                "Season nineteen ninety-nine to twelve",
+            ),
+            (Locale::En, "1999-13", "nineteen ninety-nine to thirteen"),
+            (Locale::Nb, "År 2020-12", "År to tusen og tjue til tolv"),
+            (
+                Locale::Nb,
+                "Sesong 2020-12",
+                "Sesong to tusen og tjue til tolv",
+            ),
+            (Locale::Pt, "Anos 2020-12", "Anos dois mil e vinte a doze"),
+            (
+                Locale::Pt,
+                "Temporada 2020-12",
+                "Temporada dois mil e vinte a doze",
+            ),
+        ] {
+            check(locale, input, expected);
+        }
     }
 
     #[test]
@@ -1323,8 +1342,9 @@ mod part_two_tests {
         check(
             Locale::Pt,
             "06.40 e 1,205",
-            "seis ponto quatro zero e um vírgula dois zero cinco",
+            "seis vírgula quatro zero e um vírgula dois zero cinco",
         );
+        check(Locale::Nb, "6,40", "seks komma fire null");
     }
 }
 

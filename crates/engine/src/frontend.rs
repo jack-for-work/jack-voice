@@ -1252,6 +1252,38 @@ mod round_two_language_tests {
     use super::*;
 
     #[test]
+    fn routes_english_word_forms_before_coincidental_norwegian_compounds() {
+        let nb = NbUttale::from_text(
+            concat!(
+                "ers\tˈeːəʂ\n",
+                "ing\tˈɪŋ\n",
+                "rende\tˈrɛndə\n",
+                "render\tˈrɛnər\n",
+                "rer\tˈreːr\n",
+                "rers\tˈærəʂ\n",
+                "ring\tˈrɪŋ\n",
+            )
+            .into(),
+        )
+        .unwrap();
+        for reply in [Locale::En, Locale::Nb] {
+            for (word, expected) in [
+                ("renderer", Locale::En),
+                ("renderers", Locale::En),
+                ("rendering", Locale::En),
+                ("renderet", reply),
+            ] {
+                let route = route_word(&nb, word, reply, false);
+                assert_eq!(
+                    route.language, expected,
+                    "{reply:?}: {word} ({})",
+                    route.reason
+                );
+            }
+        }
+    }
+
+    #[test]
     fn protects_portuguese_and_sentence_initial_words() {
         let nb = NbUttale::default();
         let cases = [

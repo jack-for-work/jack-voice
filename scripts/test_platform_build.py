@@ -113,6 +113,20 @@ class PlatformArchives(unittest.TestCase):
                               binary, "x86_64-unknown-linux-gnu")
             run.assert_called_once_with("readelf", "-lW", binary)
 
+    def test_rejects_elf_needed_dependency(self):
+        binary = self.directory / "jack-voice"
+        reports = {"-lW": "", "-dW": "0x0000000000000001 (NEEDED) Shared library: [libc.so.6]"}
+        with patch.object(build, "command", side_effect=lambda _tool, flag, _binary: reports[flag]):
+            self.assert_error("Linux binary has a shared library dependency", build.check_dependencies,
+                              binary, "x86_64-unknown-linux-gnu")
+
+    def test_rejects_non_adhoc_macos_signature(self):
+        binary = self.directory / "jack-voice"
+        reports = {"--verify": "", "-dv": "Signature size=8920\nAuthority=Developer ID Application\n"}
+        with patch.object(build, "command", side_effect=lambda _tool, flag, *_args: reports.get(flag, "")):
+            self.assert_error("macOS binary does not have an ad-hoc signature", build.check_dependencies,
+                              binary, "aarch64-apple-darwin")
+
     def test_rejects_unexpected_macos_dependencies(self):
         for dependency in (
             "@rpath/libonnxruntime.dylib",
@@ -157,6 +171,18 @@ class PlatformArchives(unittest.TestCase):
                                   build.check_windows_crt, library)
         with patch.object(build, "command", return_value=' /FAILIFMISMATCH:"RuntimeLibrary=MT_StaticRelease"'):
             build.check_windows_crt(library)
+
+    def test_rejects_dynamic_and_debug_default_libraries(self):
+        for name in ("MSVCRT", "MSVCRTD", "LIBCMTD", "MSVCPRT", "MSVCPRTD", "LIBCPMTD"):
+            report = f' /FAILIFMISMATCH:"RuntimeLibrary=MT_StaticRelease" /DEFAULTLIB:"{name}.lib"'
+            with self.subTest(name=name), patch.object(build, "command", return_value=report):
+                self.assert_error("The ONNX Runtime archive includes dynamic or debug CRT object files",
+                                  build.check_windows_crt, self.directory / "onnxruntime.lib")
+
+    def test_rejects_libraries_without_runtime_library_directives(self):
+        with patch.object(build, "command", return_value=' /DEFAULTLIB:"LIBCMT"'):
+            self.assert_error("The ONNX Runtime archive has no static release CRT directives",
+                              build.check_windows_crt, self.directory / "onnxruntime.lib")
 
     def test_remaps_rust_source_paths_for_dependencies(self):
         with patch.dict(os.environ, {"CARGO_HOME": str(self.directory)}), patch.object(
@@ -203,6 +229,7 @@ class ReleaseWorkflows(unittest.TestCase):
         packages = re.search(r"(apt-get install -y --no-install-recommends .*\\\n\s+.*)", validate)[1]
         self.assertIn(packages.splitlines()[0], platform)
         self.assertIn(packages.splitlines()[1].strip(), platform)
+        self.assertRegex(packages, r"\blibc6-dev=\S+")
         safe_workspace = 'git config --global --add safe.directory "$GITHUB_WORKSPACE"'
         self.assertIn(safe_workspace, validate)
         self.assertIn(safe_workspace, platform)
@@ -270,6 +297,30 @@ class ReleaseWorkflows(unittest.TestCase):
             self.assertIn(url.rsplit("/", 1)[-1], source)
             self.assertIn(digest, source)
 
+    def test_notices_include_verbatim_onnxruntime_licences(self):
+        notices = (ROOT / "THIRD_PARTY_NOTICES").read_bytes()
+        # SHA-256 and length of each unmodified file at the pinned ORT source commit.
+        for name, size, digest in (
+            ("LICENSE", 1073, "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"),
+            ("ThirdPartyNotices.txt", 325054, "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2"),
+        ):
+            with self.subTest(name=name):
+                marker = f"--- ONNX Runtime {name} ---\n\n".encode()
+                start = notices.index(marker) + len(marker)
+                self.assertEqual(hashlib.sha256(notices[start:start + size]).hexdigest(), digest)
+
+    def test_notices_include_rust_and_linux_runtime_licences(self):
+        notices = (ROOT / "THIRD_PARTY_NOTICES").read_text()
+        for section in (
+            "Rust crate licences",
+            "Rust standard library COPYRIGHT",
+            "GNU C Library",
+            "GNU LESSER GENERAL PUBLIC LICENSE",
+            "GCC RUNTIME LIBRARY EXCEPTION",
+        ):
+            with self.subTest(section=section):
+                self.assertIn(section, notices)
+
 
 class BuildInputs(unittest.TestCase):
     @unittest.skipUnless(shutil.which("moon"), "requires the pinned Moon toolchain")
@@ -289,6 +340,7 @@ class BuildInputs(unittest.TestCase):
                 self.assertEqual(generated_globs, set(), "Moon input globs must exclude generated output")
                 if task in {"build", "lint", "test", "test-models"}:
                     self.assertEqual(ort_inputs - files, set(), "Missing Windows ORT source inputs")
+                    self.assertIn("crates/engine/data/nb-names.tsv", files)
 
 
 class ModelAssets(unittest.TestCase):
