@@ -249,6 +249,36 @@ fn nb_names_routes_the_entire_fixture_and_norwegian_names_in_foreign_replies() {
             }
         }
     }
+    for (reply, sentence, expected) in [
+        (
+            Locale::En,
+            "Storebrand paid.",
+            ("Storebrand", "NB Uttale exact"),
+        ),
+        (
+            Locale::En,
+            "Vipps works.",
+            ("Vipps", "NB Uttale case-folded"),
+        ),
+        (
+            Locale::En,
+            "Posten is late.",
+            ("Posten", "NB Uttale case-folded"),
+        ),
+        (Locale::En, "Skarnes paid.", ("Skarnes", "NB Uttale exact")),
+        (
+            Locale::Pt,
+            "Lars e Kari chegaram.",
+            ("Lars", "NB Uttale exact"),
+        ),
+    ] {
+        let mut spans = routed_spans(&lexicon, sentence, reply, true).into_iter();
+        let (span, route) = spans.next().unwrap();
+        let actual = (&sentence[span], route.reason);
+        if route.language != Locale::Nb || actual != expected {
+            mismatches.push((actual.0, reply, route.reason));
+        }
+    }
     assert!(mismatches.is_empty(), "{mismatches:?}");
 }
 
