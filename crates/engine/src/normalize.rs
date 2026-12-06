@@ -1064,3 +1064,46 @@ mod round_three_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod round_four_tests {
+    use super::*;
+
+    fn read(locale: Locale, input: &str) -> String {
+        normalize(input, locale).replace(NUMBER_SPACE, " ")
+    }
+
+    #[test]
+    fn english_three_part_versions_are_not_clocks() {
+        assert_eq!(
+            ["Python 3.12.10", "Node 20.11.10", "Kubernetes 1.28.15"]
+                .map(|input| read(Locale::En, input)),
+            [
+                "Python three point twelve point ten",
+                "Node twenty point eleven point ten",
+                "Kubernetes one point twenty-eight point fifteen",
+            ]
+        );
+    }
+
+    #[test]
+    fn portuguese_three_part_versions_are_not_clocks() {
+        assert_eq!(
+            ["Python 3.12.10", "Node 20.11.10", "Kubernetes 1.28.15"]
+                .map(|input| read(Locale::Pt, input)),
+            [
+                "Python três ponto doze ponto dez",
+                "Node vinte ponto onze ponto dez",
+                "Kubernetes um ponto vinte e oito ponto quinze",
+            ]
+        );
+    }
+
+    #[test]
+    fn portuguese_two_part_versions_are_not_clocks() {
+        assert_eq!(
+            ["versão 1.10", "Python 3.12"].map(|input| read(Locale::Pt, input)),
+            ["versão um ponto dez", "Python três ponto doze"]
+        );
+    }
+}
