@@ -1,5 +1,20 @@
 language: rust
 
+fileGroups:
+  engine-sources:
+    - .cargo/config.toml
+    - Cargo.toml
+    - Cargo.lock
+    - crates/engine/Cargo.toml
+    - crates/engine/build.rs
+    - crates/engine/src/**/*.rs
+    - crates/engine/data/*.json
+    - crates/engine/data/*.txt
+    - crates/engine/data/*.txt.gz
+    - src/**/*.rs
+    - tests/data/nb-names.tsv
+    - models.json
+
 tasks:
   fmt-check:
     command: cargo fmt --all -- --check
@@ -21,23 +36,13 @@ tasks:
           python scripts/platform-build.py fingerprint
     inputs: &test-inputs
       - moon.yml
-      - .cargo/config.toml
+      - '@group(engine-sources)'
       - .github/workflows/validate.yml
       - scripts/platform-build.py
       - PROTOCOL.md
-      - Cargo.toml
-      - Cargo.lock
-      - crates/engine/Cargo.toml
-      - crates/engine/build.rs
-      - crates/engine/src/**/*.rs
-      - crates/engine/data/*.json
-      - crates/engine/data/*.txt
-      - crates/engine/data/*.txt.gz
-      - src/**/*.rs
       - tests/**/*.rs
       - tests/fixtures/*
       - tests/data/*.tsv
-      - models.json
       - NOTICE
       - scripts/prepare_language_data.py
       - scripts/test_prepare_language_data.py
@@ -61,6 +66,17 @@ tasks:
 
   build:
     command: python scripts/platform-build.py build
+    inputs:
+      - '@group(engine-sources)'
+      - scripts/platform-build.py
+      - LICENSE
+      - NOTICE
+      - $RUSTFLAGS
+      - $CARGO_ENCODED_RUSTFLAGS
+      - $CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS
+      - $CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS
+      - $CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS
+      - $ORT_LIB_LOCATION
     options:
       cache: false
       mutex: cargo
@@ -68,12 +84,21 @@ tasks:
 
   check-archive:
     command: python scripts/platform-build.py check
+    inputs:
+      - scripts/platform-build.py
+      - LICENSE
+      - NOTICE
     options:
       cache: false
       outputStyle: stream
 
   smoke:
     command: python scripts/platform-build.py smoke
+    inputs:
+      - scripts/platform-build.py
+      - LICENSE
+      - NOTICE
+      - tests/fixtures/style-as-waveform.onnx
     options:
       cache: false
       outputStyle: stream
