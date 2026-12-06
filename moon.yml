@@ -16,6 +16,8 @@ fileGroups:
     - src/**/*.rs
     - tests/data/nb-names.tsv
     - models.json
+    - scripts/build-onnxruntime-windows.ps1
+    - scripts/onnxruntime/CMakeLists.txt
 
 tasks:
   fmt-check:
@@ -49,9 +51,6 @@ tasks:
       - THIRD_PARTY_NOTICES
       - scripts/prepare_language_data.py
       - scripts/test_prepare_language_data.py
-      - scripts/build-onnxruntime-windows.ps1
-      - file: target/ort-windows/onnxruntime.lib
-        optional: true
       - scripts/install-nb-lexicon.sh
       - scripts/test-nb-lexicon.sh
       - $RUSTFLAGS
