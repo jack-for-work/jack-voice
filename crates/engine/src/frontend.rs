@@ -513,20 +513,23 @@ fn route_word<'a>(
     let in_portuguese = reply != Locale::Nb && PT_WORDS.contains(folded.as_str());
     let in_reply_list =
         (reply == Locale::En && in_english) || (reply == Locale::Pt && in_portuguese);
+    let lowercase = !word.chars().any(char::is_uppercase);
+    let switch_to_english =
+        reply == Locale::Pt && in_english && !in_portuguese && (lowercase || capitalized);
     if let Some((phones, exact)) = dictionary
         && (nb_letters
             || matches!(word, "NAV" | "obos")
-            || (capitalized && (NB_NAMES.contains(word) || (exact && !in_reply_list))))
+            || (capitalized
+                && (NB_NAMES.contains(word) || (exact && !in_reply_list && !switch_to_english))))
     {
         return dictionary_reading(phones, exact);
     }
 
-    let lowercase = !word.chars().any(char::is_uppercase);
     if in_reply_list {
         return Route::speak(reply, "common reply-locale word");
     }
     if reply == Locale::Pt && in_english {
-        return if lowercase {
+        return if switch_to_english {
             Route::speak(Locale::En, "common English word absent from reply lexicon")
         } else {
             Route::speak(reply, "capitalized word in Portuguese reply")
