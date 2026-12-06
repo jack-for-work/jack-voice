@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-24.04
     container: debian:13.7-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
     timeout-minutes: 25
+    env:
+      CARGO_ABOUT_VERSION: '0.9.3'
     defaults:
       run:
         shell: bash
@@ -61,10 +63,17 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           python -B -m unittest discover -s scripts -p test_platform_build.py
+      - name: Cache cargo-about
+        id: cargo-about-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cargo/bin/cargo-about
+          key: cargo-about-${{ runner.os }}-${{ runner.arch }}-${{ env.CARGO_ABOUT_VERSION }}-${{ hashFiles('rust-toolchain.toml') }}
+      - name: Install cargo-about
+        if: steps.cargo-about-cache.outputs.cache-hit != 'true'
+        run: cargo install cargo-about --version "$CARGO_ABOUT_VERSION" --locked --features cli
       - name: Check generated Rust crate notices
-        run: |
-          cargo install cargo-about --version 0.9.3 --locked --features cli
-          python scripts/generate-crate-notices.py --check
+        run: python scripts/generate-crate-notices.py --check
       - name: Validate the Linux engine
         env:
           JACK_VOICE_GITHUB_TOKEN: ${{ github.token }}

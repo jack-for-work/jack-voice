@@ -76,6 +76,7 @@ tasks:
       - LICENSE
       - NOTICE
       - THIRD_PARTY_NOTICES
+      - RUST_STD_COPYRIGHT.html
       - $RUSTFLAGS
       - $CARGO_ENCODED_RUSTFLAGS
       - $CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS
@@ -94,6 +95,7 @@ tasks:
       - LICENSE
       - NOTICE
       - THIRD_PARTY_NOTICES
+      - RUST_STD_COPYRIGHT.html
     options:
       cache: false
       outputStyle: stream
@@ -105,6 +107,7 @@ tasks:
       - LICENSE
       - NOTICE
       - THIRD_PARTY_NOTICES
+      - RUST_STD_COPYRIGHT.html
       - tests/fixtures/style-as-waveform.onnx
     options:
       cache: false

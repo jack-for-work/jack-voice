@@ -1,5 +1,6 @@
 LICENSE text eol=lf
 NOTICE text eol=lf
 THIRD_PARTY_NOTICES text eol=lf
+RUST_STD_COPYRIGHT.html -text whitespace=-blank-at-eol linguist-generated
 tests/fixtures/*.onnx binary
 crates/engine/data/*.txt.gz binary

@@ -22,7 +22,7 @@ Build on a host matching the target so CMake can run the eSpeak NG data compiler
 | macOS (Apple Silicon) | `aarch64-apple-darwin` | Xcode command-line tools, including Apple Clang, `otool` and `codesign`. The deployment target is macOS 13.4. | `jack-voice-macos-arm64.tar.gz` |
 | Windows x64 | `x86_64-pc-windows-msvc` | Visual Studio 2026 C++ build tools (MSVC 14.52) and the Windows SDK. Run these commands in the x64 Developer PowerShell. | `jack-voice-windows-x64.zip` |
 
-[Validate Code](.github/workflows/validate.yml) specifies the Debian 13 GCC, binutils and glibc versions. The statically linked glibc patch level changes only when the `libc6-dev` pin changes. The Linux release data installer uses Bash, curl, jq and GNU coreutils.
+[Validate Code](.github/workflows/validate.yml) specifies the Debian 13 GCC, binutils and glibc versions. The statically linked glibc patch level changes only when the `libc6-dev` pin changes. When Debian drops the pinned package version, the Linux build fails. Update the pin in Validate and Build native archives to restore the build. The Linux release data installer uses Bash, curl, jq and GNU coreutils.
 
 ```sh
 proto trust .
@@ -54,7 +54,7 @@ The smoke test loads the checked-in fixture model into the extracted executable 
 
 The **Release artifacts** workflow builds one archive per platform and collects them in a single workflow artifact. A push of a `v*` tag publishes the bundle as a GitHub release. A manual run stages the bundle as a workflow artifact for verification.
 
-Each platform archive contains one executable, LICENSE, NOTICE and THIRD_PARTY_NOTICES. The bundle also contains the matching jack-voice source, SHA-256-verified eSpeak NG and ONNX Runtime source archives, standalone NOTICE and THIRD_PARTY_NOTICES files, and `SHA256SUMS` covering every other bundle file. Models and styles stay separate downloads.
+Each platform archive contains one executable, LICENSE, NOTICE, THIRD_PARTY_NOTICES and RUST_STD_COPYRIGHT.html. The bundle also contains the matching jack-voice source, SHA-256-verified eSpeak NG and ONNX Runtime source archives, standalone notice files, and `SHA256SUMS` covering every other bundle file. Models and styles stay separate downloads.
 
 On macOS the build adds and verifies an ad-hoc signature. The executable is unnotarized. Windows executables are unsigned. Jack verifies the executable's pinned size and SHA-256 before launching it. [The app download integration checks Gatekeeper behavior on macOS](https://github.com/jack-for-work/apps/issues/4870).
 
@@ -102,9 +102,9 @@ After updating `Cargo.lock`, run `cargo install cargo-about --version 0.9.3 --lo
 | jack-voice | GPL-3.0. [Repository licence](LICENSE) |
 | ONNX Runtime 1.24.2 CPU | MIT. Pyke supplies the Linux and macOS archives. Windows builds from the pinned upstream release commit mirrored by Pyke. [ONNX Runtime licence](https://github.com/pykeio/onnxruntime/blob/058787ceead760166e3c50a0a4cba8a833a6f53f/LICENSE), [third-party notices](https://github.com/pykeio/onnxruntime/blob/058787ceead760166e3c50a0a4cba8a833a6f53f/ThirdPartyNotices.txt) |
 | eSpeak NG 1.52.0 code and language data | GPL-3.0-or-later, with separate Unicode terms for the UCD data, and upstream notices for portions under other terms. [Source and notices](https://github.com/espeak-ng/espeak-ng/tree/1.52.0), [GPL](https://github.com/espeak-ng/espeak-ng/blob/1.52.0/COPYING), [UCD terms](https://github.com/espeak-ng/espeak-ng/blob/1.52.0/COPYING.UCD) |
-| Rust standard library | MIT or Apache-2.0, with [Rust third-party notices](https://github.com/rust-lang/rust/blob/1.100.0/COPYRIGHT). |
+| Rust standard library | MIT or Apache-2.0, with dependency notices in the bundled [Rust 1.100.0 copyright report](RUST_STD_COPYRIGHT.html) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). |
 | GNU glibc, libgcc, libstdc++ | glibc LGPL-2.1-or-later with exceptions for some files. libgcc and libstdc++ GPL-3.0-or-later with the GCC Runtime Library Exception. [glibc notices](https://sourceware.org/git/?p=glibc.git;a=blob;f=LICENSES;hb=refs/tags/glibc-2.41), [GCC exception](https://www.gnu.org/licenses/gcc-exception-3.1.html) |
-| Rust engine crates | See `cargo metadata --locked` for the package-level licences pinned by [Cargo.lock](Cargo.lock). `ort` and `ort-sys` are MIT or Apache-2.0. Markdown parsing (`pulldown-cmark`) and number spelling (`n2words`) are MIT. Other linked crates use MIT or Apache-2.0, with also available Unlicense, Zlib and LLVM-exception terms and Unicode-3.0 for Unicode data. |
+| Rust engine crates | The generated Rust crate section of [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) lists the runtime dependencies and their licences for all three targets. |
 | Kokoro-82M FP32, af_heart, am_puck, pm_alex and tokenizer vocabulary | Apache-2.0. [Pinned model and voice repository](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md) |
 | Canora Norwegian FP32, Ingrid, Lars and tokenizer vocabulary | Apache-2.0. [Pinned licence](https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE) |
 | Canora Portuguese FP32, Beatriz and tokenizer vocabulary | Apache-2.0. [Pinned licence](https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE) |
