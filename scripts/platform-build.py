@@ -146,6 +146,11 @@ def check_dependencies(binary, target):
             raise ValueError("Linux binary has a shared library dependency")
         print("readelf: no INTERP or NEEDED entries")
     elif target.endswith("-apple-darwin"):
+        print(command("codesign", "--verify", "--verbose", binary), end="")
+        signature = command("codesign", "-dv", "--verbose=4", binary)
+        print(signature, end="")
+        if "Signature=adhoc" not in signature.splitlines():
+            raise ValueError("macOS binary does not have an ad-hoc signature")
         dependencies = command("otool", "-L", binary)
         print(dependencies, end="")
         for line in dependencies.splitlines()[1:]:
@@ -155,11 +160,6 @@ def check_dependencies(binary, target):
                 path,
             ):
                 raise ValueError(f"unexpected macOS dependency: {path}")
-        print(command("codesign", "--verify", "--verbose", binary), end="")
-        signature = command("codesign", "-dv", "--verbose=4", binary)
-        print(signature, end="")
-        if "Signature=adhoc" not in signature.splitlines():
-            raise ValueError("macOS binary does not have an ad-hoc signature")
     else:
         report = command("dumpbin", "/NOLOGO", "/DEPENDENTS", binary)
         dependencies = {name.lower() for name in re.findall(r"^\s+(\S+\.dll)\s*$", report, re.I | re.M)}
@@ -206,7 +206,7 @@ def smoke_test(binary, directory):
             first = receive()
             if first["type"] != "audio" or first["id"] != "speech" or first["sample_rate"] != 24000:
                 raise ValueError(f"expected fixture PCM, got {first!r}")
-            sent = time.monotonic()
+            sent = time.perf_counter_ns()
             send(type="cancel", id="speech")
             while True:
                 packet = receive()
@@ -214,7 +214,7 @@ def smoke_test(binary, directory):
                     break
                 if packet["type"] != "audio" or packet["id"] != "speech":
                     raise ValueError(f"unexpected response after cancel: {packet!r}")
-            latency = (time.monotonic() - sent) * 1000
+            latency = (time.perf_counter_ns() - sent) / 1_000_000
             print(f"Fixture load and PCM passed. Cancel latency: {latency:.3f} ms")
             if latency >= 100:
                 raise ValueError("cancel latency must be under 100 ms")
