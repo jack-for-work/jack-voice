@@ -346,3 +346,29 @@ fn stresses_phrase_final_bokmal_function_words() {
         );
     }
 }
+
+#[test]
+fn kiwi_and_rema_have_case_sensitive_data_overrides() {
+    let data: serde_json::Value =
+        serde_json::from_str(include_str!("../data/lexicon-nb.json")).unwrap();
+    let nb = NbUttale::default();
+    for (word, phones) in [
+        ("Kiwi", "ˈkiːvɪ"),
+        ("KIWI", "ˈkiːvɪ"),
+        ("Rema", "ˈreːmɑ"),
+        ("REMA", "ˈreːmɑ"),
+    ] {
+        assert_eq!(
+            data["case_sensitive"][word].as_str(),
+            Some(phones),
+            "{word}"
+        );
+        let route = route_word(&nb, word, Locale::En, false);
+        assert_eq!(route.language, Locale::Nb, "{word}");
+        assert_eq!(route.phones.as_deref(), Some(phones), "{word}");
+    }
+    for word in ["kiwi", "rema", "kIwI", "rEmA", "Kiwis", "Rema-en"] {
+        let route = route_word(&nb, word, Locale::En, false);
+        assert_eq!(route.language, Locale::En, "{word}");
+    }
+}
