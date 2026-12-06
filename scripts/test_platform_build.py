@@ -1,0 +1,270 @@
+"""Regression fixtures for platform archives and release packaging."""
+
+from contextlib import redirect_stdout
+import hashlib
+import importlib.util
+from io import BytesIO, StringIO
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_script(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+build = load_script("platform-build")
+
+
+class PlatformArchives(unittest.TestCase):
+    def setUp(self):
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        self.directory = Path(directory)
+        self.enterContext(redirect_stdout(StringIO()))
+
+    def assert_error(self, message, function, *args):
+        with self.assertRaises(ValueError) as caught:
+            function(*args)
+        self.assertEqual(str(caught.exception), message)
+
+    def archive(self, extension, *, notices=True, tampered=None, extra=False, mode=0o755):
+        name = "jack-voice.exe" if extension == ".zip" else "jack-voice"
+        members = {name: b"executable fixture"}
+        members.update({file: (ROOT / file).read_bytes() for file in ("LICENSE", "NOTICE")})
+        if notices:
+            notice = ROOT / "THIRD_PARTY_NOTICES"
+            # The fixture can be generated at the pre-fix commit too.
+            members[notice.name] = notice.read_bytes() if notice.exists() else b"third-party notices"
+        if tampered:
+            members[tampered] = b"changed"
+        if extra:
+            members["extra"] = b"extra"
+        archive = self.directory / f"fixture{extension}"
+        if extension == ".zip":
+            with zipfile.ZipFile(archive, "w") as output:
+                for filename, data in members.items():
+                    info = zipfile.ZipInfo(filename)
+                    info.create_system = 3
+                    info.external_attr = (stat.S_IFREG | (mode if filename == name else 0o644)) << 16
+                    output.writestr(info, data)
+        else:
+            with tarfile.open(archive, "w:gz") as output:
+                for filename, data in members.items():
+                    info = tarfile.TarInfo(filename)
+                    info.mode = mode if filename == name else 0o644
+                    info.size = len(data)
+                    output.addfile(info, BytesIO(data))
+        return archive, self.directory / name, list(members)
+
+    def test_extracts_and_byte_checks_licences_in_tar_and_zip(self):
+        for extension in (".tar.gz", ".zip"):
+            with self.subTest(extension=extension):
+                archive, binary, _ = self.archive(extension)
+                build.extract_checked_binary(archive, binary)
+                self.assertEqual(binary.read_bytes(), b"executable fixture")
+                for file in ("NOTICE", "THIRD_PARTY_NOTICES"):
+                    archive, binary, _ = self.archive(extension, tampered=file)
+                    self.assert_error(
+                        f"archived {file} differs from the checkout",
+                        build.extract_checked_binary, archive, binary,
+                    )
+
+    def test_rejects_missing_third_party_notices(self):
+        for extension, kind in ((".tar.gz", "tar"), (".zip", "zip")):
+            with self.subTest(extension=extension):
+                archive, binary, names = self.archive(extension, notices=False)
+                self.assert_error(f"unexpected {kind} contents: {names!r}",
+                                  build.extract_checked_binary, archive, binary)
+
+    def test_rejects_extra_members(self):
+        for extension, kind in ((".tar.gz", "tar"), (".zip", "zip")):
+            with self.subTest(extension=extension):
+                archive, binary, names = self.archive(extension, extra=True)
+                self.assert_error(f"unexpected {kind} contents: {names!r}",
+                                  build.extract_checked_binary, archive, binary)
+
+    def test_rejects_non_executable_binary(self):
+        for extension in (".tar.gz", ".zip"):
+            with self.subTest(extension=extension):
+                archive, binary, _ = self.archive(extension, mode=0o644)
+                self.assert_error("archived binary is not executable",
+                                  build.extract_checked_binary, archive, binary)
+
+    def test_rejects_elf_interpreter(self):
+        with patch.object(build, "command", return_value="  INTERP  0x0000000000000318") as run:
+            binary = self.directory / "jack-voice"
+            self.assert_error("Linux binary has an ELF interpreter", build.check_dependencies,
+                              binary, "x86_64-unknown-linux-gnu")
+            run.assert_called_once_with("readelf", "-lW", binary)
+
+    def test_rejects_unexpected_macos_dependencies(self):
+        for dependency in (
+            "@rpath/libonnxruntime.dylib",
+            "/usr/local/lib/libonnxruntime.dylib",
+            "/System/Library/Frameworks/CoreML.framework/../../../libSystem.B.dylib",
+            "/System/Library/PrivateFrameworks/CoreML.framework/Versions/A/CoreML",
+            "/System/Library/Frameworks/CoreML.framework//CoreML",
+            "/usr/lib/libc++abi.dylib",
+        ):
+            with self.subTest(dependency=dependency):
+                report = f"jack-voice:\n\t{dependency} (compatibility version 1.0.0, current version 1.0.0)\n"
+                with patch.object(build, "command", side_effect=["", "Signature=adhoc\n", report]):
+                    self.assert_error(f"unexpected macOS dependency: {dependency}",
+                                      build.check_dependencies, self.directory / "jack-voice",
+                                      "aarch64-apple-darwin")
+
+    def test_rejects_unexpected_windows_dependencies_including_delay_loads(self):
+        for dependency in ("VCRUNTIME140.dll", "api-ms-win-crt-runtime-l1-1-0.dll",
+                           "DirectML.dll", "onnxruntime.dll"):
+            with self.subTest(dependency=dependency):
+                report = "  Image has the following dependencies:\n\n    KERNEL32.dll\n\n"
+                if dependency == "onnxruntime.dll":
+                    report += "  Image has the following delay load dependencies:\n\n"
+                report += f"    {dependency}\n"
+                with patch.object(build, "command", return_value=report):
+                    self.assert_error(f"unexpected Windows dependency: {dependency.lower()}",
+                                      build.check_dependencies, self.directory / "jack-voice.exe",
+                                      "x86_64-pc-windows-msvc")
+
+    def test_rejects_every_non_release_crt_directive(self):
+        library = self.directory / "onnxruntime.lib"
+        for runtime in ("MTd_StaticDebug", "MD_DynamicRelease", "MDd_DynamicDebug",
+                        "MT_StaticReleaseExtra"):
+            with self.subTest(runtime=runtime), patch.object(
+                build, "command", return_value=(
+                    ' /FAILIFMISMATCH:"RuntimeLibrary=MT_StaticRelease"\n'
+                    f' /FAILIFMISMATCH:"RuntimeLibrary={runtime}"\n'
+                ),
+            ):
+                self.assert_error(f"unexpected ONNX Runtime RuntimeLibrary directive: {runtime}",
+                                  build.check_windows_crt, library)
+        with patch.object(build, "command", return_value=' /FAILIFMISMATCH:"RuntimeLibrary=MT_StaticRelease"'):
+            build.check_windows_crt(library)
+
+    def test_remaps_rust_source_paths_for_dependencies(self):
+        with patch.dict(os.environ, {"CARGO_HOME": str(self.directory)}), patch.object(
+            build.subprocess, "run",
+        ) as run:
+            build.cargo(["build", "--release"], "x86_64-unknown-linux-gnu")
+            arguments = run.call_args.args[0]
+        self.assertIn("--remap-path-prefix", " ".join(arguments))
+        self.assertIn(f"{ROOT}=", " ".join(arguments))
+        self.assertIn(f"{self.directory}=", " ".join(arguments))
+
+
+class ReleaseWorkflows(unittest.TestCase):
+    def test_only_v_tag_pushes_publish_the_bundle(self):
+        workflow = (ROOT / ".github/workflows/release.yml").read_text()
+        self.assertIn("  push:\n    tags: ['v*']\n", workflow)
+        self.assertIn("\n  workflow_dispatch:\n", workflow)
+        self.assertEqual(workflow.count("contents: write"), 1)
+        publish = workflow.partition("\n  publish:\n")[2]
+        self.assertIn("    needs: package\n", publish)
+        self.assertIn("    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')\n", publish)
+        self.assertIn("    permissions:\n      contents: write\n", publish)
+        self.assertIn("gh release create", publish)
+        self.assertIn("--verify-tag", publish)
+        self.assertIn("release/*", publish)
+
+    def test_bundle_checks_notices_and_source_assets(self):
+        workflow = (ROOT / ".github/workflows/release.yml").read_text()
+        self.assertIn('git show "$GITHUB_SHA:THIRD_PARTY_NOTICES" > release/THIRD_PARTY_NOTICES', workflow)
+        self.assertIn("python3 scripts/fetch-release-sources.py release", workflow)
+        self.assertIn("sha256sum --check SHA256SUMS", workflow)
+        sums = re.search(r"(?m)^\s+sha256sum (.+) \| tee SHA256SUMS$", workflow)
+        self.assertIsNotNone(sums)
+        for asset in ("jack-voice-*", "espeak-ng-*-source.tar.gz", "onnxruntime-*-source.tar.gz",
+                      "NOTICE", "THIRD_PARTY_NOTICES"):
+            self.assertIn(asset, sums[1].split())
+
+    def test_linux_build_matches_validate_toolchain(self):
+        directory = ROOT / ".github/workflows"
+        validate = (directory / "validate.yml").read_text()
+        platform = (directory / "build-platforms.yml").read_text()
+        container = re.search(r"container: (debian:\S+)", validate)[1]
+        self.assertIn(container, platform)
+        packages = re.search(r"(apt-get install -y --no-install-recommends .*\\\n\s+.*)", validate)[1]
+        self.assertIn(packages.splitlines()[0], platform)
+        self.assertIn(packages.splitlines()[1].strip(), platform)
+
+    def test_pinned_source_download_rejects_tampering(self):
+        fetch = load_script("fetch-release-sources")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            upstream = root / "upstream.tar.gz"
+            upstream.write_bytes(b"pinned source")
+            output = root / "release"
+            output.mkdir()
+            expected = hashlib.sha256(upstream.read_bytes()).hexdigest()
+            with patch.object(fetch, "SOURCES", {"source.tar.gz": (upstream.as_uri(), expected)}):
+                fetch.download_sources(output)
+                asset = output / "source.tar.gz"
+                self.assertEqual(asset.read_bytes(), b"pinned source")
+                upstream.write_bytes(b"tampered source")
+                with self.assertRaisesRegex(ValueError, "^source.tar.gz SHA-256 mismatch$"):
+                    fetch.download_sources(output)
+                self.assertEqual(asset.read_bytes(), b"pinned source")
+
+    def test_release_source_pins_match_the_build(self):
+        fetch = load_script("fetch-release-sources")
+        engine = (ROOT / "crates/engine/build.rs").read_text()
+        windows = (ROOT / "scripts/build-onnxruntime-windows.ps1").read_text()
+        for filename, (url, digest) in fetch.SOURCES.items():
+            source = engine if filename.startswith("espeak-ng-") else windows
+            self.assertIn(url.rsplit("/", 1)[-1], source)
+            self.assertIn(digest, source)
+
+
+class ModelAssets(unittest.TestCase):
+    def test_manifest_pins_all_six_voices(self):
+        manifest = json.loads((ROOT / "models.json").read_text())
+        pins = {(entry["locale"], Path(entry["voice"]["path"]).stem) for entry in manifest["voices"]}
+        self.assertEqual(pins, {
+            ("en", "af_heart"), ("en", "am_puck"), ("nb-NO", "ingrid"), ("nb-NO", "lars"),
+            ("pt-BR", "beatriz"), ("pt-BR", "pm_alex"),
+        })
+        for entry in manifest["voices"]:
+            for asset in (entry["model"], entry["voice"]):
+                self.assertRegex(asset["url"], r"/resolve/[0-9a-f]{40}/")
+                self.assertRegex(asset["sha256"], r"^[0-9a-f]{64}$")
+                self.assertGreater(asset["bytes"], 0)
+
+    def test_installer_downloads_each_unique_pin_and_verifies_cache(self):
+        install = load_script("install-models")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            upstream = root / "upstream"
+            upstream.write_bytes(b"pinned model")
+            model = {
+                "path": "model.onnx", "url": upstream.as_uri(), "bytes": 12,
+                "sha256": hashlib.sha256(upstream.read_bytes()).hexdigest(),
+            }
+            voice = {**model, "path": "voice.bin"}
+            voices = [{"model": model, "voice": voice}, {"model": model, "voice": voice}]
+            cache = root / "cache"
+            with patch.object(install, "urlopen", wraps=install.urlopen) as download:
+                install.install_models(voices, cache)
+                self.assertEqual(download.call_count, 2)
+                install.install_models(voices, cache)
+                self.assertEqual(download.call_count, 2)
+                (cache / voice["path"]).write_bytes(b"corrupt file")
+                install.install_models(voices, cache)
+                self.assertEqual(download.call_count, 3)
+                self.assertEqual((cache / voice["path"]).read_bytes(), b"pinned model")
+
+
+if __name__ == "__main__":
+    unittest.main()
