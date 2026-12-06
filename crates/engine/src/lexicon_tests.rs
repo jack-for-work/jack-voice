@@ -1,0 +1,117 @@
+use super::*;
+use std::{env, hint::black_box, path::PathBuf, time::Instant};
+
+const CASES: &str = include_str!("../../../tests/data/nb-names.tsv");
+
+#[test]
+#[ignore = "requires the real NB Uttale map; run moon run :test-nb-lexicon"]
+fn nb_names() {
+    let path = PathBuf::from(env::var_os("JACK_VOICE_NB_LEXICON").expect("prepared NB Uttale map"));
+    let start = Instant::now();
+    let lexicon = NbUttale::load(&path).unwrap();
+    let load = start.elapsed();
+
+    let espeak = Espeak::new().unwrap();
+    let mut words = Vec::new();
+    for line in CASES.lines().skip(1) {
+        let [word, source, expected]: [&str; 3] =
+            line.split('\t').collect::<Vec<_>>().try_into().unwrap();
+        words.push(word);
+        let route = route_word(&lexicon, word, Locale::Nb);
+        assert_eq!(route.language, Locale::Nb, "{word}");
+        assert_eq!(route.reason, source, "{word}");
+        assert_eq!(route.phones.as_deref(), Some(expected), "{word}");
+        for locale in [Locale::En, Locale::Nb, Locale::Pt] {
+            if route_word(&lexicon, word, locale).language == Locale::Nb {
+                assert_eq!(
+                    phonemize(&espeak, &lexicon, word, locale, false)
+                        .unwrap()
+                        .ids,
+                    encode(expected, locale, |phone, substitute| {
+                        assert!(substitute.is_some(), "{word}: unsupported {phone}");
+                    }),
+                    "{word} in {locale:?}"
+                );
+            }
+        }
+    }
+
+    for (reply, word, expected, reason) in [
+        (Locale::En, "Finn", Locale::En, "common reply-locale word"),
+        (Locale::En, "FINN", Locale::Nb, "Finn brand override"),
+        (
+            Locale::En,
+            "kommune",
+            Locale::En,
+            "reply-locale eSpeak fallback",
+        ),
+        (Locale::En, "Kommune", Locale::Nb, "NB Uttale case-folded"),
+        (Locale::En, "man", Locale::En, "common reply-locale word"),
+        (Locale::En, "for", Locale::En, "common reply-locale word"),
+        (Locale::En, "plan", Locale::En, "common reply-locale word"),
+        (Locale::En, "team", Locale::En, "common reply-locale word"),
+        (Locale::En, "deck", Locale::En, "common reply-locale word"),
+        (Locale::Pt, "for", Locale::Pt, "common reply-locale word"),
+        (Locale::Pt, "Lånekassen", Locale::Nb, "NB Uttale exact"),
+        (Locale::Pt, "dekkhotell", Locale::Nb, "NB Uttale compound"),
+        (
+            Locale::Pt,
+            "update",
+            Locale::En,
+            "common English word absent from reply lexicon",
+        ),
+        (Locale::Nb, "man", Locale::Nb, "NB Uttale exact"),
+        (Locale::Nb, "for", Locale::Nb, "NB Uttale exact"),
+        (Locale::Nb, "plan", Locale::Nb, "NB Uttale exact"),
+        (Locale::Nb, "team", Locale::Nb, "NB Uttale exact"),
+        (Locale::Nb, "dekk", Locale::Nb, "NB Uttale exact"),
+        (
+            Locale::Nb,
+            "deck",
+            Locale::En,
+            "common English word absent from reply lexicon",
+        ),
+        (
+            Locale::Nb,
+            "quick",
+            Locale::En,
+            "common English word absent from reply lexicon",
+        ),
+        (
+            Locale::Nb,
+            "update",
+            Locale::En,
+            "common English word absent from reply lexicon",
+        ),
+        (
+            Locale::Nb,
+            "xyzyxyza",
+            Locale::Nb,
+            "reply-locale eSpeak fallback",
+        ),
+    ] {
+        let route = route_word(&lexicon, word, reply);
+        assert_eq!(
+            (route.language, route.reason),
+            (expected, reason),
+            "{reply:?}: {word}"
+        );
+    }
+
+    if env::var_os("JACK_VOICE_BENCH").is_some() {
+        let start = Instant::now();
+        let repetitions = 3_000;
+        for _ in 0..repetitions {
+            for word in &words {
+                black_box(route_word(black_box(&lexicon), black_box(word), Locale::Nb));
+            }
+        }
+        let nanos = start.elapsed().as_nanos() as f64 / (words.len() * repetitions) as f64;
+        println!(
+            "{} words, load {:.2} ms, mean layered lookup {:.0} ns/word",
+            words.len(),
+            load.as_secs_f64() * 1000.0,
+            nanos,
+        );
+    }
+}
