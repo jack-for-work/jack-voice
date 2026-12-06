@@ -128,16 +128,6 @@ class PrepareLanguageDataTest(unittest.TestCase):
         self.assertEqual(packed.read_bytes(), release.read_bytes())
         self.assertEqual(packed.stat().st_mode & 0o777, 0o644)
 
-    def test_english_lemmas_exclude_capitalized_names_and_rank_30001(self):
-        from prepare_language_data import english_lemmas
-
-        source = io.StringIO(
-            "rank\tlemma\tper_million\n"
-            "1\tthe\t100\n2\tIngrid\t30\n29999\tquick\t1\n"
-            "30000\tdeck\t1\n30001\tkommune\t1\n"
-        )
-        self.assertEqual(list(english_lemmas(source, 30_000)), ["the", "quick", "deck"])
-
     def test_private_download_failure_explains_anonymous_access(self):
         root = Path(self.enterContext(TemporaryDirectory()))
         (root / "scripts").mkdir()

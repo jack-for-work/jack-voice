@@ -49,7 +49,7 @@ fn nb_names() {
             Locale::En,
             "Finn",
             Locale::En,
-            "reply-locale eSpeak fallback",
+            "common reply-locale word",
         ),
         (Locale::En, "FINN", Locale::Nb, "Finn brand override"),
         (Locale::En, "kommune", Locale::Nb, "NB Uttale exact"),

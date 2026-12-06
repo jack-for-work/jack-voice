@@ -174,21 +174,12 @@ def prepare_nb(cache, pin):
     return output
 
 
-def english_lemmas(stream, max_rank):
-    for row in csv.DictReader(stream, delimiter="\t"):
-        if int(row["rank"]) > max_rank:
-            break
-        lemma = row["lemma"]
-        if lemma and not any(letter.isupper() for letter in lemma):
-            yield lemma
-
-
 def prepare_frequencies(cache):
     for locale, pin in PINS["frequency_lists"].items():
         source = fetch(cache, pin)
         with source.open(encoding="utf-8") as stream:
             if locale == "en":
-                words = english_lemmas(stream, pin["max_rank"])
+                words = (line.split("\t", 1)[0] for line in stream)
             else:
                 words = (line.strip() for line in stream)
             folded = {nfc(word).casefold() for word in words if word}

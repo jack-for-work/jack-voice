@@ -91,14 +91,13 @@
   },
   "frequency_lists": {
     "en": {
-      "source_path": "shiberu-en.tsv",
-      "url": "https://shiberu.app/data/frequency/en-frequency-2026.tsv",
+      "source_path": "wordfreq-en.tsv",
+      "url": "https://huggingface.co/datasets/sean-reed/wordfreq/resolve/02f298e6b59c4d3699f9ad7a60f0a264864e5cfc/en.tsv",
       "license": "CC-BY-SA-4.0",
-      "license_url": "https://shiberu.app/english-frequency-list#licence-and-credit",
-      "bytes": 1596576,
-      "sha256": "2f61092610bf4ab6b32be168dfe45558093d859cebb99dd50b500eab40b2b8fe",
-      "list_sha256": "a0f856c20aecef141f774ba8b54096537fc5c4a1d427e42269572eee81c393df",
-      "max_rank": 30000,
+      "license_url": "https://huggingface.co/datasets/sean-reed/wordfreq/blob/02f298e6b59c4d3699f9ad7a60f0a264864e5cfc/NOTICE",
+      "bytes": 371778,
+      "sha256": "063259b8e10dd39ccbdb42bae623d3f0d6508a02b2caaef4358d7ea7c4393bcd",
+      "list_sha256": "cff26863dd4a7262f82927f3e1048c24c6c8c7ebf131553429693350c13e36aa",
       "list_path": "crates/engine/data/common-en.txt"
     },
     "pt-BR": {

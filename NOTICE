@@ -10,17 +10,12 @@ NB Uttale v1.0, Standard East Norwegian written style, by Språkbanken at the Na
 
 ## English common words
 
-Shiberu English Word Frequency List 2026 by Shiberu (https://shiberu.app/english-frequency-list), licensed under CC BY-SA 4.0. Jack Voice keeps lowercase lemmas through rank 30,000, normalizes Unicode composition and case, deduplicates, and sorts. The resulting list is distributed under CC BY-SA 4.0. The source README records the corpus credits.
+The English list uses Sean Reed's TSV export of the small English word-form list from wordfreq 3.1.1 by Robyn Speer. Jack Voice normalizes Unicode and case, deduplicates and sorts the words. The export and the resulting list are distributed under CC BY-SA 4.0.
 
-- Source README <https://shiberu.app/data/frequency/en-frequency-2026-README.txt>
+- Pinned export and upstream corpus credits <https://huggingface.co/datasets/sean-reed/wordfreq/blob/02f298e6b59c4d3699f9ad7a60f0a264864e5cfc/NOTICE>
+- wordfreq by Robyn Speer <https://github.com/rspeer/wordfreq>
+- Freely available SUBTLEX-US and SUBTLEX-UK subtitle frequencies by Marc Brysbaert and Boris New, and Walter J. B. van Heuven, Pawel Mandera, Emmanuel Keuleers and Marc Brysbaert <https://crr.ugent.be/programs-data/subtitle-frequencies>
 - CC BY-SA 4.0 legal code <https://creativecommons.org/licenses/by-sa/4.0/>
-- FineWeb (Hugging Face, G. Penedo et al., 2024), ODC-By 1.0, built from Common Crawl <https://huggingface.co/datasets/HuggingFaceFW/fineweb>
-- HPLT 3.0 (Burchell et al., 2025), CC0 1.0 packaging, built from the Internet Archive and Common Crawl <https://hplt-project.org/datasets/v3.0>
-- Civil Comments (Jigsaw, D. Borkan et al., 2019), CC0 1.0 <https://huggingface.co/datasets/google/civil_comments>
-- Stack Exchange contributors, CC BY-SA 2.5, 3.0 or 4.0, via Common Pile v0.1 (N. Kandpal et al., 2025) <https://stackexchange.com/>
-- OpenSubtitles v2024, <https://www.opensubtitles.org/>, via OPUS. Pierre Lison and Jörg Tiedemann (2016), *OpenSubtitles2016: Extracting Large Parallel Corpora from Movie and TV Subtitles* <https://aclanthology.org/L16-1147/>
-- Creative Commons YouTube, per-video CC BY, via Common Pile v0.1 <https://huggingface.co/common-pile>
-- English Wikipedia contributors, CC BY-SA 4.0 <https://en.wikipedia.org/>
 
 ## Brazilian Portuguese words
 
