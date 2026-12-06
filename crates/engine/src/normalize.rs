@@ -1104,3 +1104,102 @@ mod round_four_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod part_two_tests {
+    use super::*;
+
+    fn check(locale: Locale, input: &str, expected: &str) {
+        assert_eq!(
+            normalize(input, locale).replace(NUMBER_SPACE, " "),
+            expected,
+            "{input}"
+        );
+    }
+
+    #[test]
+    fn part_two_abbreviations_keep_sentence_stops_except_titles() {
+        check(
+            Locale::En,
+            "Use paper etc. Then go.",
+            "Use paper et cetera. Then go.",
+        );
+        check(
+            Locale::Nb,
+            "Ta med papir osv.",
+            "Ta med papir og så videre.",
+        );
+        check(Locale::Pt, "Sr. Silva saiu.", "senhor Silva saiu.");
+        check(Locale::Pt, "Procure o Sr.", "Procure o senhor");
+    }
+
+    #[test]
+    fn part_two_does_not_expand_abbreviations_in_paths() {
+        check(
+            Locale::En,
+            "See /usr/etc. and ./etc.",
+            "See /usr/etc. and ./etc.",
+        );
+        check(
+            Locale::En,
+            "See /usr/etc./bin and C:\\etc.",
+            "See /usr/etc./bin and C:\\etc.",
+        );
+    }
+
+    #[test]
+    fn part_two_distinguishes_season_ranges_from_iso_months() {
+        check(
+            Locale::En,
+            "2010-11 season",
+            "twenty ten to twenty eleven season",
+        );
+        check(Locale::En, "3000-11", "three thousand to eleven");
+        check(Locale::En, "0000-01", "zero to one");
+        check(Locale::En, "2010-11", "November twenty ten");
+    }
+
+    #[test]
+    fn part_two_reads_scales_with_prefix_currencies() {
+        check(Locale::Pt, "R$ 2 milhões", "dois milhões de reais");
+        check(Locale::Nb, "NOK 2 millioner", "to millioner kroner");
+        check(Locale::Nb, "2 millioner NOK", "to millioner kroner");
+    }
+
+    #[test]
+    fn part_two_reads_half_millions_and_feminine_head_counts() {
+        check(Locale::Pt, "1,5 milhão", "um milhão e meio");
+        check(Locale::Pt, "R$ 1,5 milhão", "um milhão e meio de reais");
+        check(Locale::Pt, "1.500 pessoas", "mil e quinhentas pessoas");
+    }
+
+    #[test]
+    fn part_two_uses_version_and_clock_context_in_bokmal() {
+        check(Locale::Nb, "Python 3.12", "Python tre punktum tolv");
+        check(
+            Locale::Nb,
+            "Python 3.12.1",
+            "Python tre punktum tolv punktum en",
+        );
+        check(
+            Locale::Nb,
+            "versjon 99.25",
+            "versjon nitti-ni punktum tjue-fem",
+        );
+        check(Locale::Nb, "klokken 06.40", "klokken seks førti");
+    }
+
+    #[test]
+    fn part_two_reads_decimal_digits_individually() {
+        check(
+            Locale::En,
+            "06.40 and 1.205",
+            "six point four zero and one point two zero five",
+        );
+        check(
+            Locale::Pt,
+            "06.40 e 1,205",
+            "seis ponto quatro zero e um vírgula dois zero cinco",
+        );
+    }
+}

@@ -782,3 +782,67 @@ mod round_three_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod part_two_tests {
+    use super::*;
+
+    #[test]
+    fn part_two_recognizes_mixed_case_hosts_and_the_bare_brand() {
+        for locale in [Locale::En, Locale::Nb, Locale::Pt] {
+            assert_eq!(
+                speech_ready("See GitHub.com/docs GitHub.com?q=test and Finn.no.", locale),
+                "See and FINN."
+            );
+        }
+    }
+
+    #[test]
+    fn part_two_preserves_more_file_extensions() {
+        let files = "archive.zip clip.mov main.tf rules.mk configure.ac config.in app.pro script.gd grid.nc";
+        for locale in [Locale::En, Locale::Nb, Locale::Pt] {
+            assert_eq!(speech_ready(files, locale), files);
+        }
+    }
+
+    #[test]
+    fn part_two_routes_lexicon_entries_beyond_the_fixed_word_list() {
+        let espeak = Espeak::new().unwrap();
+        for (word, locale, same_as_locale) in [
+            ("Finn", Locale::En, true),
+            ("kommune", Locale::En, true),
+            ("man", Locale::En, true),
+            ("for", Locale::En, true),
+            ("plan", Locale::En, true),
+            ("team", Locale::En, true),
+            ("deck", Locale::En, true),
+            ("for", Locale::Pt, true),
+            ("dette", Locale::Nb, false),
+            ("deck", Locale::Nb, false),
+            ("dekk", Locale::Nb, false),
+            ("Husbanken", Locale::En, false),
+            ("Lånekassen", Locale::Pt, false),
+            ("dekkhotell", Locale::En, false),
+        ] {
+            let mut ipa = String::new();
+            spell(&espeak, word, locale, &mut ipa).unwrap();
+            let baseline = encode(&ipa, locale, |_, _| {});
+            assert_eq!(
+                phonemize(&espeak, word, locale).unwrap().ids == baseline,
+                same_as_locale,
+                "{locale:?}: {word}"
+            );
+        }
+    }
+
+    #[test]
+    fn part_two_folds_syllabic_consonants_for_each_voice() {
+        for locale in [Locale::En, Locale::Nb, Locale::Pt] {
+            assert_eq!(
+                encode("ʉʏɭl̩n̩ɭ̩ɳ̩", locale, |_, _| {}),
+                encode("uylələnələɳ", locale, |_, _| {}),
+                "{locale:?}"
+            );
+        }
+    }
+}
