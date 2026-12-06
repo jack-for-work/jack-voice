@@ -629,24 +629,28 @@ fn read_range(
         let range_context = matches!(before, "year" | "years" | "ano" | "anos" | "år")
             || season(before)
             || season(after);
-        if original.contains('-')
-            && !range_context
-            && let 1..=12 = short_year
-        {
-            let month = &MONTHS[short_year as usize - 1];
-            let year = read_year(start, locale);
-            return match locale {
-                Locale::En => format!("{} {year}", month[0]),
-                Locale::Nb => format!("{} {year}", month[1]),
-                Locale::Pt => format!("{} de {year}", month[2]),
-            };
-        }
         let mut end_year = year / 100 * 100 + short_year;
         if end_year < year {
             end_year += 100;
         }
+        let plausible_range = end_year - year <= 20;
+        let iso_month = original.contains('-') && !range_context;
+        let spoken_year = read_year(start, locale);
+        if (iso_month || !plausible_range)
+            && let 1..=12 = short_year
+        {
+            let month = &MONTHS[short_year as usize - 1];
+            return match locale {
+                Locale::En => format!("{} {spoken_year}", month[0]),
+                Locale::Nb => format!("{} {spoken_year}", month[1]),
+                Locale::Pt => format!("{} de {spoken_year}", month[2]),
+            };
+        }
+        if !plausible_range {
+            return format!("{spoken_year} {}", cardinal(end, locale));
+        }
         return join_range(
-            &read_year(start, locale),
+            &spoken_year,
             &read_year(&end_year.to_string(), locale),
             locale,
         );

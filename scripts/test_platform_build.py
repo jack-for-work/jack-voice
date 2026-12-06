@@ -371,12 +371,15 @@ class ReleaseWorkflows(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(notices[start:start + size]).hexdigest(), digest)
 
     def test_rust_std_copyright_matches_the_pinned_toolchain(self):
+        with (ROOT / "rust-toolchain.toml").open("rb") as config_file:
+            version = tomllib.load(config_file)["toolchain"]["channel"]
+        digests = {
+            "1.100.0": "626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799",
+        }
+        self.assertIn(version, digests, f"Refresh {RUST_STD_COPYRIGHT} for Rust {version} and pin its SHA-256")
         copyright_file = ROOT / RUST_STD_COPYRIGHT
         self.assertTrue(copyright_file.is_file(), f"missing {RUST_STD_COPYRIGHT}")
-        self.assertEqual(
-            hashlib.sha256(copyright_file.read_bytes()).hexdigest(),
-            "626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799",
-        )
+        self.assertEqual(hashlib.sha256(copyright_file.read_bytes()).hexdigest(), digests[version])
 
     def test_rust_std_copyright_requires_refresh_after_a_toolchain_bump(self):
         with tempfile.TemporaryDirectory() as temp:
