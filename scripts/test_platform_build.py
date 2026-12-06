@@ -273,43 +273,22 @@ class ReleaseWorkflows(unittest.TestCase):
 
 class BuildInputs(unittest.TestCase):
     @unittest.skipUnless(shutil.which("moon"), "requires the pinned Moon toolchain")
-    def test_moon_hash_changes_when_the_windows_ort_library_changes(self):
-        library = "target/ort-windows/onnxruntime.lib"
-        moon_config = (ROOT / "moon.yml").read_text()
-        input_spec = re.search(
-            rf"(?m)^      - (?:file: )?{re.escape(library)}(?:\n        optional: true)?$",
-            moon_config,
-        )
-        self.assertIsNotNone(input_spec)
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            for name in (".gitignore", ".prototools", ".moon/workspace.yml", ".moon/tasks/all.yml"):
-                destination = root / name
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(ROOT / name, destination)
-            subprocess.run(["git", "init", "--quiet", "--initial-branch=main"], cwd=root, check=True)
-            subprocess.run(
-                ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
-                 "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "Fixture"],
-                cwd=root, check=True,
-            )
-            (root / "moon.yml").write_text(
-                'tasks:\n  probe:\n    command: "python -c pass"\n    inputs:\n' + input_spec[0] + "\n",
-                encoding="utf-8",
-            )
-            archive = root / library
-            archive.parent.mkdir(parents=True)
-            hashes = []
-            for data in (b"first ORT archive", b"second ORT archive"):
-                archive.write_bytes(data)
-                run = subprocess.run(
-                    ["moon", "run", ":probe", "--no-actions"], cwd=root,
-                    capture_output=True, text=True, check=False,
-                )
-                self.assertEqual(run.returncode, 0, run.stderr)
-                last_run = root / ".moon/cache/states/root/probe/lastRun.json"
-                hashes.append(json.loads(last_run.read_bytes())["hash"])
-            self.assertNotEqual(*hashes)
+    def test_moon_inputs_use_tracked_sources_for_windows_ort(self):
+        query = subprocess.check_output(["moon", "query", "tasks"], cwd=ROOT, text=True)
+        tasks = json.loads(query)["tasks"]["root"]
+        tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True).split("\0"))
+        ort_inputs = {".prototools", "scripts/build-onnxruntime-windows.ps1", "scripts/onnxruntime/CMakeLists.txt"}
+
+        for task, config in tasks.items():
+            with self.subTest(task=task):
+                files = set(config["inputFiles"])
+                self.assertEqual(files - tracked, set(), "Moon file inputs must be tracked")
+                generated_globs = {
+                    glob for glob in config["inputGlobs"] if glob.startswith(("target/", ".moon/cache/"))
+                }
+                self.assertEqual(generated_globs, set(), "Moon input globs must exclude generated output")
+                if task in {"build", "lint", "test", "test-models"}:
+                    self.assertEqual(ort_inputs - files, set(), "Missing Windows ORT source inputs")
 
 
 class ModelAssets(unittest.TestCase):
