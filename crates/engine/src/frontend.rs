@@ -508,19 +508,21 @@ fn route_word<'a>(
     let folded = default_case_fold_str(word);
     let dictionary = nb.lookup_folded(word, &folded);
     let nb_letters = folded.contains(['æ', 'ø', 'å']);
-    let capitalized = !sentence_initial && word.starts_with(char::is_uppercase);
+    let capitalized = word.starts_with(char::is_uppercase);
     let in_english = in_english_list(&folded);
     let in_portuguese = reply != Locale::Nb && PT_WORDS.contains(folded.as_str());
     let in_reply_list =
         (reply == Locale::En && in_english) || (reply == Locale::Pt && in_portuguese);
     let lowercase = !word.chars().any(char::is_uppercase);
+    let mid_sentence_capital = capitalized && !sentence_initial;
     let switch_to_english =
-        reply == Locale::Pt && in_english && !in_portuguese && (lowercase || capitalized);
+        reply == Locale::Pt && in_english && !in_portuguese && (lowercase || mid_sentence_capital);
     if let Some((phones, exact)) = dictionary
         && (nb_letters
             || matches!(word, "NAV" | "obos")
             || (capitalized
-                && (NB_NAMES.contains(word) || (exact && !in_reply_list && !switch_to_english))))
+                && ((NB_NAMES.contains(word) && (mid_sentence_capital || !in_reply_list))
+                    || (exact && !in_reply_list && !switch_to_english))))
     {
         return dictionary_reading(phones, exact);
     }
@@ -541,7 +543,7 @@ fn route_word<'a>(
         && lowercase
         && word.chars().filter(|ch| ch.is_alphabetic()).count() >= 6;
     let dictionary_evidence =
-        reply == Locale::Nb || nb_letters || capitalized || uncommon_lowercase;
+        reply == Locale::Nb || nb_letters || mid_sentence_capital || uncommon_lowercase;
     if dictionary_evidence && let Some((phones, exact)) = dictionary {
         return dictionary_reading(phones, exact);
     }
