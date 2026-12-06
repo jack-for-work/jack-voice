@@ -1,12 +1,12 @@
 # jack-voice stdio protocol
 
-Start the executable as a child with piped stdin and stdout. The client writes UTF-8 JSON objects followed by LF to stdin. The engine emits UTF-8 JSON objects followed by LF on stdout. Each object includes an integer `version` and a string `type`. This version is 1. Diagnostics, including phoneme substitutions, go to stderr.
+Start the executable as a child with piped stdin and stdout. The client writes UTF-8 JSON objects followed by LF to stdin. The engine emits UTF-8 JSON objects followed by LF on stdout. Each object includes an integer `version` and a string `type`. This version is 1. Diagnostics, including phoneme substitutions, go to stderr. With `JACK_VOICE_LOG=debug`, stderr also shows a language-routing reason per word. The optional `JACK_VOICE_NB_LEXICON` environment variable points to the prepared Norwegian pronunciation map for every reply locale.
 
 ## Requests
 
 | Type | Fields | Behavior |
 | --- | --- | --- |
-| `load` | `locale`, `model_path`, `voice_path`, optional `id` | Opens a Kokoro-format ONNX graph and a binary file of 256-wide little-endian FP32 style rows. The client supplies file paths and can verify the pins in [models.json](tests/fixtures/models.json). A successful load replaces the voice for that locale. |
+| `load` | `locale`, `model_path`, `voice_path`, optional `id` | Opens a Kokoro-format ONNX graph and a binary file of 256-wide little-endian FP32 style rows. The client supplies file paths and can verify the pins in [models.json](models.json). A successful load replaces the voice for that locale. |
 | `speak` | `id`, `text`, `locale`, `speed` | Queues speech for a loaded locale. `speed` is `slow`, `normal`, or `fast`. |
 | `cancel` | `id` | Cancels active or queued speech with that ID. A finished or missing ID returns `unknown_id`. |
 

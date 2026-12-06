@@ -1,10 +1,11 @@
+import hashlib
 import io
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from prepare_language_data import packed_entries
+from prepare_language_data import PINS, ROOT, packed_entries
 
 
 class PrepareLanguageDataTest(unittest.TestCase):
@@ -36,3 +37,13 @@ class PrepareLanguageDataTest(unittest.TestCase):
             )
         with self.assertRaisesRegex(ValueError, "NoFAbet/IPA mismatch"):
             list(packed_entries(archive, "written.csv"))
+
+    def test_checked_in_language_data_matches_manifest_pins(self):
+        nb = PINS["nb_uttale"]
+        pinned = {nb["catalogue_snapshot"]: nb["catalogue_snapshot_sha256"]}
+        pinned.update({
+            f"crates/engine/data/common-{locale}.txt": pin["list_sha256"]
+            for locale, pin in PINS["frequency_lists"].items()
+        })
+        for path, sha256 in pinned.items():
+            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), sha256, path)

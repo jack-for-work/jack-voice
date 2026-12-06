@@ -36,10 +36,13 @@ tasks:
       - crates/engine/build.rs
       - crates/engine/src/**/*.rs
       - crates/engine/data/*.json
-      - crates/engine/data/iana-tlds.txt
+      - crates/engine/data/*.txt
       - src/**/*.rs
       - tests/**/*.rs
       - tests/fixtures/*.json
+      - tests/data/*.tsv
+      - models.json
+      - scripts/prepare_language_data.py
       - $RUSTFLAGS
       - $CARGO_ENCODED_RUSTFLAGS
       - $CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS
@@ -65,7 +68,7 @@ tasks:
       - crates/engine/build.rs
       - crates/engine/src/**/*.rs
       - crates/engine/data/*.json
-      - crates/engine/data/iana-tlds.txt
+      - crates/engine/data/*.txt
       - src/**/*.rs
       - scripts/build-linux.sh
       - $RUSTFLAGS
@@ -86,3 +89,12 @@ tasks:
       outputStyle: stream
       mutex: cargo
       runInCI: false
+
+  test-nb-lexicon:
+    command: bash scripts/test-nb-lexicon.sh
+    checks: *native-checks
+    inputs: *test-inputs
+    options:
+      cache: false
+      outputStyle: stream
+      mutex: cargo

@@ -28,7 +28,7 @@ jobs:
       - name: Install Debian build prerequisites
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends build-essential ca-certificates curl git xz-utils \
+          apt-get install -y --no-install-recommends build-essential ca-certificates curl git python3 xz-utils \
             gcc-14=14.2.0-19 g++-14=14.2.0-19 binutils=2.44-3
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,6 +52,11 @@ jobs:
           proto trust .
           proto install
           printf '%s\n' "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Cache the packed NB Uttale map
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ~/.cache/jack-voice/models/nb-uttale
+          key: nb-uttale-${{ hashFiles('models.json', 'scripts/prepare_language_data.py') }}
       - name: Validate the Linux engine
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -59,4 +64,4 @@ jobs:
           if ! git show-ref --verify --quiet refs/heads/main; then
             git branch main refs/remotes/origin/main
           fi
-          moon run :fmt-check :lint :test :build
+          moon run :fmt-check :lint :test :build :test-nb-lexicon

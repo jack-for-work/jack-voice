@@ -1,8 +1,14 @@
-use crate::{Cancellation, Locale, Speed, Synthesizer, espeak::Espeak, frontend};
+use crate::{
+    Cancellation, Locale, Speed, Synthesizer, espeak::Espeak, frontend, nb_uttale::NbUttale,
+};
 use anyhow::{Context, Result, ensure};
 use ort::session::{Session, builder::GraphOptimizationLevel};
 use ort::value::{Tensor, TensorElementType, TensorRef};
-use std::{collections::HashMap, fs, path::Path};
+use std::{
+    collections::HashMap,
+    env, fs,
+    path::{Path, PathBuf},
+};
 
 const STYLE_WIDTH: usize = 256;
 
@@ -15,12 +21,23 @@ struct Voice {
 pub struct Engine {
     voices: HashMap<Locale, Voice>,
     espeak: Option<Espeak>,
+    nb: NbUttale,
+    debug_routing: bool,
 }
 
 impl Engine {
     pub fn new() -> Result<Self> {
+        let nb = if let Some(path) = env::var_os("JACK_VOICE_NB_LEXICON") {
+            NbUttale::load(Path::new(&path))?
+        } else if let Some(path) = installed_nb_map().filter(|path| path.is_file()) {
+            NbUttale::load(&path)?
+        } else {
+            NbUttale::default()
+        };
         Ok(Self {
             espeak: Some(Espeak::new()?),
+            nb,
+            debug_routing: env::var("JACK_VOICE_LOG").is_ok_and(|level| level == "debug"),
             ..Self::default()
         })
     }
@@ -98,19 +115,16 @@ impl Synthesizer for Engine {
             if cancellation.is_cancelled() {
                 break;
             }
-            let phones = frontend::phonemize(espeak, chunk, locale)?;
+            let phones = frontend::phonemize(espeak, &self.nb, chunk, locale, self.debug_routing)?;
             if phones.ids.is_empty() {
                 continue;
             }
             let result = cancellation.infer(|options| {
+                let row = (phones.ids.len() - 1).min(voice.style.len() / STYLE_WIDTH - 1);
                 let mut ids = Vec::with_capacity(phones.ids.len() + 2);
                 ids.push(0);
                 ids.extend(phones.ids);
                 ids.push(0);
-                let row = phones
-                    .phoneme_count
-                    .saturating_sub(1)
-                    .min(voice.style.len() / STYLE_WIDTH - 1);
                 let style = &voice.style[row * STYLE_WIDTH..(row + 1) * STYLE_WIDTH];
                 let inputs = ort::inputs! {
                     "input_ids" => Tensor::from_array(([1, ids.len()], ids))?,
@@ -130,4 +144,16 @@ impl Synthesizer for Engine {
         }
         Ok(())
     }
+}
+
+fn installed_nb_map() -> Option<PathBuf> {
+    let cache = env::var_os("JACK_VOICE_MODEL_CACHE")
+        .map(PathBuf::from)
+        .or_else(|| {
+            let base = env::var_os("XDG_CACHE_HOME")
+                .map(PathBuf::from)
+                .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".cache")))?;
+            Some(base.join("jack-voice/models"))
+        })?;
+    Some(cache.join("nb-uttale/east-written.tsv.gz"))
 }

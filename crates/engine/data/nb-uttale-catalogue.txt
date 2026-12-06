@@ -1,0 +1,29 @@
+NB Uttale - Norwegian pronunciation lexicon
+Resource type: Lexicon
+National Library of Norway, Språkbanken resource catalogue
+Source: https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-79/
+Snapshot taken 2026-12-06.
+
+NB Uttale is a pronunciation lexicon for Norwegian Bokmål made by the Language Bank (Språkbanken). The lexicon consists of 785,000 words which are phonemically transcribed into five dialects (dialect areas); East Norwegian, Southwest Norwegian, West Norwegian, Mid Norwegian (Trønder) and North Norwegian. It is mainly intended for the development of speech technology: ASR, forced alignment, grapheme-to-phoneme conversion, speech synthesis.
+
+The lexicon is based on the NST lexicon, a pronunciation lexicon from the late 1990s, also available from Språkbanken. Dialect transcriptions were added by means of string replacements, and the lexicon was supplemented with 25,500 new words. The word forms in the lexicon are in Norwegian Bokmål.
+
+See the documentation files for further information. Should you have any questions, don't hesitate to contact us at sprakbanken@nb.no.
+
+Downloads
+https://www.nb.no/sbfil/uttaleleksikon/nb_uttale_leksika.zip
+https://www.nb.no/sbfil/uttaleleksikon/nb_uttale_tillegg.zip
+https://www.nb.no/sbfil/uttaleleksikon/NB_Uttale_v_1_0_documentation.pdf
+https://www.nb.no/sbfil/uttaleleksikon/NB_Uttale_Work_on_Dialects.pdf
+https://www.nb.no/sbfil/uttaleleksikon/NB_Uttale_Dialektarbeid.pdf
+
+Language: Norwegian
+Licence: CC Zero (public domain)
+https://creativecommons.org/publicdomain/zero/1.0/
+Made available by: Språkbanken
+Persistent identifier: hdl:21.11146/79
+https://hdl.handle.net/21.11146/79
+Created: 13.03.2023
+Last updated: 08.08.2023
+
+CMDI metadata: https://www.nb.no/sprakbanken/oai?verb=GetRecord&identifier=oai:nb.no:sbr-79&metadataPrefix=cmdi

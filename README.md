@@ -12,7 +12,7 @@ jack-voice is the GPL-3.0 Brainstorm speech engine. Jack starts it as a separate
 
 Use [proto 0.63.1](https://moonrepo.dev/docs/proto/install). Put `~/.proto/bin`, `~/.proto/shims`, and `~/.cargo/bin` on your PATH. The root `.prototools` pins Rust 1.100.0, Moon 2.6.4, CMake 3.31.8, and Ninja 1.12.1. Proto installs CMake from Kitware and Ninja from Ninja's upstream release through its [community tool registry](https://moonrepo.dev/docs/proto/plugins#community-plugins). Trust the checkout so proto will apply those community pins.
 
-The native tools come from Debian 13. The build uses GCC and G++ 14.2.0 (Debian `gcc-14` and `g++-14` at `14.2.0-19`), GNU binutils 2.44 (`2.44-3`), and glibc 2.41 from `libc6-dev`. Install the `build-essential`, `ca-certificates`, `curl`, `git`, and `xz-utils` packages as in [Validate Code](.github/workflows/validate.yml).
+The native tools come from Debian 13. Python 3 and curl prepare the language data at install and test time. The build uses GCC and G++ 14.2.0 (Debian `gcc-14` and `g++-14` at `14.2.0-19`), GNU binutils 2.44 (`2.44-3`), and glibc 2.41 from `libc6-dev`. Install the `build-essential`, `ca-certificates`, `curl`, `git`, and `xz-utils` packages as in [Validate Code](.github/workflows/validate.yml).
 
 ```sh
 proto trust .
@@ -30,13 +30,30 @@ Moon caches check results and can restore the release executable locally. Cargo 
 moon run :test-models
 ```
 
-The opt-in test uses the same release executable through stdio. It downloads absent model or style files from the pinned URLs in [models.json](tests/fixtures/models.json) and verifies the byte count and SHA-256 of downloads and cache hits. The default cache is `${XDG_CACHE_HOME:-$HOME/.cache}/jack-voice/models`. Set `JACK_VOICE_MODEL_CACHE` to reuse a cache elsewhere. Set `JACK_VOICE_AUDIT_DIR` to save Fast WAVs for the shootout's invented recognition prompts. The test prints size, time to first PCM frame and synthesis real-time factor for the invented prompt 02 in each locale. The reported medians are from three requests after one warm-up per locale. Model loading is outside the timed interval.
+The opt-in test uses the same release executable through stdio. It prepares the Norwegian lexicon and downloads absent model or style files from the pinned URLs in [models.json](models.json) and verifies the byte count and SHA-256 of downloads and cache hits. The default cache is `${XDG_CACHE_HOME:-$HOME/.cache}/jack-voice/models`. Set `JACK_VOICE_MODEL_CACHE` to reuse a cache elsewhere. Set `JACK_VOICE_AUDIT_DIR` to save Fast WAVs for the shootout's invented recognition prompts. The test prints size, time to first PCM frame and synthesis real-time factor for the invented prompt 02 in each locale. The reported medians are from three requests after one warm-up per locale. Model loading is outside the timed interval.
 
 ## Protocol and front end
 
-See [PROTOCOL.md](PROTOCOL.md) for the versioned `load`, `speak` and `cancel` requests and PCM framing. The engine omits code, URLs, emails, network addresses, tables, struck text, footnotes and math. The bare brand domain `finn.no` is pronounced as FINN. It expands numbers, amounts, clock times and dates in the reply locale before applying the Norwegian pronunciation lexicon. Part 1 uses the shootout's word and phrase list for code switching. General word-level language detection is planned for part 2. The tokenizer folds eSpeak IPA into the selected graph's vocabulary and logs substitutions such as `ʉ → u` on stderr. A sample-level limiter uses 5 ms of look-ahead, a 75 ms release and a 0.98 full-scale ceiling across the entire request.
+See [PROTOCOL.md](PROTOCOL.md) for the versioned requests and PCM framing. The engine omits code, URLs, emails, network addresses, tables, struck text, footnotes and math. The bare brand domain `finn.no` is pronounced as FINN. The engine expands numbers, amounts, clocks and dates in the reply locale. A sample-level limiter uses 5 ms of look-ahead, a 75 ms release and a 0.98 full-scale ceiling across the entire request.
 
-Bare hostnames must be lowercase and end in a delegated top-level domain, including when they have a path or port. The engine preserves common file extensions and expands supported abbreviations before passing text to eSpeak. Domain checks use a checked-in [IANA TLD snapshot](crates/engine/data/iana-tlds.txt).
+Bare lowercase hostnames must end in a delegated top-level domain. A path, query, fragment or port also lets the engine recognize a mixed-case host. The engine preserves common filename extensions and expands supported abbreviations. Domain checks use a checked-in [IANA TLD snapshot](crates/engine/data/iana-tlds.txt).
+
+### Norwegian pronunciation and routing
+
+Prepare the separate Norwegian data asset alongside the voice models. The installer verifies the source ZIP, converts the Standard East Norwegian written CSV, and verifies the result against [models.json](models.json). It retains distinct IPA readings per spelling in a reproducible gzip of a UTF-8 TSV, sorted by Unicode case-folded key and then original spelling.
+
+```sh
+python3 scripts/prepare_language_data.py
+moon run :test-nb-lexicon
+```
+
+The engine loads the map once at startup and builds 32-bit row offsets in memory. It uses `nb-uttale/east-written.tsv.gz` in `JACK_VOICE_MODEL_CACHE`, which defaults to `${XDG_CACHE_HOME:-$HOME/.cache}/jack-voice/models`. Set `JACK_VOICE_NB_LEXICON` to an explicit path for packaged data. An explicit path that is missing or invalid fails at startup. With an absent default map, the engine can still use hand overrides and eSpeak. During speech, eSpeak and the loaded assets operate offline.
+
+For a Norwegian word the engine tries the hand overrides, then exact and case-folded NB Uttale matches, then known compounds, and finally eSpeak NG. A spelling with multiple readings uses the first IPA variant in sorted order. Compound parts have at least three letters and may be joined by `s` or `e`. The engine prefers the fewest parts and then the longest leftmost part, keeping stress in the first part. It folds phones as needed for the target graph, including `ʉ → u`, `ʏ → y`, `ɭ → l`, and syllabic `l̩ → əl` and `n̩ → ən`.
+
+English and Portuguese replies retain their common words. Other words can route to Norwegian if a lexicon match has an initial capital or contains æ, ø or å, or if the word splits into known Norwegian parts. In Bokmål, Norwegian dictionary and compound matches take priority over the English frequency list. Portuguese replies also use the English list for English words absent from the Portuguese list that have no Norwegian routing evidence. The top 20,000 source rows per locale form the common-word lists. Set `JACK_VOICE_LOG=debug` to include each word and the reason for its language and pronunciation on stderr.
+
+The downloaded lexicon regression runs under Validate Code. GitHub Actions caches the prepared map by its manifest and converter. Set `JACK_VOICE_BENCH=1` for lookup timings from the release test. Use `python3 scripts/prepare_language_data.py --frequency-lists` to regenerate the checked-in frequency lists from their pinned sources.
 
 ## Licences
 
@@ -51,5 +68,8 @@ Bare hostnames must be lowercase and end in a delegated top-level domain, includ
 | Kokoro-82M FP32, af_heart and tokenizer vocabulary | Apache-2.0. [Pinned model and voice repository](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md) |
 | Canora Norwegian FP32, Ingrid and tokenizer vocabulary | Apache-2.0. [Pinned licence](https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE) |
 | Canora Portuguese FP32, Beatriz and tokenizer vocabulary | Apache-2.0. [Pinned licence](https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE) |
+| NB Uttale 1.0, Standard East Norwegian written | CC0-1.0, Språkbanken. The archive has no licence file. [Pinned catalogue text](crates/engine/data/nb-uttale-catalogue.txt), [catalogue and download](https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-79/) |
+| English common words | CC BY 3.0. Extracted words from the first 20,000 frequency-ranked entries in hackerb9's gwordlist, based on Google Books Ngram Viewer. The words were case-folded, deduplicated and sorted. [Source and terms](https://github.com/hackerb9/gwordlist/blob/5e9902468ab09802474884c3df00d77463e5cb24/README.md#what-can-this-data-be-used-for), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [Google Books Ngram Viewer](https://books.google.com/ngrams) |
+| Brazilian Portuguese common words | CC BY 4.0. Extracted words from the first 20,000 frequency-ranked entries in palavras-ptbr by Gerson Locci, with data from Leipzig Corpora Collection. The words were case-folded, deduplicated and sorted. [Source and credits](https://github.com/gelocci/palavras-ptbr/blob/2e47282acf77fce64da939a401e51698a32f4a22/CREDITOS.md), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 The phase 1 choices, pronunciation audit and sources are recorded in [shootout/RESULTS.md](https://github.com/jack-for-work/jack-voice/blob/spike/4973-shootout-v2/shootout/RESULTS.md). macOS, Windows, signing, notarization, release automation and integration into Jack are separate work.

@@ -1,0 +1,107 @@
+{
+  "voices": [
+    {
+      "name": "Canora FP32 · ingrid",
+      "locale": "nb-NO",
+      "model": {
+        "path": "canora-norwegian/onnx/model.onnx",
+        "url": "https://huggingface.co/empiriolabsai/canora-norwegian/resolve/1beb26bfd5ed3669614e02c874ac1d5209225490/onnx/model.onnx",
+        "role": "weights",
+        "license": "Apache-2.0",
+        "license_url": "https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE",
+        "bytes": 325500111,
+        "sha256": "5cec17e523ba1c38da6a159da74313e1f3b41294dc4aa259f278aa37919e581d"
+      },
+      "voice": {
+        "path": "canora-norwegian/voices/ingrid.bin",
+        "url": "https://huggingface.co/empiriolabsai/canora-norwegian/resolve/1beb26bfd5ed3669614e02c874ac1d5209225490/voices/ingrid.bin",
+        "role": "voice",
+        "license": "Apache-2.0",
+        "license_url": "https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE",
+        "bytes": 522240,
+        "sha256": "958604037ab55a023be954f40d11a214cad227fa52342309da9632f61eb554c5"
+      }
+    },
+    {
+      "name": "Canora FP32 · beatriz",
+      "locale": "pt-BR",
+      "model": {
+        "path": "canora-portuguese/onnx/model.onnx",
+        "url": "https://huggingface.co/empiriolabsai/canora-portuguese/resolve/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/onnx/model.onnx",
+        "role": "weights",
+        "license": "Apache-2.0",
+        "license_url": "https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE",
+        "bytes": 325500111,
+        "sha256": "b0c55f6b4125b551159bc13b6d27a31750f670392dacf0c7e829b1a7b304d1c7"
+      },
+      "voice": {
+        "path": "canora-portuguese/voices/beatriz.bin",
+        "url": "https://huggingface.co/empiriolabsai/canora-portuguese/resolve/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/voices/beatriz.bin",
+        "role": "voice",
+        "license": "Apache-2.0",
+        "license_url": "https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE",
+        "bytes": 522240,
+        "sha256": "2de1d337b1c2083ce6f2968f25899b87e2f3befd7c13046d47b4b1fd23c6e783"
+      }
+    },
+    {
+      "name": "Kokoro FP32 · af_heart",
+      "locale": "en",
+      "model": {
+        "path": "Kokoro-82M-v1.0-ONNX/onnx/model.onnx",
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model.onnx",
+        "role": "weights",
+        "license": "Apache-2.0",
+        "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+        "bytes": 325532232,
+        "sha256": "8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb"
+      },
+      "voice": {
+        "path": "Kokoro-82M-v1.0-ONNX/voices/af_heart.bin",
+        "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_heart.bin",
+        "role": "voice",
+        "license": "Apache-2.0",
+        "license_url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/blob/1939ad2a8e416c0acfeecc08a694d14ef25f2231/README.md",
+        "bytes": 522240,
+        "sha256": "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b"
+      }
+    }
+  ],
+  "nb_uttale": {
+    "url": "https://www.nb.no/sbfil/uttaleleksikon/nb_uttale_leksika.zip",
+    "bytes": 165273254,
+    "sha256": "6e87e9e99a6081a5fc4164077750652880f4a663c860f50c3d45b18ba003bc80",
+    "member": "nb_uttale_leksika/e_written_pronunciation_lexicon.csv",
+    "license": "CC0-1.0",
+    "license_source": "https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-79/",
+    "documentation": "https://www.nb.no/sbfil/uttaleleksikon/NB_Uttale_v_1_0_documentation.pdf",
+    "path": "nb-uttale/east-written.tsv.gz",
+    "source_path": "nb-uttale-source.zip",
+    "catalogue_snapshot": "crates/engine/data/nb-uttale-catalogue.txt",
+    "tsv_bytes": 22691713,
+    "tsv_sha256": "1e941ab6a6c8e555368485f662765fc5c80cfb364e57c78caf9ec3f4a1f0e69d",
+    "catalogue_snapshot_sha256": "1b3ccd22943e24c368a146538f1f6bf2ca0a0563f10bfc192aaf966fe6e58ad4"
+  },
+  "frequency_lists": {
+    "en": {
+      "source_path": "gwordlist-frequency-alpha-alldicts.txt",
+      "url": "https://raw.githubusercontent.com/hackerb9/gwordlist/5e9902468ab09802474884c3df00d77463e5cb24/frequency-alpha-alldicts.txt",
+      "license": "CC-BY-3.0",
+      "license_url": "https://github.com/hackerb9/gwordlist/blob/5e9902468ab09802474884c3df00d77463e5cb24/README.md#what-can-this-data-be-used-for",
+      "bytes": 18740980,
+      "sha256": "4ba1c1e1fe8eb29eed128bb906bb6ee11ed40c19233321b6ad75cbd7139702d6",
+      "top": 20000,
+      "list_sha256": "7c01fe08012873f395cb8a1bc0b323578024834aea6b6d4de93d11d683e5adc8"
+    },
+    "pt-BR": {
+      "source_path": "palavras-ptbr.tsv",
+      "url": "https://raw.githubusercontent.com/gelocci/palavras-ptbr/2e47282acf77fce64da939a401e51698a32f4a22/saida/ptbr.tsv",
+      "license": "CC-BY-4.0",
+      "license_url": "https://github.com/gelocci/palavras-ptbr/blob/2e47282acf77fce64da939a401e51698a32f4a22/CREDITOS.md",
+      "bytes": 2180358,
+      "sha256": "fb48a626b2c275dbad24b3e63cbc7a521ba47fe04780c7f04242abbadc1130c1",
+      "top": 20000,
+      "list_sha256": "ec6049a0e4fc9f58fda477187b39f3951dc05f07279aea291f47063bf32abf3e"
+    }
+  }
+}

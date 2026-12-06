@@ -1,5 +1,5 @@
 use super::*;
-use std::{env, hint::black_box, path::PathBuf, time::Instant};
+use std::{env, fs, hint::black_box, path::PathBuf, time::Instant};
 
 const CASES: &str = include_str!("../../../tests/data/nb-names.tsv");
 
@@ -7,9 +7,11 @@ const CASES: &str = include_str!("../../../tests/data/nb-names.tsv");
 #[ignore = "requires the real NB Uttale map; run moon run :test-nb-lexicon"]
 fn nb_names() {
     let path = PathBuf::from(env::var_os("JACK_VOICE_NB_LEXICON").expect("prepared NB Uttale map"));
+    let before = resident_kib();
     let start = Instant::now();
     let lexicon = NbUttale::load(&path).unwrap();
     let load = start.elapsed();
+    let rss_delta = resident_kib() - before;
 
     let espeak = Espeak::new().unwrap();
     let mut words = Vec::new();
@@ -108,10 +110,21 @@ fn nb_names() {
         }
         let nanos = start.elapsed().as_nanos() as f64 / (words.len() * repetitions) as f64;
         println!(
-            "{} words, load {:.2} ms, mean layered lookup {:.0} ns/word",
+            "{} words, load {:.2} ms, allocated {} bytes, RSS delta {} KiB, mean layered lookup {:.0} ns/word",
             words.len(),
             load.as_secs_f64() * 1000.0,
+            lexicon.allocated_bytes(),
+            rss_delta,
             nanos,
         );
     }
+}
+
+fn resident_kib() -> i64 {
+    let status = fs::read_to_string("/proc/self/status").unwrap();
+    let rss = status
+        .lines()
+        .find_map(|line| line.strip_prefix("VmRSS:"))
+        .unwrap();
+    rss.split_whitespace().next().unwrap().parse().unwrap()
 }

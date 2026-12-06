@@ -9,7 +9,7 @@ fn main() -> ExitCode {
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("jack-voice: {error}");
+            eprintln!("jack-voice: {error:#}");
             ExitCode::FAILURE
         }
     }

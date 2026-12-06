@@ -10,6 +10,11 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::time::{Duration, Instant};
 
 #[derive(Deserialize)]
+struct Manifest {
+    voices: Vec<Model>,
+}
+
+#[derive(Deserialize)]
 struct Model {
     locale: String,
     model: Asset,
@@ -94,8 +99,9 @@ impl Speech {
 }
 
 impl Client {
-    fn start() -> Self {
+    fn start(nb_lexicon: &Path) -> Self {
         let mut child = Command::new(env!("CARGO_BIN_EXE_jack-voice"))
+            .env("JACK_VOICE_NB_LEXICON", nb_lexicon)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
@@ -254,10 +260,21 @@ fn write_wave(path: &Path, pcm: &[i16]) {
 #[test]
 #[ignore = "downloads and verifies the three FP32 models on demand; run moon run :test-models"]
 fn release_streams_the_pinned_voices() {
-    let models: Vec<Model> = serde_json::from_str(include_str!("fixtures/models.json")).unwrap();
+    let manifest: Manifest = serde_json::from_str(include_str!("../models.json")).unwrap();
     let prompts: HashMap<String, Vec<String>> =
         serde_json::from_str(include_str!("fixtures/prompts-v2.json")).unwrap();
     let cache = cache_dir();
+    let prepared = Command::new("python3")
+        .args(["scripts/prepare_language_data.py", "--cache"])
+        .arg(&cache)
+        .output()
+        .unwrap();
+    assert!(
+        prepared.status.success(),
+        "{}",
+        String::from_utf8_lossy(&prepared.stderr)
+    );
+    let nb_lexicon = PathBuf::from(std::str::from_utf8(&prepared.stdout).unwrap().trim());
     let audit_dir = env::var_os("JACK_VOICE_AUDIT_DIR").map(PathBuf::from);
     println!(
         "Binary bytes: {}",
@@ -265,8 +282,8 @@ fn release_streams_the_pinned_voices() {
             .unwrap()
             .len()
     );
-    for model in models {
-        let mut client = Client::start();
+    for model in manifest.voices {
+        let mut client = Client::start(&nb_lexicon);
         client.load(&model, &cache);
         let cases = &prompts[&model.locale];
         let cold = client.speak(&model.locale, &cases[1], "normal");
