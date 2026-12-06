@@ -499,7 +499,7 @@ fn routed_spans<'a>(
 
 fn in_english_list(folded: &str) -> bool {
     EN_WORDS.contains(folded)
-        || ["s", "es", "er", "ers"].into_iter().any(|suffix| {
+        || ["s", "es"].into_iter().any(|suffix| {
             folded
                 .strip_suffix(suffix)
                 .is_some_and(|base| base.len() >= 3 && EN_WORDS.contains(base))
@@ -565,20 +565,29 @@ fn route_word<'a>(
         return dictionary_reading(phones, exact);
     }
 
-    if let Some(compound) = nb.compound(word)
-        && (reply == Locale::Nb && !in_english
-            || (reply != Locale::Nb
-                && !english_compound(&folded)
+    let english_er_form = reply != Locale::Pt
+        && ["er", "ers"].into_iter().any(|suffix| {
+            folded
+                .strip_suffix(suffix)
+                .is_some_and(|base| base.len() >= 3 && EN_WORDS.contains(base))
+        });
+    if !english_er_form
+        && let Some(compound) = nb.compound(word)
+        && (if reply == Locale::Nb {
+            !in_english
+        } else {
+            !english_compound(&folded)
                 && (nb_letters
                     || compound.has_linker
-                    || credible_norwegian_parts(nb, &compound.parts, reply))))
+                    || credible_norwegian_parts(nb, &compound.parts, reply))
+        })
     {
         if let Some((phones, exact)) = dictionary {
             return dictionary_reading(phones, exact);
         }
         return Route::nb_uttale(compound.phones, "NB Uttale compound");
     }
-    if in_english && reply == Locale::Nb && nb.is_available() {
+    if (in_english || english_er_form) && reply == Locale::Nb && nb.is_available() {
         return Route::speak(Locale::En, "common English word absent from reply lexicon");
     }
     Route::speak(reply, "reply-locale eSpeak fallback")
