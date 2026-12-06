@@ -1,0 +1,31 @@
+# Data attributions
+
+## NB Uttale
+
+NB Uttale v1.0, Standard East Norwegian written style, by Språkbanken at the National Library of Norway. CC0 1.0 Universal. Jack Voice converts NoFAbet to IPA, ranks the readings, and repackages the selected CSV as gzip-compressed TSV.
+
+- Catalogue and downloads <https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-79/>
+- Pinned catalogue text in `crates/engine/data/nb-uttale-catalogue.txt`
+- CC0 legal code <https://creativecommons.org/publicdomain/zero/1.0/>
+
+## English common words
+
+The English list uses Sean Reed's TSV export of the small English word-form list from wordfreq 3.1.1 by Robyn Speer. Jack Voice normalizes Unicode and case, deduplicates and sorts the words. The export and the resulting list are distributed under CC BY-SA 4.0.
+
+- Pinned export and upstream corpus credits <https://huggingface.co/datasets/sean-reed/wordfreq/blob/02f298e6b59c4d3699f9ad7a60f0a264864e5cfc/NOTICE>
+- wordfreq by Robyn Speer <https://github.com/rspeer/wordfreq>
+- Freely available SUBTLEX-US and SUBTLEX-UK subtitle frequencies by Marc Brysbaert and Boris New, and Walter J. B. van Heuven, Pawel Mandera, Emmanuel Keuleers and Marc Brysbaert <https://crr.ugent.be/programs-data/subtitle-frequencies>
+- CC BY-SA 4.0 legal code <https://creativecommons.org/licenses/by-sa/4.0/>
+
+## Brazilian Portuguese words
+
+*Lista de todas as palavras do português brasileiro*, curated by Paulo Feofiloff at the University of São Paulo's Institute of Mathematics and Statistics, based on Ricardo Ueda Karpischek's br.ispell dictionary. The publisher makes the UTF-8 word list available under CC BY 4.0. Jack Voice normalizes case and Unicode composition, removes duplicates and gzip-compresses the sorted words.
+
+- br.ispell by Ricardo Ueda Karpischek is licensed under the GNU GPL with no version specified. GPL version 2 section 9 permits distribution under GPL-3.0. <https://github.com/fititnt/br.ispell-dicionario-portugues-brasileiro/blob/1fe7b79f4746e36dfbfb0feb578960efc94088e1/br.ispell/README> <https://www.gnu.org/licenses/old-licenses/gpl-2.0.html#section9>
+- Publisher, licence and downloads <https://www.ime.usp.br/`pf/dicios/>
+- Pinned licence notice in `crates/engine/data/pt-BR-dictionary-licence.txt`
+- CC BY 4.0 legal code <https://creativecommons.org/licenses/by/4.0/>
+
+## Other data
+
+See [README.md](README.md#licences) and [models.json](models.json) for the pinned voice and tokenizer licences and the [IANA TLD snapshot](crates/engine/data/iana-tlds.txt) for its provenance. The eSpeak NG language data is distributed with the eSpeak NG licence and upstream notices listed in the README.

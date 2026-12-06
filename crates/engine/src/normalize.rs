@@ -141,8 +141,23 @@ fn expand_abbreviations(text: &str, locale: Locale) -> std::borrow::Cow<'_, str>
         {
             return token.as_str().to_owned();
         }
+        let path_prefix = left.rsplit(char::is_whitespace).next().unwrap();
+        if path_prefix.contains(['/', '\\']) || right.starts_with(['/', '\\']) {
+            return token.as_str().to_owned();
+        }
         let stem = token.as_str().strip_suffix('.').unwrap();
-        abbreviation_expansion(stem, locale).unwrap().to_owned()
+        let expansion = abbreviation_expansion(stem, locale).unwrap();
+        let next = right.trim_start_matches(|c: char| {
+            c.is_whitespace() || matches!(c, '"' | '\'' | '“' | '”' | '‘' | '’' | ')' | ']')
+        });
+        let inline = ["sr", "sra", "dr", "v.sa", "e.g", "f.eks", "bl.a"]
+            .iter()
+            .any(|title| stem.eq_ignore_ascii_case(title));
+        if !inline && (next.is_empty() || next.starts_with(char::is_uppercase)) {
+            format!("{expansion}.")
+        } else {
+            expansion.to_owned()
+        }
     })
 }
 
@@ -152,10 +167,11 @@ static PORTUGUESE: LazyLock<Regex> = LazyLock::new(|| tokens(Locale::Pt));
 
 fn tokens(locale: Locale) -> Regex {
     let hour = r"(?:[01]?[0-9]|2[0-3])";
-    let dotted_pair = if locale == Locale::En {
-        r"0[0-9]\.[0-5][0-9]"
-    } else {
-        r"[0-9]+\.[0-9]+"
+    let dotted_pair = r"[0-9]+\.[0-9]+";
+    let scale_words = match locale {
+        Locale::En => "thousand|million|billion|trillion",
+        Locale::Nb => "tusen|million|millioner|milliard|milliarder",
+        Locale::Pt => "mil|milhão|milhões|bilhão|bilhões",
     };
     let (group, decimal) = match locale {
         Locale::En => (",", r"\."),
@@ -167,15 +183,21 @@ fn tokens(locale: Locale) -> Regex {
         ""
     };
     let us_dollar = if locale == Locale::En { r"|\$" } else { "" };
-    let prefix_scale = if locale == Locale::En {
-        r"(?:\s+(?P<prefix_scale>thousand|million|billion|trillion)\b)?"
+    let prefix_scale = format!(r"(?:\s+(?P<prefix_scale>{scale_words})\b)?");
+    let scale = if locale == Locale::En {
+        String::new()
+    } else {
+        format!(r"(?:(?P<scale>{scale_words})\s+(?:de\s+)?)?")
+    };
+    let half = if locale == Locale::Pt {
+        r"|\b(?P<half>1,5)\s+milhão\b"
     } else {
         ""
     };
-    let scale = if locale == Locale::Pt {
-        r"(?:(?P<scale>mil|milhão|milhões|bilhão|bilhões)\s+(?:de\s+)?)?"
-    } else {
+    let grouped_decimal = if locale == Locale::En {
         ""
+    } else {
+        r"|(?P<grouped_decimal>[-+]?\b[0-9]{1,3}(?:\.[0-9]{3})+,[0-9]+)\b"
     };
     let number = format!(r"(?:[0-9]{{1,3}}(?:{group}[0-9]{{3}})+|[0-9]+)(?:{decimal}[0-9]+)?");
     Regex::new(&format!(
@@ -188,11 +210,11 @@ fn tokens(locale: Locale) -> Regex {
             r"|\b(?P<range_start>{number})[-–](?P<range_end>{number})\b",
             r"|(?P<prefix>R\$|\bNOK\b|\bkr\.?(?:\s+|\b){us_dollar})\s*(?P<pref_amount>[-+]?{number})\b{prefix_scale}",
             r"|(?P<suff_amount>[-+]?\b{number})\b\s*{scale}(?P<suffix>kr|NOK|kroner?|coroas?|reais|real)\b",
-            r"|\b(?P<dotted>v[0-9]+(?:\.[0-9]+)+|[0-9]+(?:\.[0-9]+){{2,}}|{dotted_pair})\b",
-            r"|(?P<amount>[-+]?\b{number})\b"
+            r"{grouped_decimal}|\b(?P<dotted>v[0-9]+(?:\.[0-9]+)+|[0-9]+(?:\.[0-9]+){{2,}}|{dotted_pair})\b",
+            r"{half}|(?P<amount>[-+]?\b{number})\b"
         ),
         hour = hour, dotted_pair = dotted_pair, standalone_hour = standalone_hour, number = number,
-        us_dollar = us_dollar, prefix_scale = prefix_scale, scale = scale,
+        us_dollar = us_dollar, prefix_scale = prefix_scale, scale = scale, half = half, grouped_decimal = grouped_decimal,
     )).expect("valid number pattern")
 }
 
@@ -318,8 +340,12 @@ pub fn normalize(text: &str, locale: Locale) -> String {
     };
     pattern
         .replace_all(&labels, |matched: &Captures<'_>| {
+            let token = matched.get(0).unwrap();
+            let before = || context_word(labels[..token.start()].split_whitespace().next_back());
+            let after = || context_word(labels[token.end()..].split_whitespace().next());
             if let Some(dotted) = matched.name("dotted") {
-                return bind_words(&read_dotted(dotted.as_str(), locale));
+                let spoken = read_dotted(dotted.as_str(), locale, &before());
+                return bind_words(&agree_with_noun(spoken, locale, &after()));
             }
             if matched.name("clock_tail").is_some() {
                 return matched[0].to_owned();
@@ -343,14 +369,25 @@ pub fn normalize(text: &str, locale: Locale) -> String {
                     &matched["range_end"],
                     &matched[0],
                     locale,
+                    &before(),
+                    &after(),
                 ));
+            }
+            if matched.name("half").is_some() {
+                return bind_words("um milhão e meio");
             }
             let (digits, currency) = if let Some(prefix) = matched.name("prefix") {
                 (matched.name("pref_amount").unwrap(), Some(prefix.as_str()))
             } else if let Some(suffix) = matched.name("suffix") {
                 (matched.name("suff_amount").unwrap(), Some(suffix.as_str()))
             } else {
-                (matched.name("amount").unwrap(), None)
+                (
+                    matched
+                        .name("grouped_decimal")
+                        .or_else(|| matched.name("amount"))
+                        .unwrap(),
+                    None,
+                )
             };
             let mut raw = digits.as_str();
             let mut separator = "";
@@ -377,7 +414,7 @@ pub fn normalize(text: &str, locale: Locale) -> String {
                 {
                     read_year(raw, locale)
                 }
-                None => cardinal(&value, locale),
+                None => agree_with_noun(decimal_cardinal(&value, locale), locale, &after()),
             };
             format!("{separator}{}", bind_words(&spoken))
         })
@@ -417,6 +454,51 @@ fn cardinal(value: &str, locale: Locale) -> String {
         .join(" ")
 }
 
+fn context_word(word: Option<&str>) -> String {
+    word.unwrap_or_default()
+        .trim_matches(|c: char| !c.is_alphabetic())
+        .to_lowercase()
+}
+
+fn agree_with_noun(words: String, locale: Locale, next: &str) -> String {
+    if locale == Locale::Pt && matches!(next, "pessoa" | "pessoas") {
+        feminine_portuguese(&words)
+    } else {
+        words
+    }
+}
+
+fn decimal_cardinal(value: &str, locale: Locale) -> String {
+    let Some((whole, fraction)) = value.split_once('.') else {
+        return cardinal(value, locale);
+    };
+    let separator = match locale {
+        Locale::En => "point",
+        Locale::Nb => "komma",
+        Locale::Pt => "vírgula",
+    };
+    read_decimal(whole, fraction, separator, locale)
+}
+
+fn read_decimal(whole: &str, fraction: &str, separator: &str, locale: Locale) -> String {
+    let digits = fraction
+        .chars()
+        .map(|digit| cardinal(digit.encode_utf8(&mut [0; 4]), locale))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let whole = if whole.starts_with('-') && whole[1..].bytes().all(|b| b == b'0') {
+        let negative = cardinal("-1", locale);
+        format!(
+            "{} {}",
+            negative.split_whitespace().next().unwrap(),
+            cardinal("0", locale)
+        )
+    } else {
+        cardinal(whole, locale)
+    };
+    format!("{whole} {separator} {digits}")
+}
+
 fn read_year(value: &str, locale: Locale) -> String {
     let Ok(year @ 1100..=2999) = value.parse::<u32>() else {
         return cardinal(value, locale);
@@ -436,7 +518,7 @@ fn read_year(value: &str, locale: Locale) -> String {
     }
 }
 
-fn read_dotted(value: &str, locale: Locale) -> String {
+fn read_dotted(value: &str, locale: Locale, before: &str) -> String {
     let (prefix, value) = if value.starts_with(['v', 'V']) {
         value.split_at(1)
     } else {
@@ -444,7 +526,23 @@ fn read_dotted(value: &str, locale: Locale) -> String {
     };
     let first = value.split('.').next().unwrap();
     let parts = value.split('.').count();
-    if prefix.is_empty() {
+    let version = !prefix.is_empty()
+        || matches!(
+            before,
+            "version"
+                | "versjon"
+                | "versjonen"
+                | "versão"
+                | "python"
+                | "node"
+                | "nodejs"
+                | "kubernetes"
+                | "rust"
+                | "java"
+                | "postgresql"
+                | "ubuntu"
+        );
+    if !version {
         let clock_field = |field: &str, max| field.parse::<u8>().is_ok_and(|number| number <= max);
         if locale == Locale::Nb
             && parts <= 3
@@ -471,10 +569,14 @@ fn read_dotted(value: &str, locale: Locale) -> String {
     }
     let point = match locale {
         Locale::En => " point ",
-        Locale::Nb if prefix.is_empty() && parts == 2 => " punkt ",
+        Locale::Nb if !version && parts == 2 => " punkt ",
         Locale::Nb => " punktum ",
         Locale::Pt => " ponto ",
     };
+    if !version && parts == 2 && locale != Locale::Nb {
+        let (_, fraction) = value.split_once('.').unwrap();
+        return read_decimal(first, fraction, point.trim(), locale);
+    }
     let parts = value
         .split('.')
         .map(|part| cardinal(part, locale))
@@ -506,12 +608,27 @@ fn read_phone(value: &str, locale: Locale) -> String {
         .join(" ")
 }
 
-fn read_range(start: &str, end: &str, original: &str, locale: Locale) -> String {
+fn read_range(
+    start: &str,
+    end: &str,
+    original: &str,
+    locale: Locale,
+    before: &str,
+    after: &str,
+) -> String {
     if start.len() == 4
         && end.len() == 2
-        && let (Ok(year), Ok(short_year)) = (start.parse::<u32>(), end.parse::<u32>())
+        && let (Ok(year @ 1100..=2999), Ok(short_year)) = (start.parse::<u32>(), end.parse::<u32>())
     {
+        let season = |word: &str| {
+            matches!(
+                word,
+                "season" | "seasons" | "sesong" | "sesongen" | "temporada"
+            )
+        };
         if original.contains('-')
+            && !season(before)
+            && !season(after)
             && let 1..=12 = short_year
         {
             let month = &MONTHS[short_year as usize - 1];
@@ -540,7 +657,8 @@ fn read_range(start: &str, end: &str, original: &str, locale: Locale) -> String 
         .ok()
         .zip(end.parse::<f64>().ok())
         .is_some_and(|(start, end)| start <= end);
-    if !(original.contains('–') || short(&start) && short(&end) || ascending) {
+    if !(original.contains('–') || short(&end) && (short(&start) || start.len() == 4) || ascending)
+    {
         return read_phone(original, locale);
     }
     let endpoint = |value: &str| {
@@ -651,8 +769,8 @@ impl Currency {
 
 fn scale_value(value: &str, scale: &str) -> String {
     let exponent = match scale.to_lowercase().as_str() {
-        "mil" => 3,
-        "milhão" | "milhões" => 6,
+        "mil" | "tusen" => 3,
+        "milhão" | "milhões" | "million" | "millioner" => 6,
         _ => 9,
     };
     let (integer, fraction) = value.split_once('.').unwrap_or((value, ""));
@@ -681,13 +799,19 @@ fn amount(value: &str, currency: Currency, locale: Locale, scale: Option<&str>) 
     };
     let scaled;
     let value = if let Some(scale) = scale {
-        if locale == Locale::En || value.contains('.') {
+        if locale == Locale::Pt && scale.eq_ignore_ascii_case("milhão") && value == "1.5" {
+            return format!("um milhão e meio de {many}");
+        }
+        if locale != Locale::Pt || value.contains('.') {
             let connector = if locale == Locale::Pt && portuguese_scale(&scale.to_lowercase()) {
                 " de "
             } else {
                 " "
             };
-            return format!("{} {scale}{connector}{many}", cardinal(value, locale));
+            return format!(
+                "{} {scale}{connector}{many}",
+                decimal_cardinal(value, locale)
+            );
         }
         scaled = scale_value(value, scale);
         &scaled
@@ -757,7 +881,7 @@ mod tests {
             (Locale::En, "1,700", "one thousand seven hundred"),
             (Locale::En, "NOK 20.50", "twenty kroner and fifty ore"),
             (Locale::En, "6:40", "six forty"),
-            (Locale::En, "06.40", "six point forty"),
+            (Locale::En, "06.40", "six point four zero"),
             (Locale::En, "6h40", "six forty"),
             (Locale::En, "15. mars", "the fifteenth of March"),
             (
@@ -788,7 +912,7 @@ mod tests {
             ),
             (Locale::Pt, "R$ 1,01", "um real e um centavo"),
             (Locale::Pt, "6:40", "seis e quarenta"),
-            (Locale::Pt, "06.40", "seis ponto quarenta"),
+            (Locale::Pt, "06.40", "seis ponto quatro zero"),
             (Locale::Pt, "6h40", "seis e quarenta"),
             (Locale::Pt, "15. mars", "quinze de março"),
         ];
@@ -1013,7 +1137,7 @@ mod round_three_tests {
     fn reads_two_part_versions_and_non_clock_dotted_numbers() {
         check(Locale::En, "v2.0", "v two point zero");
         check(Locale::Nb, "99.25", "nitti-ni punkt tjue-fem");
-        check(Locale::Pt, "99.25", "noventa e nove ponto vinte e cinco");
+        check(Locale::Pt, "99.25", "noventa e nove ponto dois cinco");
     }
 
     #[test]
@@ -1038,7 +1162,7 @@ mod round_three_tests {
         check(
             Locale::Pt,
             "1,5 milhão de reais",
-            "um vírgula cinco milhão de reais",
+            "um milhão e meio de reais",
         );
     }
 
@@ -1102,5 +1226,132 @@ mod round_four_tests {
             ["versão 1.10", "Python 3.12"].map(|input| read(Locale::Pt, input)),
             ["versão um ponto dez", "Python três ponto doze"]
         );
+    }
+}
+
+#[cfg(test)]
+mod part_two_tests {
+    use super::*;
+
+    fn check(locale: Locale, input: &str, expected: &str) {
+        assert_eq!(
+            normalize(input, locale).replace(NUMBER_SPACE, " "),
+            expected,
+            "{input}"
+        );
+    }
+
+    #[test]
+    fn part_two_abbreviations_keep_sentence_stops_except_titles() {
+        check(
+            Locale::En,
+            "Use paper etc. Then go.",
+            "Use paper et cetera. Then go.",
+        );
+        check(
+            Locale::Nb,
+            "Ta med papir osv.",
+            "Ta med papir og så videre.",
+        );
+        check(Locale::Pt, "Sr. Silva saiu.", "senhor Silva saiu.");
+        check(Locale::Pt, "Procure o Sr.", "Procure o senhor");
+    }
+
+    #[test]
+    fn part_two_does_not_expand_abbreviations_in_paths() {
+        check(
+            Locale::En,
+            "See /usr/etc. and ./etc.",
+            "See /usr/etc. and ./etc.",
+        );
+        check(
+            Locale::En,
+            "See /usr/etc./bin and C:\\etc.",
+            "See /usr/etc./bin and C:\\etc.",
+        );
+    }
+
+    #[test]
+    fn part_two_distinguishes_season_ranges_from_iso_months() {
+        check(
+            Locale::En,
+            "2010-11 season",
+            "twenty ten to twenty eleven season",
+        );
+        check(Locale::En, "3000-11", "three thousand to eleven");
+        check(Locale::En, "0000-01", "zero to one");
+        check(Locale::En, "2010-11", "November twenty ten");
+    }
+
+    #[test]
+    fn part_two_reads_scales_with_prefix_currencies() {
+        check(Locale::Pt, "R$ 2 milhões", "dois milhões de reais");
+        check(Locale::Nb, "NOK 2 millioner", "to millioner kroner");
+        check(Locale::Nb, "2 millioner NOK", "to millioner kroner");
+    }
+
+    #[test]
+    fn part_two_reads_half_millions_and_feminine_head_counts() {
+        check(Locale::Pt, "1,5 milhão", "um milhão e meio");
+        check(Locale::Pt, "R$ 1,5 milhão", "um milhão e meio de reais");
+        check(Locale::Pt, "1.500 pessoas", "mil e quinhentas pessoas");
+    }
+
+    #[test]
+    fn part_two_uses_version_and_clock_context_in_bokmal() {
+        check(Locale::Nb, "Python 3.12", "Python tre punktum tolv");
+        check(
+            Locale::Nb,
+            "Python 3.12.1",
+            "Python tre punktum tolv punktum en",
+        );
+        check(
+            Locale::Nb,
+            "versjon 99.25",
+            "versjon nitti-ni punktum tjue-fem",
+        );
+        check(Locale::Nb, "klokken 06.40", "klokken seks førti");
+    }
+
+    #[test]
+    fn part_two_reads_decimal_digits_individually() {
+        check(
+            Locale::En,
+            "06.40 and 1.205",
+            "six point four zero and one point two zero five",
+        );
+        check(
+            Locale::Pt,
+            "06.40 e 1,205",
+            "seis ponto quatro zero e um vírgula dois zero cinco",
+        );
+    }
+}
+
+#[cfg(test)]
+mod decimal_sign_tests {
+    use super::*;
+
+    #[test]
+    fn preserves_signed_decimals_and_identifier_separators() {
+        for (locale, source, expected) in [
+            (
+                Locale::Pt,
+                "1.500,25",
+                "mil e quinhentos vírgula dois cinco",
+            ),
+            (Locale::En, "-0.40", "minus zero point four zero"),
+            (Locale::En, "A-12.25", "A-twelve point two five"),
+            (
+                Locale::Pt,
+                "-1.500 pessoas",
+                "menos mil e quinhentas pessoas",
+            ),
+        ] {
+            assert_eq!(
+                normalize(source, locale).replace(NUMBER_SPACE, " "),
+                expected
+            );
+        }
     }
 }

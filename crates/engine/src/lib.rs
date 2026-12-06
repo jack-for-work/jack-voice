@@ -2,6 +2,7 @@ mod audio;
 mod engine;
 mod espeak;
 mod frontend;
+mod nb_uttale;
 mod normalize;
 mod protocol;
 

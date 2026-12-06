@@ -1,9 +1,16 @@
 {
-  "Gjensidige": "jɛnsiːdiə",
+  "Gjensidige": "jˈɛnsiːdiə",
   "Elkjøp": "ɛlçøːp",
   "Brukskonto": "brʉːkskʊntʊ",
   "Tromsø": "trʊmsøː",
   "Altinn": "ɑltɪn",
   "BankID": "bɑŋkiːdeː",
-  "kroner": "kruːnər"
+  "Helsenorge": "ˈhɛlsəˌnɔrɡə",
+  "kroner": "kruːnər",
+  "case_sensitive": {
+    "Kiwi": "ˈkiːvɪ",
+    "KIWI": "ˈkiːvɪ",
+    "Rema": "ˈreːmɑ",
+    "REMA": "ˈreːmɑ"
+  }
 }
