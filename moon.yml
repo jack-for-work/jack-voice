@@ -39,10 +39,14 @@ tasks:
       - crates/engine/data/*.txt
       - src/**/*.rs
       - tests/**/*.rs
-      - tests/fixtures/*.json
+      - tests/fixtures/*
       - tests/data/*.tsv
       - models.json
+      - NOTICE
       - scripts/prepare_language_data.py
+      - scripts/test_prepare_language_data.py
+      - scripts/install-nb-lexicon.sh
+      - scripts/test-nb-lexicon.sh
       - $RUSTFLAGS
       - $CARGO_ENCODED_RUSTFLAGS
       - $CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS
@@ -71,6 +75,7 @@ tasks:
       - crates/engine/data/*.txt
       - src/**/*.rs
       - scripts/build-linux.sh
+      - models.json
       - $RUSTFLAGS
       - $CARGO_ENCODED_RUSTFLAGS
       - $CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS

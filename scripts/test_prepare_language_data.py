@@ -1,5 +1,9 @@
 import hashlib
 import io
+import json
+import os
+import shutil
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,12 +16,12 @@ class PrepareLanguageDataTest(unittest.TestCase):
     def test_sorts_folded_spelling_and_keeps_unfolded_alternates(self):
         member = "written.csv"
         csv = (
-            "wordform,nofabet_transcription,ipa_transcription\n"
-            "Ål,OA L,'oːl\n"
-            "åL,OAH L,'ɔl\n"
-            "åL,OAH LX,'ɔl̩\n"
-            "Aas,AA S,'ɑːs\n"
-            "åL,OAH L,'ɔl\n"
+            "wordform,pos,nofabet_transcription,ipa_transcription\n"
+            "Ål,NN,OA L,'oːl\n"
+            "åL,NN,OAH L,'ɔl\n"
+            "åL,NN,OAH LX,'ɔl̩\n"
+            "Aas,NN,AA S,'ɑːs\n"
+            "åL,NN,OAH L,'ɔl\n"
         )
         with TemporaryDirectory() as directory:
             archive = Path(directory) / "test.zip"
@@ -33,7 +37,7 @@ class PrepareLanguageDataTest(unittest.TestCase):
         with ZipFile(archive, "w") as zipped:
             zipped.writestr(
                 "written.csv",
-                "wordform,nofabet_transcription,ipa_transcription\nÅl,OA L,'uːl\n",
+                "wordform,pos,nofabet_transcription,ipa_transcription\nÅl,NN,OA L,'uːl\n",
             )
         with self.assertRaisesRegex(ValueError, "NoFAbet/IPA mismatch"):
             list(packed_entries(archive, "written.csv"))
@@ -78,3 +82,26 @@ class PrepareLanguageDataTest(unittest.TestCase):
         self.assertRegex(packed["sha256"], r"^[a-f0-9]{64}$")
         self.assertGreater(packed["bytes"], 0)
         self.assertTrue((ROOT / "NOTICE").is_file())
+
+    def test_installer_verifies_and_replaces_a_corrupt_map_without_the_source_zip(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        (root / "scripts").mkdir()
+        script = root / "scripts/install-nb-lexicon.sh"
+        shutil.copy(ROOT / "scripts/install-nb-lexicon.sh", script)
+        release = root / "asset.gz"
+        release.write_bytes(b"packed asset fixture")
+        cache = root / "cache"
+        packed = cache / "nb-uttale/east-written.tsv.gz"
+        packed.parent.mkdir(parents=True)
+        packed.write_bytes(b"bad contents")
+        config = {"nb_uttale": {"path": str(packed.relative_to(cache)), "release": {
+            "url": release.as_uri(), "bytes": release.stat().st_size,
+            "sha256": hashlib.sha256(release.read_bytes()).hexdigest(),
+        }}}
+        (root / "models.json").write_text(json.dumps(config))
+        env = dict(os.environ, JACK_VOICE_MODEL_CACHE=str(cache))
+        env.pop("JACK_VOICE_GITHUB_TOKEN", None)
+        installed = subprocess.check_output(["bash", str(script)], env=env, text=True).strip()
+        self.assertEqual(Path(installed), packed)
+        self.assertEqual(packed.read_bytes(), release.read_bytes())
+        self.assertEqual(packed.stat().st_mode & 0o777, 0o644)

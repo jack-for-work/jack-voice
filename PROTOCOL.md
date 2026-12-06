@@ -1,6 +1,6 @@
 # jack-voice stdio protocol
 
-Start the executable as a child with piped stdin and stdout. The client writes UTF-8 JSON objects followed by LF to stdin. The engine emits UTF-8 JSON objects followed by LF on stdout. Each object includes an integer `version` and a string `type`. This version is 1. Diagnostics, including phoneme substitutions, go to stderr. With `JACK_VOICE_LOG=debug`, stderr also shows a language-routing reason per word. The optional `JACK_VOICE_NB_LEXICON` environment variable points to the prepared Norwegian pronunciation map for every reply locale.
+Start the executable as a child with piped stdin and stdout. The client writes UTF-8 JSON objects followed by LF to stdin. The engine emits UTF-8 JSON objects followed by LF on stdout. Each object includes an integer `version` and a string `type`. This version is 1. Diagnostics, including phoneme substitutions, go to stderr. With `JACK_VOICE_LOG=debug`, stderr also shows a language-routing reason per word. The Norwegian pronunciation map serves every reply locale. Default-map verification and indexing run in the background while the voices load. An explicit `JACK_VOICE_NB_LEXICON` path is validated at startup.
 
 ## Requests
 

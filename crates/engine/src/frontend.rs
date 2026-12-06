@@ -56,8 +56,17 @@ static NAME: LazyLock<Regex> = LazyLock::new(|| {
     .expect("valid lexicon names")
 });
 
-static WORD: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"[\p{L}\p{N}\p{M}]+(?:[.'’/-][\p{L}\p{N}\p{M}]+)*").expect("valid word pattern")
+const TOKEN_PATTERN: &str = r"[\p{L}\p{N}\p{M}]+(?:[.'’/-][\p{L}\p{N}\p{M}]+)*";
+const ENGLISH_PHRASE_PATTERN: &str =
+    r"(?i:\b(?:pull[ -]request|merge[ -]request|stand-up|code[ -]review|quick update)\b)";
+static WORD: LazyLock<Regex> = LazyLock::new(|| Regex::new(TOKEN_PATTERN).expect("word pattern"));
+static ENGLISH_PHRASE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(ENGLISH_PHRASE_PATTERN).expect("English phrase pattern"));
+static NB_TOKEN: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        "(?P<english>{ENGLISH_PHRASE_PATTERN})|{TOKEN_PATTERN}"
+    ))
+    .expect("Bokmål token pattern")
 });
 static EN_WORDS: LazyLock<HashSet<&str>> =
     LazyLock::new(|| include_str!("../data/common-en.txt").lines().collect());
@@ -210,10 +219,19 @@ pub fn speech_ready(text: &str, locale: Locale) -> String {
         .filter(|symbol| !symbol.is_control() || symbol.is_whitespace())
         .nfc()
         .collect();
-    normalize::normalize(
+    let clean = normalize::normalize(
         &plain.split_whitespace().collect::<Vec<_>>().join(" "),
         locale,
-    )
+    );
+    if locale == Locale::Nb {
+        ENGLISH_PHRASE
+            .replace_all(&clean, |hit: &Captures<'_>| {
+                hit[0].replace(' ', &normalize::NUMBER_SPACE.to_string())
+            })
+            .into_owned()
+    } else {
+        clean
+    }
 }
 
 pub fn chunks(text: &str, locale: Locale) -> impl Iterator<Item = &str> {
@@ -286,34 +304,42 @@ pub struct Phones {
     pub ids: Vec<i64>,
 }
 
+pub fn ends_sentence(text: &str) -> bool {
+    text.trim_end_matches(|ch: char| {
+        ch.is_whitespace() || matches!(ch, '"' | '’' | '”' | ')' | ']')
+    })
+    .ends_with(['.', '!', '?', '…'])
+}
+
 pub fn phonemize(
     espeak: &Espeak,
     nb: &NbUttale,
     text: &str,
     locale: Locale,
     debug: bool,
+    starts_sentence: bool,
 ) -> Result<Phones> {
     let text = text.replace(normalize::NUMBER_SPACE, " ");
     let mut ipa = String::new();
     let mut start = 0;
     let mut language = locale;
-    for hit in WORD.find_iter(&text) {
-        let word = hit.as_str();
-        let route = route_word(nb, word, locale);
+    for (span, route) in routed_spans(nb, &text, locale, starts_sentence) {
         if debug {
             eprintln!(
-                "jack-voice: debug word {word:?} -> {:?} ({})",
-                route.language, route.reason
+                "jack-voice: debug word {:?} -> {:?} ({})",
+                &text[span.clone()],
+                route.language,
+                route.reason
             );
         }
         if let Some(phones) = route.phones {
-            spell(espeak, &text[start..hit.start()], language, &mut ipa)?;
-            append(&mut ipa, &phones, text[..hit.start()].ends_with('-'));
-            start = hit.end();
+            spell(espeak, &text[start..span.start], language, &mut ipa)?;
+            append(&mut ipa, &phones, text[..span.start].ends_with('-'));
+            start = span.end;
             language = locale;
         } else if route.language != language {
-            spell(espeak, &text[start..hit.start()], language, &mut ipa)?;
-            start = hit.start();
+            spell(espeak, &text[start..span.start], language, &mut ipa)?;
+            start = span.start;
             language = route.language;
         }
     }
@@ -353,47 +379,116 @@ impl<'a> Route<'a> {
     }
 }
 
-fn route_word<'a>(nb: &'a NbUttale, word: &str, reply: Locale) -> Route<'a> {
+fn routed_spans<'a>(
+    nb: &'a NbUttale,
+    text: &str,
+    reply: Locale,
+    starts_sentence: bool,
+) -> Vec<(std::ops::Range<usize>, Route<'a>)> {
+    let mut spans = Vec::new();
+    let mut end = 0;
+    let pattern = if reply == Locale::Nb {
+        &*NB_TOKEN
+    } else {
+        &*WORD
+    };
+    for capture in pattern.captures_iter(text) {
+        let token = capture.get(0).unwrap();
+        let word = token.as_str();
+        let sentence_initial =
+            (spans.is_empty() && starts_sentence) || ends_sentence(&text[end..token.start()]);
+        if capture.name("english").is_some() {
+            spans.push((token.range(), Route::speak(Locale::En, "English phrase")));
+        } else if word.contains('-') && override_phones(word).is_none() {
+            let mut start = token.start();
+            for part in word.split('-') {
+                let end = start + part.len();
+                spans.push((
+                    start..end,
+                    route_word(nb, part, reply, sentence_initial && start == token.start()),
+                ));
+                start = end + 1;
+            }
+        } else {
+            spans.push((token.range(), route_word(nb, word, reply, sentence_initial)));
+        }
+        end = token.end();
+    }
+    spans
+}
+
+fn in_english_list(folded: &str) -> bool {
+    EN_WORDS.contains(folded)
+        || ["s", "es"].into_iter().any(|suffix| {
+            folded
+                .strip_suffix(suffix)
+                .is_some_and(|base| base.len() >= 3 && EN_WORDS.contains(base))
+        })
+}
+
+fn route_word<'a>(
+    nb: &'a NbUttale,
+    word: &str,
+    reply: Locale,
+    sentence_initial: bool,
+) -> Route<'a> {
     // The normalized brand spelling is intentionally case-sensitive.
     if word == "FINN" {
         return Route::norwegian("fˈɪn", "Finn brand override");
     }
+    if let Some(phones) = override_phones(word) {
+        return Route::norwegian(phones, "hand override");
+    }
     let folded = default_case_fold_str(word);
-    let in_english = EN_WORDS.contains(folded.as_str());
-    if (reply == Locale::En && in_english)
-        || (reply == Locale::Pt && PT_WORDS.contains(folded.as_str()))
-    {
+    let in_english = in_english_list(&folded);
+    let in_portuguese = PT_WORDS.contains(folded.as_str());
+    if (reply == Locale::En && in_english) || (reply == Locale::Pt && in_portuguese) {
         return Route::speak(reply, "common reply-locale word");
     }
-
-    let override_phones = override_phones(word);
-    let dictionary = nb.lookup_folded(word, &folded);
-    let norwegian_form = word.starts_with(char::is_uppercase) || folded.contains(['æ', 'ø', 'å']);
-    let compound = if (reply != Locale::Nb && !norwegian_form)
-        || (override_phones.is_none() && dictionary.is_none())
-    {
-        nb.compound(word)
-    } else {
-        None
-    };
-    if reply == Locale::Nb || norwegian_form || compound.is_some() {
-        if let Some(phones) = override_phones {
-            return Route::norwegian(phones, "hand override");
-        }
-        if let Some((phones, exact)) = dictionary {
-            let reason = if exact {
-                "NB Uttale exact"
-            } else {
-                "NB Uttale case-folded"
-            };
-            return Route::norwegian(phones, reason);
-        }
-        if let Some(phones) = compound {
-            return Route::norwegian(phones, "NB Uttale compound");
-        }
+    if reply == Locale::Pt && in_english {
+        return Route::speak(Locale::En, "common English word absent from reply lexicon");
     }
 
-    if in_english && (reply == Locale::Pt || reply == Locale::Nb && nb.is_available()) {
+    let nb_letters = folded.contains(['æ', 'ø', 'å']);
+    let capitalized = !sentence_initial && word.starts_with(char::is_uppercase);
+    let uncommon_lowercase = !in_english
+        && !in_portuguese
+        && word == folded
+        && word.chars().filter(|ch| ch.is_alphabetic()).count() >= 6;
+    let dictionary = nb.lookup_folded(word, &folded);
+    let dictionary_evidence =
+        reply == Locale::Nb || nb_letters || capitalized || uncommon_lowercase;
+    if dictionary_evidence && let Some((phones, exact)) = dictionary {
+        let reason = if exact {
+            "NB Uttale exact"
+        } else {
+            "NB Uttale case-folded"
+        };
+        return Route::norwegian(phones, reason);
+    }
+
+    if let Some(compound) = nb.compound(word)
+        && (reply == Locale::Nb
+            || nb_letters
+            || compound.has_linker
+            || compound.parts.iter().any(|part| {
+                let folded = default_case_fold_str(part);
+                !in_english_list(&folded) && !PT_WORDS.contains(folded.as_str())
+            }))
+    {
+        if let Some((phones, exact)) = dictionary {
+            return Route::norwegian(
+                phones,
+                if exact {
+                    "NB Uttale exact"
+                } else {
+                    "NB Uttale case-folded"
+                },
+            );
+        }
+        return Route::norwegian(compound.phones, "NB Uttale compound");
+    }
+    if in_english && reply == Locale::Nb && nb.is_available() {
         return Route::speak(Locale::En, "common English word absent from reply lexicon");
     }
     Route::speak(reply, "reply-locale eSpeak fallback")
@@ -545,7 +640,7 @@ fn phonemize_test(espeak: &Espeak, word: &str, locale: Locale) -> Result<Phones>
                 "dekk\tdˈɛk\n",
                 "dette\tdˈɛtə\n",
                 "Finn\tˈfɪn\n",
-                "for\tfˈɔr\n",
+                "for\tˈfɔr|ˈfuːr\n",
                 "hotell\thʊtˈɛl\n",
                 "Husbanken\tˈhʉːsbɑŋkən\n",
                 "kommune\tkʊˈmʉːnə\n",
@@ -558,7 +653,7 @@ fn phonemize_test(espeak: &Espeak, word: &str, locale: Locale) -> Result<Phones>
         )
         .unwrap()
     });
-    phonemize(espeak, &TEST_NB, word, locale, false)
+    phonemize(espeak, &TEST_NB, word, locale, false, true)
 }
 
 #[cfg(test)]
@@ -731,7 +826,7 @@ mod round_two_tests {
     fn retains_abbreviations_code_names_and_prose_with_colons() {
         assert_eq!(
             speech_ready("Ring f.eks. Gjensidige", Locale::Nb),
-            "Ring for eksempel. Gjensidige"
+            "Ring for eksempel Gjensidige"
         );
         let identifiers = "Node.js ASP.NET Vue.js main.rs package.json";
         for locale in [Locale::En, Locale::Nb, Locale::Pt] {
@@ -877,7 +972,10 @@ mod round_three_tests {
             (Locale::Pt, "V.Sa.", "vossa senhoria"),
         ] {
             let spoken = speech_ready(short, locale);
-            let expanded = if matches!(short, "Sr." | "Sra." | "Dr." | "V.Sa.") {
+            let expanded = if matches!(
+                short,
+                "Sr." | "Sra." | "Dr." | "V.Sa." | "e.g." | "f.eks." | "bl.a."
+            ) {
                 expanded.to_owned()
             } else {
                 format!("{expanded}.")
@@ -895,7 +993,7 @@ mod round_three_tests {
         assert_eq!(speech_ready("V.Sa.", Locale::Pt), "vossa senhoria");
         assert_eq!(
             speech_ready("Ring f.eks. Gjensidige", Locale::Nb),
-            "Ring for eksempel. Gjensidige"
+            "Ring for eksempel Gjensidige"
         );
     }
 }
@@ -927,7 +1025,7 @@ mod part_two_tests {
         let espeak = Espeak::new().unwrap();
         for (word, locale, same_as_locale) in [
             ("Finn", Locale::En, true),
-            ("kommune", Locale::En, true),
+            ("kommune", Locale::En, false),
             ("man", Locale::En, true),
             ("for", Locale::En, true),
             ("plan", Locale::En, true),
@@ -937,7 +1035,7 @@ mod part_two_tests {
             ("dette", Locale::Nb, false),
             ("deck", Locale::Nb, false),
             ("dekk", Locale::Nb, false),
-            ("Husbanken", Locale::En, false),
+            ("husbanken", Locale::En, false),
             ("Lånekassen", Locale::Pt, false),
             ("dekkhotell", Locale::En, false),
         ] {
@@ -990,7 +1088,7 @@ mod round_one_language_tests {
             let mut ipa = String::new();
             spell(&espeak, phrase, Locale::En, &mut ipa).unwrap();
             assert_eq!(
-                phonemize(&espeak, &lexicon, phrase, Locale::Nb, false)
+                phonemize(&espeak, &lexicon, phrase, Locale::Nb, false, true)
                     .unwrap()
                     .ids,
                 encode(&ipa, Locale::Nb, |_, _| {}),
@@ -1003,7 +1101,7 @@ mod round_one_language_tests {
     fn routes_each_part_of_a_hyphenated_word() {
         let espeak = Espeak::new().unwrap();
         let lexicon = NbUttale::from_text("møtet\tˈmøːtə\nteam\tˈtiːm\n".into()).unwrap();
-        let actual = phonemize(&espeak, &lexicon, "Team-møtet", Locale::Nb, false).unwrap();
+        let actual = phonemize(&espeak, &lexicon, "Team-møtet", Locale::Nb, false, true).unwrap();
         assert_eq!(actual.ids, encode("ˈtiːmˈmøːtə", Locale::Nb, |_, _| {}));
     }
 

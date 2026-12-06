@@ -78,30 +78,34 @@
     "path": "nb-uttale/east-written.tsv.gz",
     "source_path": "nb-uttale-source.zip",
     "catalogue_snapshot": "crates/engine/data/nb-uttale-catalogue.txt",
-    "tsv_bytes": 22691713,
-    "tsv_sha256": "1e941ab6a6c8e555368485f662765fc5c80cfb364e57c78caf9ec3f4a1f0e69d",
-    "catalogue_snapshot_sha256": "1b3ccd22943e24c368a146538f1f6bf2ca0a0563f10bfc192aaf966fe6e58ad4"
+    "tsv_bytes": 22677734,
+    "tsv_sha256": "f1a6f07abb4e81c7b5820f419ee8d0d6c591f16e3e64b37f61b3bf83f4a52b62",
+    "catalogue_snapshot_sha256": "1b3ccd22943e24c368a146538f1f6bf2ca0a0563f10bfc192aaf966fe6e58ad4",
+    "release": {
+      "tag": "data-nb-uttale-1.0",
+      "url": "https://github.com/jack-for-work/jack-voice/releases/download/data-nb-uttale-1.0/east-written.tsv.gz",
+      "bytes": 4541326,
+      "sha256": "38b915ea1a74b195e62c579d6ae23f158842554d088f150d69ab0d80b5bf8c89"
+    }
   },
   "frequency_lists": {
     "en": {
-      "source_path": "gwordlist-frequency-alpha-alldicts.txt",
-      "url": "https://raw.githubusercontent.com/hackerb9/gwordlist/5e9902468ab09802474884c3df00d77463e5cb24/frequency-alpha-alldicts.txt",
-      "license": "CC-BY-3.0",
-      "license_url": "https://github.com/hackerb9/gwordlist/blob/5e9902468ab09802474884c3df00d77463e5cb24/README.md#what-can-this-data-be-used-for",
-      "bytes": 18740980,
-      "sha256": "4ba1c1e1fe8eb29eed128bb906bb6ee11ed40c19233321b6ad75cbd7139702d6",
-      "top": 20000,
-      "list_sha256": "7c01fe08012873f395cb8a1bc0b323578024834aea6b6d4de93d11d683e5adc8"
+      "source_path": "shiberu-en.tsv",
+      "url": "https://shiberu.app/data/frequency/en-frequency-2026.tsv",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://shiberu.app/english-frequency-list#licence-and-credit",
+      "bytes": 1596576,
+      "sha256": "2f61092610bf4ab6b32be168dfe45558093d859cebb99dd50b500eab40b2b8fe",
+      "list_sha256": "39945595adef5530d775aa5191b7fbca002d42bf15857bce1a4af305edf116cc"
     },
     "pt-BR": {
-      "source_path": "palavras-ptbr.tsv",
-      "url": "https://raw.githubusercontent.com/gelocci/palavras-ptbr/2e47282acf77fce64da939a401e51698a32f4a22/saida/ptbr.tsv",
+      "source_path": "leipzig-pt-15000.json",
+      "url": "https://api.wortschatz-leipzig.de/ws/words/por_news_2013_1M/wordlist/?limit=15000",
       "license": "CC-BY-4.0",
-      "license_url": "https://github.com/gelocci/palavras-ptbr/blob/2e47282acf77fce64da939a401e51698a32f4a22/CREDITOS.md",
-      "bytes": 2180358,
-      "sha256": "fb48a626b2c275dbad24b3e63cbc7a521ba47fe04780c7f04242abbadc1130c1",
-      "top": 20000,
-      "list_sha256": "ec6049a0e4fc9f58fda477187b39f3951dc05f07279aea291f47063bf32abf3e"
+      "license_url": "https://api.wortschatz-leipzig.de/ws/v3/api-docs",
+      "bytes": 615200,
+      "sha256": "594dc56dc1a5e1af4ead0424eaec46126f53df85e675b32114789fbcb7e1828f",
+      "list_sha256": "6917b33bb982686532dc8707ece5087fb9bc818814aaa2b10e3a9db5e380c201"
     }
   }
 }

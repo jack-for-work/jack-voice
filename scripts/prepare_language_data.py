@@ -7,7 +7,6 @@ import csv
 import gzip
 import hashlib
 import io
-from itertools import islice
 import json
 import os
 from pathlib import Path
@@ -63,17 +62,50 @@ def nofabet_to_ipa(text, archive_ipa):
     return nfc("".join(parts))
 
 
+# NB Uttale uses PP and DT where other tag sets use PREP and DET.
+FUNCTION_POS = {"KN", "PN", "PP", "DT", "PREP", "ADV", "DET"}
+
+
+def remove_expansions(entries):
+    """Remove short spellings' pronunciations that are readings of their full words."""
+    short_forms = defaultdict(list)
+    for spelling, readings in entries.items():
+        if 1 <= len(spelling) <= 5 and spelling.isalpha():
+            for ipa in readings:
+                short_forms[ipa].append(spelling)
+    for full, readings in entries.items():
+        for ipa in list(readings):
+            for short in short_forms.get(ipa, ()):
+                if len(full) < max(2 * len(short), len(short) + 3):
+                    continue
+                # Abbreviations keep the initial and may omit medial letters (nr. → nummer).
+                if full[0].casefold() != short[0].casefold():
+                    continue
+                letters = iter(full.casefold())
+                if all(letter in letters for letter in short.casefold()):
+                    entries[short].pop(ipa, None)
+
+
 def packed_entries(archive, member):
-    """Yield sorted UTF-8 rows with one spelling and all distinct pronunciations."""
-    entries = defaultdict(set)
+    """Yield sorted UTF-8 rows with a preferred reading followed by distinct alternates."""
+    entries = defaultdict(dict)
     with ZipFile(archive) as zipped, zipped.open(member) as raw:
         rows = csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8", newline=""))
         for row in rows:
+            pos = row["pos"].split("|", 1)[0]
+            if pos == "AB":
+                continue
             spelling = nfc(row["wordform"])
             ipa = nofabet_to_ipa(row["nofabet_transcription"], row["ipa_transcription"])
-            entries[spelling].add(ipa)
+            has_function, frequency = entries[spelling].get(ipa, (False, 0))
+            entries[spelling][ipa] = (has_function or pos in FUNCTION_POS, frequency + 1)
+    remove_expansions(entries)
     for spelling in sorted(entries, key=lambda word: (word.casefold(), word)):
-        yield f"{spelling}\t{'|'.join(sorted(entries[spelling]))}\n".encode()
+        readings = entries[spelling]
+        if readings:
+            # Python's stable sort uses the CSV order to resolve otherwise equal readings.
+            ranked = sorted(readings, key=readings.__getitem__, reverse=True)
+            yield f"{spelling}\t{'|'.join(ranked)}\n".encode()
 
 
 def verify(stream, sha256, size):
@@ -133,6 +165,7 @@ def prepare_nb(cache, pin):
             if size != pin["tsv_bytes"] or hash_.hexdigest() != pin["tsv_sha256"]:
                 raise ValueError("Packed NB Uttale rows do not match the pinned output")
             temporary.close()
+            os.chmod(temporary.name, 0o644)
             os.replace(temporary.name, output)
         finally:
             Path(temporary.name).unlink(missing_ok=True)
@@ -142,10 +175,12 @@ def prepare_nb(cache, pin):
 def prepare_frequencies(cache):
     for locale, pin in PINS["frequency_lists"].items():
         source = fetch(cache, pin)
-        with source.open(encoding="utf-8-sig") as stream:
-            rows = islice(stream, 1, pin["top"] + 1)
-            words = (row.split()[1 if locale == "en" else 0] for row in rows)
-            folded = {nfc(word).casefold() for word in words}
+        with source.open(encoding="utf-8") as stream:
+            if locale == "en":
+                words = (row["lemma"] for row in csv.DictReader(stream, delimiter="\t"))
+            else:
+                words = (row["word"] for row in json.load(stream))
+            folded = {nfc(word).casefold() for word in words if word}
         output = ROOT / f"crates/engine/data/common-{locale}.txt"
         result = ("\n".join(sorted(folded)) + "\n").encode()
         if hashlib.sha256(result).hexdigest() != pin["list_sha256"]:

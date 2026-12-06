@@ -1,0 +1,35 @@
+# Data attributions
+
+## NB Uttale
+
+NB Uttale v1.0, Standard East Norwegian written style, by Språkbanken at the National Library of Norway. CC0 1.0 Universal. Jack Voice converts NoFAbet to IPA, ranks the readings, and repackages the selected CSV as gzip-compressed TSV.
+
+- Catalogue and downloads <https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-79/>
+- Pinned catalogue text in `crates/engine/data/nb-uttale-catalogue.txt`
+- CC0 legal code <https://creativecommons.org/publicdomain/zero/1.0/>
+
+## English common words
+
+Shiberu English Word Frequency List 2026 by Shiberu (https://shiberu.app/english-frequency-list), licensed under CC BY-SA 4.0. Jack Voice extracts the lemma column, case-folds and NFC-normalizes it, deduplicates, and sorts. The resulting list is distributed under CC BY-SA 4.0. The source README records the corpus credits.
+
+- Source README <https://shiberu.app/data/frequency/en-frequency-2026-README.txt>
+- CC BY-SA 4.0 legal code <https://creativecommons.org/licenses/by-sa/4.0/>
+- FineWeb (Hugging Face, G. Penedo et al., 2024), ODC-By 1.0, built from Common Crawl <https://huggingface.co/datasets/HuggingFaceFW/fineweb>
+- HPLT 3.0 (Burchell et al., 2025), CC0 1.0 packaging, built from the Internet Archive and Common Crawl <https://hplt-project.org/datasets/v3.0>
+- Civil Comments (Jigsaw, D. Borkan et al., 2019), CC0 1.0 <https://huggingface.co/datasets/google/civil_comments>
+- Stack Exchange contributors, CC BY-SA 2.5, 3.0 or 4.0, via Common Pile v0.1 (N. Kandpal et al., 2025) <https://stackexchange.com/>
+- OpenSubtitles v2024, <https://www.opensubtitles.org/>, via OPUS. Pierre Lison and Jörg Tiedemann (2016), *OpenSubtitles2016: Extracting Large Parallel Corpora from Movie and TV Subtitles* <https://aclanthology.org/L16-1147/>
+- Creative Commons YouTube, per-video CC BY, via Common Pile v0.1 <https://huggingface.co/common-pile>
+- English Wikipedia contributors, CC BY-SA 4.0 <https://en.wikipedia.org/>
+
+## Portuguese common words
+
+Leipzig Corpora Collection / Wortschatz Leipzig, Universität Leipzig. The Portuguese list uses the publisher's own word-frequency API response for `por_news_2013_1M`, for which the publisher's OpenAPI declaration specifies CC BY 4.0. Jack Voice extracts the first 15,000 ranked word entries, case-folds and NFC-normalizes them, deduplicates, and sorts.
+
+- Licence declaration <https://api.wortschatz-leipzig.de/ws/swagger-ui/index.html>
+- CC BY 4.0 legal code <https://creativecommons.org/licenses/by/4.0/>
+- D. Goldhahn, T. Eckart and U. Quasthoff (2012), *Building Large Monolingual Dictionaries at the Leipzig Corpora Collection: From 100 to 200 Languages* <https://aclanthology.org/L12-1154/>
+
+## Other data
+
+See [README.md](README.md#licences) and [models.json](models.json) for the pinned voice and tokenizer licences and the [IANA TLD snapshot](crates/engine/data/iana-tlds.txt) for its provenance. The eSpeak NG language data is distributed with the eSpeak NG licence and upstream notices listed in the README.

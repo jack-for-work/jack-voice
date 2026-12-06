@@ -1,6 +1,7 @@
 use anyhow::{Context, Result, ensure};
 use caseless::Caseless;
 use flate2::read::GzDecoder;
+use sha2::{Digest, Sha256};
 use std::{cmp::Ordering, fs::File, io::Read, path::Path};
 
 const MAX_TEXT_BYTES: u64 = 32 * 1024 * 1024;
@@ -11,6 +12,12 @@ const MAX_COMPOUND_CHARS: usize = 64;
 pub(crate) struct NbUttale {
     text: String,
     offsets: Vec<u32>,
+}
+
+pub(crate) struct Compound<'a> {
+    pub(crate) phones: String,
+    pub(crate) parts: Vec<&'a str>,
+    pub(crate) has_linker: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -24,16 +31,38 @@ struct Split<'a> {
 impl NbUttale {
     pub(crate) fn load(path: &Path) -> Result<Self> {
         let file = File::open(path).with_context(|| format!("open NB Uttale map {path:?}"))?;
+        Self::decode(file).with_context(|| format!("read NB Uttale map {path:?}"))
+    }
+
+    pub(crate) fn load_pinned(path: &Path) -> Result<Self> {
+        let pin: serde_json::Value = serde_json::from_str(include_str!("../../../models.json"))
+            .expect("valid model manifest");
+        let release = &pin["nb_uttale"]["release"];
+        let size = release["bytes"].as_u64().expect("NB Uttale asset size");
+        let sha256 = release["sha256"].as_str().expect("NB Uttale asset hash");
+        let file = File::open(path).with_context(|| format!("open NB Uttale map {path:?}"))?;
+        let mut bytes = Vec::with_capacity(size as usize);
+        file.take(size + 1)
+            .read_to_end(&mut bytes)
+            .with_context(|| format!("read NB Uttale map {path:?}"))?;
+        ensure!(
+            bytes.len() as u64 == size && format!("{:x}", Sha256::digest(&bytes)) == sha256,
+            "NB Uttale map {path:?} failed size or SHA-256 verification"
+        );
+        Self::decode(bytes.as_slice()).with_context(|| format!("read NB Uttale map {path:?}"))
+    }
+
+    fn decode(reader: impl Read) -> Result<Self> {
         let mut text = String::new();
-        GzDecoder::new(file)
+        GzDecoder::new(reader)
             .take(MAX_TEXT_BYTES + 1)
             .read_to_string(&mut text)
-            .with_context(|| format!("decompress NB Uttale map {path:?}"))?;
+            .context("decompress NB Uttale map")?;
         ensure!(
             text.len() as u64 <= MAX_TEXT_BYTES,
             "NB Uttale map is too large"
         );
-        Self::from_text(text).with_context(|| format!("index NB Uttale map {path:?}"))
+        Self::from_text(text).context("index NB Uttale map")
     }
 
     pub(crate) fn from_text(mut text: String) -> Result<Self> {
@@ -116,7 +145,7 @@ impl NbUttale {
         first
     }
 
-    pub(crate) fn compound(&self, word: &str) -> Option<String> {
+    pub(crate) fn compound<'a>(&self, word: &'a str) -> Option<Compound<'a>> {
         if self.offsets.is_empty() || !word.chars().all(char::is_alphabetic) {
             return None;
         }
@@ -170,18 +199,35 @@ impl NbUttale {
             }
         }
         let mut split = best[0]?;
-        let mut phones = split.phones.to_owned();
+        let mut compound = Compound {
+            phones: split.phones.to_owned(),
+            parts: vec![&word[..starts[split.end]]],
+            has_linker: false,
+        };
         while split.next < chars {
             let link = &word[starts[split.end]..starts[split.next]];
-            phones.push_str(match link {
+            compound.has_linker |= !link.is_empty();
+            compound.phones.push_str(match link {
                 "s" | "S" => "s",
                 "e" | "E" => "ə",
                 _ => "",
             });
-            split = best[split.next].unwrap();
-            phones.extend(split.phones.chars().filter(|c| !matches!(c, 'ˈ' | 'ˌ')));
+            let start = split.next;
+            split = best[start].unwrap();
+            compound.parts.push(&word[starts[start]..starts[split.end]]);
+            let mut primary_seen = false;
+            for phone in split.phones.chars() {
+                match phone {
+                    'ˈ' if !primary_seen => {
+                        compound.phones.push('ˌ');
+                        primary_seen = true;
+                    }
+                    'ˈ' | 'ˌ' => {}
+                    phone => compound.phones.push(phone),
+                }
+            }
         }
-        Some(phones)
+        Some(compound)
     }
 }
 
@@ -219,7 +265,7 @@ mod tests {
     }
 
     #[test]
-    fn splits_on_known_parts_with_linking_s_and_e_without_secondary_stress() {
+    fn splits_on_known_parts_with_linking_s_and_e_with_secondary_stress() {
         let lexicon = NbUttale::from_text(
             concat!(
                 "barn\tˈbɑːɳ\n",
@@ -232,18 +278,27 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            lexicon.compound("landshage").as_deref(),
+            lexicon
+                .compound("landshage")
+                .as_ref()
+                .map(|split| split.phones.as_str()),
             Some("ˈlɑnsˌhɑːɡə")
         );
         assert_eq!(
-            lexicon.compound("barnehage").as_deref(),
+            lexicon
+                .compound("barnehage")
+                .as_ref()
+                .map(|split| split.phones.as_str()),
             Some("ˈbɑːɳəˌhɑːɡə")
         );
         assert_eq!(
-            lexicon.compound("skattsone").as_deref(),
+            lexicon
+                .compound("skattsone")
+                .as_ref()
+                .map(|split| split.phones.as_str()),
             Some("ˈskɑtˌsuːnə")
         );
-        assert_eq!(lexicon.compound("barnes"), None);
+        assert!(lexicon.compound("barnes").is_none());
     }
 
     #[test]
@@ -260,7 +315,10 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            lexicon.compound("ballspillbord").as_deref(),
+            lexicon
+                .compound("ballspillbord")
+                .as_ref()
+                .map(|split| split.phones.as_str()),
             Some("ˈbɑlˌspɪlˌbuːr")
         );
         assert!(NbUttale::from_text("b\tˈb\na\tˈɑ\n".into()).is_err());

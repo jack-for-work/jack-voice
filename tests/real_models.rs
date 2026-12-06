@@ -99,9 +99,10 @@ impl Speech {
 }
 
 impl Client {
-    fn start(nb_lexicon: &Path) -> Self {
+    fn start(cache: &Path) -> Self {
         let mut child = Command::new(env!("CARGO_BIN_EXE_jack-voice"))
-            .env("JACK_VOICE_NB_LEXICON", nb_lexicon)
+            .env("JACK_VOICE_MODEL_CACHE", cache)
+            .env_remove("JACK_VOICE_NB_LEXICON")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
@@ -264,9 +265,9 @@ fn release_streams_the_pinned_voices() {
     let prompts: HashMap<String, Vec<String>> =
         serde_json::from_str(include_str!("fixtures/prompts-v2.json")).unwrap();
     let cache = cache_dir();
-    let prepared = Command::new("python3")
-        .args(["scripts/prepare_language_data.py", "--cache"])
-        .arg(&cache)
+    let prepared = Command::new("bash")
+        .arg("scripts/install-nb-lexicon.sh")
+        .env("JACK_VOICE_MODEL_CACHE", &cache)
         .output()
         .unwrap();
     assert!(
@@ -274,7 +275,6 @@ fn release_streams_the_pinned_voices() {
         "{}",
         String::from_utf8_lossy(&prepared.stderr)
     );
-    let nb_lexicon = PathBuf::from(std::str::from_utf8(&prepared.stdout).unwrap().trim());
     let audit_dir = env::var_os("JACK_VOICE_AUDIT_DIR").map(PathBuf::from);
     println!(
         "Binary bytes: {}",
@@ -283,7 +283,7 @@ fn release_streams_the_pinned_voices() {
             .len()
     );
     for model in manifest.voices {
-        let mut client = Client::start(&nb_lexicon);
+        let mut client = Client::start(&cache);
         client.load(&model, &cache);
         let cases = &prompts[&model.locale];
         let cold = client.speak(&model.locale, &cases[1], "normal");

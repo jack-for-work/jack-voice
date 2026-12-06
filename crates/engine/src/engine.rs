@@ -8,6 +8,7 @@ use std::{
     collections::HashMap,
     env, fs,
     path::{Path, PathBuf},
+    thread::{self, JoinHandle},
 };
 
 const STYLE_WIDTH: usize = 256;
@@ -22,21 +23,46 @@ pub struct Engine {
     voices: HashMap<Locale, Voice>,
     espeak: Option<Espeak>,
     nb: NbUttale,
+    nb_loading: Option<JoinHandle<NbUttale>>,
     debug_routing: bool,
 }
 
 impl Engine {
     pub fn new() -> Result<Self> {
-        let nb = if let Some(path) = env::var_os("JACK_VOICE_NB_LEXICON") {
-            NbUttale::load(Path::new(&path))?
-        } else if let Some(path) = installed_nb_map().filter(|path| path.is_file()) {
-            NbUttale::load(&path)?
-        } else {
-            NbUttale::default()
-        };
+        let mut nb = NbUttale::default();
+        let mut nb_loading = None;
+        if let Some(path) = env::var_os("JACK_VOICE_NB_LEXICON") {
+            nb = NbUttale::load(Path::new(&path))?;
+        } else if let Some(path) = installed_nb_map() {
+            nb_loading = match thread::Builder::new()
+                .name("nb-uttale".into())
+                .spawn(move || {
+                    match path.try_exists() {
+                        Ok(false) => return NbUttale::default(),
+                        Ok(true) => {}
+                        Err(error) => {
+                            eprintln!(
+                                "jack-voice: warning: cannot find NB Uttale map {path:?}: {error}"
+                            );
+                            return NbUttale::default();
+                        }
+                    }
+                    NbUttale::load_pinned(&path).unwrap_or_else(|error| {
+                        eprintln!("jack-voice: warning: {error:#}; using eSpeak fallback");
+                        NbUttale::default()
+                    })
+                }) {
+                Ok(thread) => Some(thread),
+                Err(error) => {
+                    eprintln!("jack-voice: warning: could not start NB Uttale loader: {error}");
+                    None
+                }
+            };
+        }
         Ok(Self {
             espeak: Some(Espeak::new()?),
             nb,
+            nb_loading,
             debug_routing: env::var("JACK_VOICE_LOG").is_ok_and(|level| level == "debug"),
             ..Self::default()
         })
@@ -111,11 +137,29 @@ impl Synthesizer for Engine {
             .as_ref()
             .expect("a loaded voice has a phonemizer");
         let text = frontend::speech_ready(text, locale);
+        let mut sentence_initial = true;
         for chunk in frontend::chunks(&text, locale) {
             if cancellation.is_cancelled() {
                 break;
             }
-            let phones = frontend::phonemize(espeak, &self.nb, chunk, locale, self.debug_routing)?;
+            if let Some(loading) = self.nb_loading.take() {
+                self.nb = loading.join().unwrap_or_else(|_| {
+                    eprintln!("jack-voice: warning: NB Uttale loader exited unexpectedly");
+                    NbUttale::default()
+                });
+                if cancellation.is_cancelled() {
+                    break;
+                }
+            }
+            let phones = frontend::phonemize(
+                espeak,
+                &self.nb,
+                chunk,
+                locale,
+                self.debug_routing,
+                sentence_initial,
+            )?;
+            sentence_initial = frontend::ends_sentence(chunk);
             if phones.ids.is_empty() {
                 continue;
             }
@@ -156,4 +200,37 @@ fn installed_nb_map() -> Option<PathBuf> {
             Some(base.join("jack-voice/models"))
         })?;
     Some(cache.join("nb-uttale/east-written.tsv.gz"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{sync::mpsc, time::Duration};
+
+    #[test]
+    fn voice_ready_does_not_wait_for_the_default_lexicon() {
+        let ready = tempfile::tempdir().unwrap();
+        let model = ready.path().join("style.onnx");
+        let voice = ready.path().join("style.bin");
+        fs::write(
+            &model,
+            include_bytes!("../../../tests/fixtures/style-as-waveform.onnx"),
+        )
+        .unwrap();
+        fs::write(&voice, [0_u8; STYLE_WIDTH * size_of::<f32>()]).unwrap();
+        let (tx, rx) = mpsc::channel();
+        let pending = thread::spawn(move || {
+            let _ = rx.recv_timeout(Duration::from_secs(5));
+            NbUttale::default()
+        });
+        let mut engine = Engine {
+            nb_loading: Some(pending),
+            ..Engine::default()
+        };
+        engine.load(Locale::Nb, &model, &voice).unwrap();
+        let pending = engine.nb_loading.take().unwrap();
+        assert!(!pending.is_finished(), "voice load waited for the map");
+        tx.send(()).unwrap();
+        pending.join().unwrap();
+    }
 }

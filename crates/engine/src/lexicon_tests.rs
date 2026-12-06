@@ -19,14 +19,14 @@ fn nb_names() {
         let [word, source, expected]: [&str; 3] =
             line.split('\t').collect::<Vec<_>>().try_into().unwrap();
         words.push(word);
-        let route = route_word(&lexicon, word, Locale::Nb);
+        let route = route_word(&lexicon, word, Locale::Nb, false);
         assert_eq!(route.language, Locale::Nb, "{word}");
         assert_eq!(route.reason, source, "{word}");
         assert_eq!(route.phones.as_deref(), Some(expected), "{word}");
         for locale in [Locale::En, Locale::Nb, Locale::Pt] {
-            if route_word(&lexicon, word, locale).language == Locale::Nb {
+            if route_word(&lexicon, word, locale, false).language == Locale::Nb {
                 assert_eq!(
-                    phonemize(&espeak, &lexicon, word, locale, false)
+                    phonemize(&espeak, &lexicon, word, locale, false, false)
                         .unwrap()
                         .ids,
                     encode(expected, locale, |phone, substitute| {
@@ -41,12 +41,7 @@ fn nb_names() {
     for (reply, word, expected, reason) in [
         (Locale::En, "Finn", Locale::En, "common reply-locale word"),
         (Locale::En, "FINN", Locale::Nb, "Finn brand override"),
-        (
-            Locale::En,
-            "kommune",
-            Locale::En,
-            "reply-locale eSpeak fallback",
-        ),
+        (Locale::En, "kommune", Locale::Nb, "NB Uttale exact"),
         (Locale::En, "Kommune", Locale::Nb, "NB Uttale case-folded"),
         (Locale::En, "man", Locale::En, "common reply-locale word"),
         (Locale::En, "for", Locale::En, "common reply-locale word"),
@@ -92,7 +87,7 @@ fn nb_names() {
             "reply-locale eSpeak fallback",
         ),
     ] {
-        let route = route_word(&lexicon, word, reply);
+        let route = route_word(&lexicon, word, reply, false);
         assert_eq!(
             (route.language, route.reason),
             (expected, reason),
@@ -105,7 +100,12 @@ fn nb_names() {
         let repetitions = 3_000;
         for _ in 0..repetitions {
             for word in &words {
-                black_box(route_word(black_box(&lexicon), black_box(word), Locale::Nb));
+                black_box(route_word(
+                    black_box(&lexicon),
+                    black_box(word),
+                    Locale::Nb,
+                    false,
+                ));
             }
         }
         let nanos = start.elapsed().as_nanos() as f64 / (words.len() * repetitions) as f64;
@@ -148,12 +148,25 @@ fn nb_names_function_word_readings() {
         ("der", "ˈdæːr"),
         ("log", "ˈloːɡ"),
     ] {
-        let route = route_word(&lexicon, word, Locale::Nb);
+        let route = route_word(&lexicon, word, Locale::Nb, false);
         if route.phones.as_deref() != Some(expected) {
             mismatches.push((word, route.phones, expected));
         }
     }
     assert!(mismatches.is_empty(), "{mismatches:?}");
+}
+
+#[test]
+#[ignore = "requires the real NB Uttale map; run moon run :test-nb-lexicon"]
+fn nb_names_compounds_keep_later_stress_as_secondary() {
+    let path = PathBuf::from(env::var_os("JACK_VOICE_NB_LEXICON").unwrap());
+    let lexicon = NbUttale::load(&path).unwrap();
+    for (word, expected) in [
+        ("Fremtind", "ˈfrɛmˌtɪn"),
+        ("Brukskontoen", "ˈbrʉːksˌkɔntʊən"),
+    ] {
+        assert_eq!(lexicon.compound(word).unwrap().phones, expected, "{word}");
+    }
 }
 
 #[test]
@@ -180,7 +193,7 @@ fn nb_names_does_not_switch_english_and_portuguese_words_to_norwegian() {
     ] {
         let mut expected = String::new();
         spell(&espeak, word, Locale::En, &mut expected).unwrap();
-        if phonemize(&espeak, &lexicon, word, Locale::En, false)
+        if phonemize(&espeak, &lexicon, word, Locale::En, false, true)
             .unwrap()
             .ids
             != encode(&expected, Locale::En, |_, _| {})
@@ -189,7 +202,7 @@ fn nb_names_does_not_switch_english_and_portuguese_words_to_norwegian() {
         }
     }
     for word in ["Pull", "Deadline"] {
-        if route_word(&lexicon, word, Locale::Pt).language == Locale::Nb {
+        if route_word(&lexicon, word, Locale::Pt, false).language == Locale::Nb {
             mismatches.push(word);
         }
     }
@@ -202,7 +215,7 @@ fn nb_names_applies_the_norwegian_reading_to_lowercase_kommune() {
     let path = PathBuf::from(env::var_os("JACK_VOICE_NB_LEXICON").unwrap());
     let lexicon = NbUttale::load(&path).unwrap();
     for locale in [Locale::En, Locale::Pt] {
-        let route = route_word(&lexicon, "kommune", locale);
+        let route = route_word(&lexicon, "kommune", locale, false);
         assert_eq!(route.phones.as_deref(), Some("kʊˈmʉːnə"));
     }
 }

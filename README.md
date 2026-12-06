@@ -12,7 +12,7 @@ jack-voice is the GPL-3.0 Brainstorm speech engine. Jack starts it as a separate
 
 Use [proto 0.63.1](https://moonrepo.dev/docs/proto/install). Put `~/.proto/bin`, `~/.proto/shims`, and `~/.cargo/bin` on your PATH. The root `.prototools` pins Rust 1.100.0, Moon 2.6.4, CMake 3.31.8, and Ninja 1.12.1. Proto installs CMake from Kitware and Ninja from Ninja's upstream release through its [community tool registry](https://moonrepo.dev/docs/proto/plugins#community-plugins). Trust the checkout so proto will apply those community pins.
 
-The native tools come from Debian 13. Python 3 and curl prepare the language data at install and test time. The build uses GCC and G++ 14.2.0 (Debian `gcc-14` and `g++-14` at `14.2.0-19`), GNU binutils 2.44 (`2.44-3`), and glibc 2.41 from `libc6-dev`. Install the `build-essential`, `ca-certificates`, `curl`, `git`, and `xz-utils` packages as in [Validate Code](.github/workflows/validate.yml).
+The native tools come from Debian 13. The release data installer uses Bash, curl, jq and the GNU coreutils. Python 3 builds the release data and runs the converter tests. The build uses GCC and G++ 14.2.0 (Debian `gcc-14` and `g++-14` at `14.2.0-19`), GNU binutils 2.44 (`2.44-3`), and glibc 2.41 from `libc6-dev`. Install the `build-essential`, `ca-certificates`, `curl`, `git`, `jq`, `python3` and `xz-utils` packages as in [Validate Code](.github/workflows/validate.yml).
 
 ```sh
 proto trust .
@@ -40,20 +40,22 @@ Bare lowercase hostnames must end in a delegated top-level domain. A path, query
 
 ### Norwegian pronunciation and routing
 
-Prepare the separate Norwegian data asset alongside the voice models. The installer verifies the source ZIP, converts the Standard East Norwegian written CSV, and verifies the result against [models.json](models.json). It retains distinct IPA readings per spelling in a reproducible gzip of a UTF-8 TSV, sorted by Unicode case-folded key and then original spelling.
+Install the prebuilt map from the [NB Uttale data release](https://github.com/jack-for-work/jack-voice/releases/tag/data-nb-uttale-1.0) alongside the voice models. The installer uses the asset URL, byte count and SHA-256 in [models.json](models.json) to verify the download before replacing the cached map with a mode-0644 file.
 
 ```sh
-python3 scripts/prepare_language_data.py
+bash scripts/install-nb-lexicon.sh
 moon run :test-nb-lexicon
 ```
 
-The engine loads the map once at startup and builds 32-bit row offsets in memory. It uses `nb-uttale/east-written.tsv.gz` in `JACK_VOICE_MODEL_CACHE`, which defaults to `${XDG_CACHE_HOME:-$HOME/.cache}/jack-voice/models`. Set `JACK_VOICE_NB_LEXICON` to an explicit path for packaged data. An explicit path that is missing or invalid fails at startup. With an absent default map, the engine can still use hand overrides and eSpeak. During speech, eSpeak and the loaded assets operate offline.
+The installer supports authenticated downloads while the repository is private. Set `JACK_VOICE_GITHUB_TOKEN` to a token with read access to repository contents. Python and the source ZIP are build inputs for maintainers who regenerate the release, alongside the pins in [models.json](models.json). Run `python3 scripts/prepare_language_data.py` for the source conversion.
 
-For a Norwegian word the engine tries the hand overrides, then exact and case-folded NB Uttale matches, then known compounds, and finally eSpeak NG. A spelling with multiple readings uses the first IPA variant in sorted order. Compound parts have at least three letters and may be joined by `s` or `e`. The engine prefers the fewest parts and then the longest leftmost part, keeping stress in the first part. It folds phones as needed for the target graph, including `ʉ → u`, `ʏ → y`, `ɭ → l`, and syllabic `l̩ → əl` and `n̩ → ən`.
+The engine checks the compressed asset's SHA-256 when it opens the default map at `nb-uttale/east-written.tsv.gz` in `JACK_VOICE_MODEL_CACHE`, which defaults to `${XDG_CACHE_HOME:-$HOME/.cache}/jack-voice/models`. It computes 32-bit row offsets once in a background thread. Building the offsets from the verified map avoids a second file that would need to match the installed asset. The `ready` response is independent of indexing. The first speech request waits for the map if indexing is still in progress. A bad default map logs a warning and speech uses hand overrides and eSpeak. An explicit `JACK_VOICE_NB_LEXICON` path is checked for valid gzip and sorted rows at startup, and invalid or missing files fail startup. The loaded assets work offline during synthesis.
 
-English and Portuguese replies retain their common words. Other words can route to Norwegian if a lexicon match has an initial capital or contains æ, ø or å, or if the word splits into known Norwegian parts. In Bokmål, Norwegian dictionary and compound matches take priority over the English frequency list. Portuguese replies also use the English list for English words absent from the Portuguese list that have no Norwegian routing evidence. The top 20,000 source rows per locale form the common-word lists. Set `JACK_VOICE_LOG=debug` to include each word and the reason for its language and pronunciation on stderr.
+Norwegian lookup uses hand overrides, then exact or case-folded NB Uttale matches, then compounds, and then eSpeak NG. The released UTF-8 TSV groups case-folded keys, preserves spellings and alternate readings, and ranks function-word readings above other readings. It prefers more-attested variants within each group and resolves ties by CSV order. Abbreviation expansions are removed. Compounds use parts of at least three letters, may use linking `s` or `e`, and prefer fewer parts then the longest leftmost part. A later part's first primary stress becomes secondary stress. The engine also applies vocabulary-dependent substitutions such as `ʉ → u`, `ʏ → y`, `ɭ → l`, `l̩ → əl` and `n̩ → ən`.
 
-The downloaded lexicon regression runs under Validate Code. GitHub Actions caches the prepared map by its manifest and converter. Set `JACK_VOICE_BENCH=1` for lookup timings from the release test. Use `python3 scripts/prepare_language_data.py --frequency-lists` to regenerate the checked-in frequency lists from their pinned sources.
+English and Portuguese replies protect common words and ignore sentence-initial capitalization. An uncommon lowercase dictionary word can route to Norwegian at six or more letters. A compound supplies Norwegian routing evidence if it contains æ, ø or å, has a linking letter, or has a part missing from both common-word lists. In Bokmål the engine checks short English phrases before individual words and routes hyphenated parts independently, while retaining hand overrides such as `BankID-en`. Set `JACK_VOICE_LOG=debug` to log each word or phrase with its routing reason on stderr.
+
+Validate Code runs the downloaded lexicon regression and caches the verified release map. Set `JACK_VOICE_BENCH=1` for lookup timings. Run `python3 scripts/prepare_language_data.py --frequency-lists` to regenerate the checked-in word lists. Their source licences and attributions are in [NOTICE](NOTICE).
 
 ## Licences
 
@@ -69,7 +71,7 @@ The downloaded lexicon regression runs under Validate Code. GitHub Actions cache
 | Canora Norwegian FP32, Ingrid and tokenizer vocabulary | Apache-2.0. [Pinned licence](https://huggingface.co/empiriolabsai/canora-norwegian/blob/1beb26bfd5ed3669614e02c874ac1d5209225490/LICENSE) |
 | Canora Portuguese FP32, Beatriz and tokenizer vocabulary | Apache-2.0. [Pinned licence](https://huggingface.co/empiriolabsai/canora-portuguese/blob/31b9c7c904c196c84c530df7d3211e64dc8cd4b4/LICENSE) |
 | NB Uttale 1.0, Standard East Norwegian written | CC0-1.0, Språkbanken. The archive has no licence file. [Pinned catalogue text](crates/engine/data/nb-uttale-catalogue.txt), [catalogue and download](https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-79/) |
-| English common words | CC BY 3.0. Extracted words from the first 20,000 frequency-ranked entries in hackerb9's gwordlist, based on Google Books Ngram Viewer. The words were case-folded, deduplicated and sorted. [Source and terms](https://github.com/hackerb9/gwordlist/blob/5e9902468ab09802474884c3df00d77463e5cb24/README.md#what-can-this-data-be-used-for), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [Google Books Ngram Viewer](https://books.google.com/ngrams) |
-| Brazilian Portuguese common words | CC BY 4.0. Extracted words from the first 20,000 frequency-ranked entries in palavras-ptbr by Gerson Locci, with data from Leipzig Corpora Collection. The words were case-folded, deduplicated and sorted. [Source and credits](https://github.com/gelocci/palavras-ptbr/blob/2e47282acf77fce64da939a401e51698a32f4a22/CREDITOS.md), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| English common words | CC BY-SA 4.0. Shiberu English Word Frequency List 2026. [Attribution and source](NOTICE) |
+| Portuguese common words | CC BY 4.0. Leipzig Corpora Collection word-frequency API. [Attribution and source](NOTICE) |
 
 The phase 1 choices, pronunciation audit and sources are recorded in [shootout/RESULTS.md](https://github.com/jack-for-work/jack-voice/blob/spike/4973-shootout-v2/shootout/RESULTS.md). macOS, Windows, signing, notarization, release automation and integration into Jack are separate work.

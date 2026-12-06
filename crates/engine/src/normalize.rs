@@ -150,10 +150,10 @@ fn expand_abbreviations(text: &str, locale: Locale) -> std::borrow::Cow<'_, str>
         let next = right.trim_start_matches(|c: char| {
             c.is_whitespace() || matches!(c, '"' | '\'' | '“' | '”' | '‘' | '’' | ')' | ']')
         });
-        let title = ["sr", "sra", "dr", "v.sa"]
+        let inline = ["sr", "sra", "dr", "v.sa", "e.g", "f.eks", "bl.a"]
             .iter()
             .any(|title| stem.eq_ignore_ascii_case(title));
-        if !title && (next.is_empty() || next.starts_with(char::is_uppercase)) {
+        if !inline && (next.is_empty() || next.starts_with(char::is_uppercase)) {
             format!("{expansion}.")
         } else {
             expansion.to_owned()
