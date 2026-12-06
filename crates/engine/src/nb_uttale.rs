@@ -231,12 +231,18 @@ mod tests {
             .into(),
         )
         .unwrap();
-        assert_eq!(lexicon.compound("landshage").as_deref(), Some("ˈlɑnshɑːɡə"));
+        assert_eq!(
+            lexicon.compound("landshage").as_deref(),
+            Some("ˈlɑnsˌhɑːɡə")
+        );
         assert_eq!(
             lexicon.compound("barnehage").as_deref(),
-            Some("ˈbɑːɳəhɑːɡə")
+            Some("ˈbɑːɳəˌhɑːɡə")
         );
-        assert_eq!(lexicon.compound("skattsone").as_deref(), Some("ˈskɑtsuːnə"));
+        assert_eq!(
+            lexicon.compound("skattsone").as_deref(),
+            Some("ˈskɑtˌsuːnə")
+        );
         assert_eq!(lexicon.compound("barnes"), None);
     }
 
@@ -255,7 +261,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             lexicon.compound("ballspillbord").as_deref(),
-            Some("ˈbɑlˌspɪlbuːr")
+            Some("ˈbɑlˌspɪlˌbuːr")
         );
         assert!(NbUttale::from_text("b\tˈb\na\tˈɑ\n".into()).is_err());
         assert!(NbUttale::from_text("b\t\n".into()).is_err());

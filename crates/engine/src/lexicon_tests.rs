@@ -128,3 +128,81 @@ fn resident_kib() -> i64 {
         .unwrap();
     rss.split_whitespace().next().unwrap().parse().unwrap()
 }
+
+#[test]
+#[ignore = "requires the real NB Uttale map; run moon run :test-nb-lexicon"]
+fn nb_names_function_word_readings() {
+    let path = PathBuf::from(env::var_os("JACK_VOICE_NB_LEXICON").unwrap());
+    let lexicon = NbUttale::load(&path).unwrap();
+    let mut mismatches = Vec::new();
+    for (word, expected) in [
+        ("for", "ˈfɔr"),
+        ("meg", "ˈmæɪ"),
+        ("seg", "ˈsæɪ"),
+        ("deg", "ˈdæɪ"),
+        ("den", "ˈdɛn"),
+        ("det", "də"),
+        ("hos", "ˈhʊs"),
+        ("om", "ˈɔm"),
+        ("når", "ˈnɔr"),
+        ("der", "ˈdæːr"),
+        ("log", "ˈloːɡ"),
+    ] {
+        let route = route_word(&lexicon, word, Locale::Nb);
+        if route.phones.as_deref() != Some(expected) {
+            mismatches.push((word, route.phones, expected));
+        }
+    }
+    assert!(mismatches.is_empty(), "{mismatches:?}");
+}
+
+#[test]
+#[ignore = "requires the real NB Uttale map; run moon run :test-nb-lexicon"]
+fn nb_names_does_not_switch_english_and_portuguese_words_to_norwegian() {
+    let path = PathBuf::from(env::var_os("JACK_VOICE_NB_LEXICON").unwrap());
+    let lexicon = NbUttale::load(&path).unwrap();
+    let espeak = Espeak::new().unwrap();
+    let mut mismatches = Vec::new();
+    for word in [
+        "codebase",
+        "timestamps",
+        "webhook",
+        "frontend",
+        "backend",
+        "dataset",
+        "dashboards",
+        "changelog",
+        "Microsoft",
+        "Grafana",
+        "Sauna",
+        "Slalom",
+        "Troll",
+    ] {
+        let mut expected = String::new();
+        spell(&espeak, word, Locale::En, &mut expected).unwrap();
+        if phonemize(&espeak, &lexicon, word, Locale::En, false)
+            .unwrap()
+            .ids
+            != encode(&expected, Locale::En, |_, _| {})
+        {
+            mismatches.push(word);
+        }
+    }
+    for word in ["Pull", "Deadline"] {
+        if route_word(&lexicon, word, Locale::Pt).language == Locale::Nb {
+            mismatches.push(word);
+        }
+    }
+    assert!(mismatches.is_empty(), "{mismatches:?}");
+}
+
+#[test]
+#[ignore = "requires the real NB Uttale map; run moon run :test-nb-lexicon"]
+fn nb_names_applies_the_norwegian_reading_to_lowercase_kommune() {
+    let path = PathBuf::from(env::var_os("JACK_VOICE_NB_LEXICON").unwrap());
+    let lexicon = NbUttale::load(&path).unwrap();
+    for locale in [Locale::En, Locale::Pt] {
+        let route = route_word(&lexicon, "kommune", locale);
+        assert_eq!(route.phones.as_deref(), Some("kʊˈmʉːnə"));
+    }
+}

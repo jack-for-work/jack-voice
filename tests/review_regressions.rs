@@ -90,3 +90,25 @@ fn explicit_missing_or_invalid_nb_map_fails_at_startup() {
         assert!(String::from_utf8_lossy(&output.stderr).contains("NB Uttale map"));
     }
 }
+
+#[test]
+fn corrupt_default_nb_map_warns_and_preserves_startup() {
+    let temporary = tempfile::tempdir().unwrap();
+    let dir = temporary.path().join("nb-uttale");
+    fs::create_dir(&dir).unwrap();
+    for invalid in [&b"bad map"[..], &b"\x1f\x8b\x08\x00"[..]] {
+        fs::write(dir.join("east-written.tsv.gz"), invalid).unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_jack-voice"))
+            .env_remove("JACK_VOICE_NB_LEXICON")
+            .env("JACK_VOICE_MODEL_CACHE", temporary.path())
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(output.status.success(), "{stderr}");
+        assert!(
+            stderr.contains("warning") && stderr.contains("NB Uttale"),
+            "{stderr}"
+        );
+    }
+}

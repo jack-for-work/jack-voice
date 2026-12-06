@@ -967,3 +967,59 @@ mod part_two_tests {
 #[cfg(test)]
 #[path = "lexicon_tests.rs"]
 mod lexicon_tests;
+
+#[cfg(test)]
+mod round_one_language_tests {
+    use super::*;
+
+    #[test]
+    fn handles_english_phrases_as_a_span_in_bokmal() {
+        let espeak = Espeak::new().unwrap();
+        let lexicon = NbUttale::from_text(
+            concat!(
+                "code\tˈkɔdə\n",
+                "merge\tˈmɛrɡə\n",
+                "pull\tˈpʉl\n",
+                "review\trɪvˈjʉː\n",
+                "stand\tˈstɑn\n"
+            )
+            .into(),
+        )
+        .unwrap();
+        for phrase in ["pull request", "Merge request", "stand-up", "code review"] {
+            let mut ipa = String::new();
+            spell(&espeak, phrase, Locale::En, &mut ipa).unwrap();
+            assert_eq!(
+                phonemize(&espeak, &lexicon, phrase, Locale::Nb, false)
+                    .unwrap()
+                    .ids,
+                encode(&ipa, Locale::Nb, |_, _| {}),
+                "{phrase}"
+            );
+        }
+    }
+
+    #[test]
+    fn routes_each_part_of_a_hyphenated_word() {
+        let espeak = Espeak::new().unwrap();
+        let lexicon = NbUttale::from_text("møtet\tˈmøːtə\nteam\tˈtiːm\n".into()).unwrap();
+        let actual = phonemize(&espeak, &lexicon, "Team-møtet", Locale::Nb, false).unwrap();
+        assert_eq!(actual.ids, encode("ˈtiːmˈmøːtə", Locale::Nb, |_, _| {}));
+    }
+
+    #[test]
+    fn does_not_end_a_sentence_after_introductory_abbreviations() {
+        for (locale, input, output) in [
+            (Locale::En, "Try e.g. London", "Try for example London"),
+            (
+                Locale::Nb,
+                "Ring f.eks. Gjensidige",
+                "Ring for eksempel Gjensidige",
+            ),
+            (Locale::Nb, "Les bl.a. Oslo", "Les blant annet Oslo"),
+            (Locale::Nb, "Les bl.a.", "Les blant annet"),
+        ] {
+            assert_eq!(speech_ready(input, locale), output);
+        }
+    }
+}

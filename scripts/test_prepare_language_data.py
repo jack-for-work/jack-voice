@@ -47,3 +47,34 @@ class PrepareLanguageDataTest(unittest.TestCase):
         })
         for path, sha256 in pinned.items():
             self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), sha256, path)
+
+    def test_prefers_function_readings_then_frequency_and_drops_expansions(self):
+        archive = io.BytesIO()
+        with ZipFile(archive, "w") as zipped:
+            zipped.writestr(
+                "written.csv",
+                "wordform,pos,nofabet_transcription,ipa_transcription\n"
+                "for,NN,F OO1 R,'fuːr\n"
+                "for,VB,F OO1 R,'fuːr\n"
+                "for,KN,F OAH1 R,'fɔr\n"
+                "bord,NN,B OO1 R,'buːr\n"
+                "bord,NN,B OA1 R,'boːr\n"
+                "bord,VB,B OO1 R,'buːr\n"
+                "log,NN,L OAH0 G AH0 R IH2 T M AX0,lɔ.gɑ.\"rɪt.mə\n"
+                "log,VB,L OA1 G,'loːg\n"
+                "logaritme,NN,L OAH0 G AH0 R IH2 T M AX0,lɔ.gɑ.\"rɪt.mə\n",
+            )
+        self.assertEqual(
+            b"".join(packed_entries(archive, "written.csv")).decode().splitlines(),
+            ["bord\tˈbuːr|ˈboːr", "for\tˈfɔr|ˈfuːr", "log\tˈloːɡ", "logaritme\tlɔɡɑˈrɪtmə"],
+        )
+
+    def test_frequency_licences_and_release_asset_are_pinned(self):
+        allowed = {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0"}
+        for pin in PINS["frequency_lists"].values():
+            self.assertIn(pin["license"], allowed)
+        packed = PINS["nb_uttale"]["release"]
+        self.assertRegex(packed["url"], r"/releases/download/[^/]+/east-written\.tsv\.gz$")
+        self.assertRegex(packed["sha256"], r"^[a-f0-9]{64}$")
+        self.assertGreater(packed["bytes"], 0)
+        self.assertTrue((ROOT / "NOTICE").is_file())
