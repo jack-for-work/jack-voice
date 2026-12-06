@@ -93,6 +93,15 @@ jobs:
           moon run :smoke
           $archive = python scripts/platform-build.py archive-path
           Add-Content $env:GITHUB_OUTPUT "path=$archive"
+      - name: Smoke-test Windows with a non-ASCII temp path
+        if: runner.os == 'Windows'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $temp = Join-Path $env:RUNNER_TEMP "Bjørn-ø"
+          New-Item -ItemType Directory -Force -Path $temp | Out-Null
+          $env:TEMP = $temp
+          $env:TMP = $temp
+          python scripts/platform-build.py smoke
       - name: Upload the platform archive
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
