@@ -45,12 +45,7 @@ fn nb_names() {
     }
 
     for (reply, word, expected, reason) in [
-        (
-            Locale::En,
-            "Finn",
-            Locale::En,
-            "common reply-locale word",
-        ),
+        (Locale::En, "Finn", Locale::En, "common reply-locale word"),
         (Locale::En, "FINN", Locale::Nb, "Finn brand override"),
         (Locale::En, "kommune", Locale::Nb, "NB Uttale exact"),
         (Locale::En, "Kommune", Locale::Nb, "NB Uttale case-folded"),
@@ -268,4 +263,28 @@ fn nb_names_routes_the_entire_fixture_and_norwegian_names_in_foreign_replies() {
         }
     }
     assert!(mismatches.is_empty(), "{mismatches:?}");
+}
+
+#[test]
+#[ignore = "requires the real NB Uttale map; run moon run :test-nb-lexicon"]
+fn nb_names_protects_english_prose_with_norwegian_names() {
+    let path = PathBuf::from(env::var_os("JACK_VOICE_NB_LEXICON").unwrap());
+    let lexicon = NbUttale::load(&path).unwrap();
+    let text = concat!(
+        "Today Jack is running the AI review, and later Henrik opened PR 12 in Windows ",
+        "before November. The team called it Done and asked Lars to test HTML with Claude ",
+        "and Microsoft. The next day Ingrid heard Ask, Try, Pick, and Back during the demo. ",
+        "Then Kari, Bergen, Oslo, Kiwi, and Finn appeared on the slide."
+    );
+    let norwegian: Vec<_> = routed_spans(&lexicon, text, Locale::En, true)
+        .into_iter()
+        .filter(|(_, route)| route.language == Locale::Nb)
+        .map(|(span, _)| &text[span])
+        .collect();
+    assert_eq!(
+        norwegian,
+        [
+            "Henrik", "Lars", "Ingrid", "Kari", "Bergen", "Oslo", "Kiwi", "Finn"
+        ]
+    );
 }
