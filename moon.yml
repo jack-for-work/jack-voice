@@ -80,6 +80,7 @@ tasks:
       - scripts/check-linux-archive.sh
       - LICENSE
       - NOTICE
+      - tests/data/nb-names.tsv
       - models.json
       - $RUSTFLAGS
       - $CARGO_ENCODED_RUSTFLAGS

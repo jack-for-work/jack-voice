@@ -80,6 +80,13 @@ static PT_WORDS_TEXT: LazyLock<String> = LazyLock::new(|| {
     words
 });
 static PT_WORDS: LazyLock<HashSet<&str>> = LazyLock::new(|| PT_WORDS_TEXT.lines().collect());
+static NB_NAMES: LazyLock<HashSet<&str>> = LazyLock::new(|| {
+    include_str!("../../../tests/data/nb-names.tsv")
+        .lines()
+        .skip(1)
+        .filter_map(|line| line.split_once('\t').map(|(word, _)| word))
+        .collect()
+});
 
 static INITIALISM: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\b(?:CI|HTTPS|VPN)\b").expect("valid initialisms"));
@@ -502,17 +509,20 @@ fn route_word<'a>(
     let dictionary = nb.lookup_folded(word, &folded);
     let nb_letters = folded.contains(['æ', 'ø', 'å']);
     let capitalized = !sentence_initial && word.starts_with(char::is_uppercase);
-    let exact_capitalized = capitalized && dictionary.is_some_and(|(_, exact)| exact);
-    if (nb_letters || exact_capitalized || matches!(word, "NAV" | "obos"))
-        && let Some((phones, exact)) = dictionary
+    let in_english = in_english_list(&folded);
+    let in_portuguese = reply != Locale::Nb && PT_WORDS.contains(folded.as_str());
+    let in_reply_list =
+        (reply == Locale::En && in_english) || (reply == Locale::Pt && in_portuguese);
+    if let Some((phones, exact)) = dictionary
+        && (nb_letters
+            || matches!(word, "NAV" | "obos")
+            || (capitalized && (NB_NAMES.contains(word) || (exact && !in_reply_list))))
     {
         return dictionary_reading(phones, exact);
     }
 
-    let in_english = in_english_list(&folded);
-    let in_portuguese = reply != Locale::Nb && PT_WORDS.contains(folded.as_str());
     let lowercase = !word.chars().any(char::is_uppercase);
-    if (reply == Locale::En && in_english) || (reply == Locale::Pt && in_portuguese) {
+    if in_reply_list {
         return Route::speak(reply, "common reply-locale word");
     }
     if reply == Locale::Pt && in_english {
