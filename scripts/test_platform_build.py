@@ -13,6 +13,7 @@ import stat
 import subprocess
 import tarfile
 import tempfile
+from textwrap import dedent
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -205,6 +206,42 @@ class ReleaseWorkflows(unittest.TestCase):
         safe_workspace = 'git config --global --add safe.directory "$GITHUB_WORKSPACE"'
         self.assertIn(safe_workspace, validate)
         self.assertIn(safe_workspace, platform)
+
+
+    @unittest.skipUnless(os.name == "posix" and shutil.which("bash"), "requires a POSIX fixture shell")
+    def test_windows_build_uses_msvc_linker_ahead_of_git_bash(self):
+        workflow = (ROOT / ".github/workflows/build-platforms.yml").read_text()
+        build_step = workflow.split("      - name: Build, test and verify the archive\n", 1)[1]
+        script = dedent(build_step.split("        run: |\n", 1)[1].split("      - name:", 1)[0])
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            tools = root / "usr/bin"
+            tools.mkdir(parents=True)
+            vc = root / "Visual Studio"
+            msvc = vc / "bin/Hostx64/x64"
+            msvc.mkdir(parents=True)
+            for command, contents in {
+                tools / "git": "exit 0",
+                tools / "moon": "link.exe",
+                tools / "python": "echo fixture.zip",
+                tools / "cygpath": 'printf "%s\\n" "$2"',
+                tools / "link.exe": 'echo "Git Bash linker selected" >&2; exit 1',
+                msvc / "link.exe": "exit 0",
+            }.items():
+                command.write_text(f"#!/bin/sh\n{contents}\n", encoding="utf-8")
+                command.chmod(0o755)
+            env = {
+                **os.environ,
+                "PATH": os.pathsep.join((str(tools), str(msvc), os.environ["PATH"])),
+                "RUNNER_OS": "Windows",
+                "VCToolsInstallDir": str(vc),
+                "GITHUB_OUTPUT": str(root / "output"),
+            }
+            run = subprocess.run(["bash", "-eo", "pipefail", "-c", script], env=env,
+                                 capture_output=True, text=True, check=False)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual((root / "output").read_text(), "path=fixture.zip\n")
+
 
     def test_pinned_source_download_rejects_tampering(self):
         fetch = load_script("fetch-release-sources")
