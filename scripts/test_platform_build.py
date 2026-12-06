@@ -14,12 +14,14 @@ import subprocess
 import tarfile
 import tempfile
 from textwrap import dedent
+import tomllib
 import unittest
 from unittest.mock import patch
 import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+RUST_STD_COPYRIGHT = "RUST_STD_COPYRIGHT.html"
 
 
 def load_script(name):
@@ -51,6 +53,9 @@ class PlatformArchives(unittest.TestCase):
             notice = ROOT / "THIRD_PARTY_NOTICES"
             # The fixture can be generated at the pre-fix commit too.
             members[notice.name] = notice.read_bytes() if notice.exists() else b"third-party notices"
+        rust_copyright = ROOT / RUST_STD_COPYRIGHT
+        if rust_copyright.exists():
+            members[RUST_STD_COPYRIGHT] = rust_copyright.read_bytes()
         if tampered:
             members[tampered] = b"changed"
         if extra:
@@ -78,12 +83,25 @@ class PlatformArchives(unittest.TestCase):
                 archive, binary, _ = self.archive(extension)
                 build.extract_checked_binary(archive, binary)
                 self.assertEqual(binary.read_bytes(), b"executable fixture")
-                for file in ("NOTICE", "THIRD_PARTY_NOTICES"):
+                for file in ("NOTICE", "THIRD_PARTY_NOTICES", RUST_STD_COPYRIGHT):
                     archive, binary, _ = self.archive(extension, tampered=file)
                     self.assert_error(
                         f"archived {file} differs from the checkout",
                         build.extract_checked_binary, archive, binary,
                     )
+
+    def test_build_archives_include_rust_std_copyright(self):
+        for extension in (".tar.gz", ".zip"):
+            with self.subTest(extension=extension):
+                archive, binary, _ = self.archive(extension)
+                binary.write_bytes(b"executable fixture")
+                build.create_archive(archive, binary)
+                if extension == ".zip":
+                    with zipfile.ZipFile(archive) as contents:
+                        self.assertIn(RUST_STD_COPYRIGHT, contents.namelist())
+                else:
+                    with tarfile.open(archive, "r:gz") as contents:
+                        self.assertIn(RUST_STD_COPYRIGHT, contents.getnames())
 
     def test_rejects_missing_third_party_notices(self):
         for extension, kind in ((".tar.gz", "tar"), (".zip", "zip")):
@@ -112,6 +130,20 @@ class PlatformArchives(unittest.TestCase):
             self.assert_error("Linux binary has an ELF interpreter", build.check_dependencies,
                               binary, "x86_64-unknown-linux-gnu")
             run.assert_called_once_with("readelf", "-lW", binary)
+
+    def test_rejects_elf_needed_dependency(self):
+        binary = self.directory / "jack-voice"
+        reports = {"-lW": "", "-dW": "0x0000000000000001 (NEEDED) Shared library: [libc.so.6]"}
+        with patch.object(build, "command", side_effect=lambda _tool, flag, _binary: reports[flag]):
+            self.assert_error("Linux binary has a shared library dependency", build.check_dependencies,
+                              binary, "x86_64-unknown-linux-gnu")
+
+    def test_rejects_non_adhoc_macos_signature(self):
+        binary = self.directory / "jack-voice"
+        reports = {"--verify": "", "-dv": "Signature size=8920\nAuthority=Developer ID Application\n"}
+        with patch.object(build, "command", side_effect=lambda _tool, flag, *_args: reports.get(flag, "")):
+            self.assert_error("macOS binary does not have an ad-hoc signature", build.check_dependencies,
+                              binary, "aarch64-apple-darwin")
 
     def test_rejects_unexpected_macos_dependencies(self):
         for dependency in (
@@ -158,6 +190,18 @@ class PlatformArchives(unittest.TestCase):
         with patch.object(build, "command", return_value=' /FAILIFMISMATCH:"RuntimeLibrary=MT_StaticRelease"'):
             build.check_windows_crt(library)
 
+    def test_rejects_dynamic_and_debug_default_libraries(self):
+        for name in ("MSVCRT", "MSVCRTD", "LIBCMTD", "MSVCPRT", "MSVCPRTD", "LIBCPMTD"):
+            report = f' /FAILIFMISMATCH:"RuntimeLibrary=MT_StaticRelease" /DEFAULTLIB:"{name}.lib"'
+            with self.subTest(name=name), patch.object(build, "command", return_value=report):
+                self.assert_error("The ONNX Runtime archive includes dynamic or debug CRT object files",
+                                  build.check_windows_crt, self.directory / "onnxruntime.lib")
+
+    def test_rejects_libraries_without_runtime_library_directives(self):
+        with patch.object(build, "command", return_value=' /DEFAULTLIB:"LIBCMT"'):
+            self.assert_error("The ONNX Runtime archive has no static release CRT directives",
+                              build.check_windows_crt, self.directory / "onnxruntime.lib")
+
     def test_remaps_rust_source_paths_for_dependencies(self):
         with patch.dict(os.environ, {"CARGO_HOME": str(self.directory)}), patch.object(
             build.subprocess, "run",
@@ -186,12 +230,13 @@ class ReleaseWorkflows(unittest.TestCase):
     def test_bundle_checks_notices_and_source_assets(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
         self.assertIn('git show "$GITHUB_SHA:THIRD_PARTY_NOTICES" > release/THIRD_PARTY_NOTICES', workflow)
+        self.assertIn(f'git show "$GITHUB_SHA:{RUST_STD_COPYRIGHT}" > release/{RUST_STD_COPYRIGHT}', workflow)
         self.assertIn("python3 scripts/fetch-release-sources.py release", workflow)
         self.assertIn("sha256sum --check SHA256SUMS", workflow)
         sums = re.search(r"(?m)^\s+sha256sum (.+) \| tee SHA256SUMS$", workflow)
         self.assertIsNotNone(sums)
         for asset in ("jack-voice-*", "espeak-ng-*-source.tar.gz", "onnxruntime-*-source.tar.gz",
-                      "NOTICE", "THIRD_PARTY_NOTICES"):
+                      "NOTICE", "THIRD_PARTY_NOTICES", RUST_STD_COPYRIGHT):
             self.assertIn(asset, sums[1].split())
 
     def test_linux_build_matches_validate_toolchain(self):
@@ -203,6 +248,7 @@ class ReleaseWorkflows(unittest.TestCase):
         packages = re.search(r"(apt-get install -y --no-install-recommends .*\\\n\s+.*)", validate)[1]
         self.assertIn(packages.splitlines()[0], platform)
         self.assertIn(packages.splitlines()[1].strip(), platform)
+        self.assertRegex(packages, r"\blibc6-dev=\S+")
         safe_workspace = 'git config --global --add safe.directory "$GITHUB_WORKSPACE"'
         self.assertIn(safe_workspace, validate)
         self.assertIn(safe_workspace, platform)
@@ -270,6 +316,89 @@ class ReleaseWorkflows(unittest.TestCase):
             self.assertIn(url.rsplit("/", 1)[-1], source)
             self.assertIn(digest, source)
 
+    def test_notices_include_verbatim_onnxruntime_licences(self):
+        notices = (ROOT / "THIRD_PARTY_NOTICES").read_bytes()
+        # SHA-256 and length of each unmodified file at the pinned ORT source commit.
+        for name, size, digest in (
+            ("LICENSE", 1073, "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"),
+            ("ThirdPartyNotices.txt", 325054, "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2"),
+        ):
+            with self.subTest(name=name):
+                marker = f"--- ONNX Runtime {name} ---\n\n".encode()
+                start = notices.index(marker) + len(marker)
+                self.assertEqual(hashlib.sha256(notices[start:start + size]).hexdigest(), digest)
+
+    def test_notices_include_rust_and_linux_runtime_licences(self):
+        notices = (ROOT / "THIRD_PARTY_NOTICES").read_text()
+        for section in (
+            "Rust crate licences",
+            "Rust standard library COPYRIGHT",
+            "GNU C Library",
+            "GNU LESSER GENERAL PUBLIC LICENSE",
+            "GCC RUNTIME LIBRARY EXCEPTION",
+        ):
+            with self.subTest(section=section):
+                self.assertTrue(section in notices, f"missing section: {section}")
+
+    def test_notices_include_verbatim_rust_and_linux_runtime_licences(self):
+        notices = (ROOT / "THIRD_PARTY_NOTICES").read_bytes()
+        # Files from Rust 1.100.0, glibc 2.41, and GCC 14.2.0.
+        for heading, size, digest in (
+            ("Source: https://github.com/rust-lang/rust/tree/1.100.0", 1571,
+             "172020dbfd5b53a226dfde77616190a48dcff519b0bc0e6deb91a8450782c4af"),
+            ("--- Rust LICENSE-MIT ---", 1068,
+             "b71bd43a069ca0641a9ecfe585ca7b3c53b5cc1608f8b68321168698e28b5ea1"),
+            ("--- Rust LICENSE-APACHE ---", 9723,
+             "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"),
+            ("--- Rust addr2line 0.27.1 LICENSE-MIT ---", 1069,
+             "e99d88d232bf57d70f0fb87f6b496d44b6653f99f8a63d250a54c61ea4bcde40"),
+            ("--- Rust compiler_builtins 0.1.160 LICENSE.txt ---", 15078,
+             "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b"),
+            ("--- Rust compiler_builtins 0.1.160 libm/LICENSE.txt ---", 14088,
+             "3823dda7cf046602f4b4e77ec8e227863dc4736037cc85bb33d9f19febe16bb7"),
+            ("--- GNU C Library LICENSES ---", 19665,
+             "b22a69aa3f80a5201818c66cb0df0f25f9fa13cf5861b0093a058dbd12d50dce"),
+            ("--- GNU C Library COPYING.LIB ---", 26530,
+             "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"),
+            ("--- GCC COPYING.RUNTIME ---", 3324,
+             "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"),
+        ):
+            with self.subTest(heading=heading):
+                marker = f"{heading}\n\n".encode()
+                offset = notices.find(marker)
+                self.assertGreaterEqual(offset, 0, f"missing {heading}")
+                start = offset + len(marker)
+                self.assertEqual(hashlib.sha256(notices[start:start + size]).hexdigest(), digest)
+
+    def test_rust_std_copyright_matches_the_pinned_toolchain(self):
+        with (ROOT / "rust-toolchain.toml").open("rb") as config_file:
+            version = tomllib.load(config_file)["toolchain"]["channel"]
+        digests = {
+            "1.100.0": "626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799",
+        }
+        self.assertIn(version, digests, f"Refresh {RUST_STD_COPYRIGHT} for Rust {version} and pin its SHA-256")
+        copyright_file = ROOT / RUST_STD_COPYRIGHT
+        self.assertTrue(copyright_file.is_file(), f"missing {RUST_STD_COPYRIGHT}")
+        self.assertEqual(hashlib.sha256(copyright_file.read_bytes()).hexdigest(), digests[version])
+
+    def test_rust_std_copyright_requires_refresh_after_a_toolchain_bump(self):
+        with tempfile.TemporaryDirectory() as temp:
+            checkout = Path(temp)
+            shutil.copyfile(ROOT / RUST_STD_COPYRIGHT, checkout / RUST_STD_COPYRIGHT)
+            (checkout / "rust-toolchain.toml").write_text(
+                '[toolchain]\nchannel = "999.0.0"\n', encoding="utf-8",
+            )
+            with patch(f"{__name__}.ROOT", checkout), self.assertRaisesRegex(
+                AssertionError, r"Refresh RUST_STD_COPYRIGHT\.html for Rust 999\.0\.0",
+            ):
+                self.test_rust_std_copyright_matches_the_pinned_toolchain()
+
+    def test_crate_notices_exclude_build_and_dev_only_dependencies(self):
+        with (ROOT / "about.toml").open("rb") as config_file:
+            config = tomllib.load(config_file)
+        self.assertIs(config.get("ignore-build-dependencies"), True)
+        self.assertIs(config.get("ignore-dev-dependencies"), True)
+
 
 class BuildInputs(unittest.TestCase):
     @unittest.skipUnless(shutil.which("moon"), "requires the pinned Moon toolchain")
@@ -289,6 +418,7 @@ class BuildInputs(unittest.TestCase):
                 self.assertEqual(generated_globs, set(), "Moon input globs must exclude generated output")
                 if task in {"build", "lint", "test", "test-models"}:
                     self.assertEqual(ort_inputs - files, set(), "Missing Windows ORT source inputs")
+                    self.assertIn("crates/engine/data/nb-names.tsv", files)
 
 
 class ModelAssets(unittest.TestCase):

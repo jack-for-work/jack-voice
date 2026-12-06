@@ -34,11 +34,13 @@ jobs:
           git archive --format=tar --prefix=jack-voice/ "$GITHUB_SHA" | gzip -n > release/jack-voice-source.tar.gz
           git show "$GITHUB_SHA:NOTICE" > release/NOTICE
           git show "$GITHUB_SHA:THIRD_PARTY_NOTICES" > release/THIRD_PARTY_NOTICES
+          git show "$GITHUB_SHA:RUST_STD_COPYRIGHT.html" > release/RUST_STD_COPYRIGHT.html
           cmp NOTICE release/NOTICE
           cmp THIRD_PARTY_NOTICES release/THIRD_PARTY_NOTICES
+          cmp RUST_STD_COPYRIGHT.html release/RUST_STD_COPYRIGHT.html
           python3 scripts/fetch-release-sources.py release
           cd release
-          sha256sum jack-voice-* espeak-ng-*-source.tar.gz onnxruntime-*-source.tar.gz NOTICE THIRD_PARTY_NOTICES | tee SHA256SUMS
+          sha256sum jack-voice-* espeak-ng-*-source.tar.gz onnxruntime-*-source.tar.gz NOTICE THIRD_PARTY_NOTICES RUST_STD_COPYRIGHT.html | tee SHA256SUMS
           sha256sum --check SHA256SUMS
       - name: Upload the complete release bundle
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

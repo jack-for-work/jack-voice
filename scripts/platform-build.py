@@ -25,7 +25,7 @@ TARGETS = {
     ("Darwin", "arm64"): ("aarch64-apple-darwin", "macos-arm64"),
     ("Windows", "amd64"): ("x86_64-pc-windows-msvc", "windows-x64"),
 }
-ARCHIVE_NOTICES = ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES")
+ARCHIVE_NOTICES = ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES", "RUST_STD_COPYRIGHT.html")
 MACOS_MINIMUM = "13.4"  # Deployment target of the pinned Pyke archive.
 # macOS ships these exact dylibs. Pyke's CoreML-enabled archive uses the
 # Objective-C runtime, and the system libc++ is allowed when otool reports it.

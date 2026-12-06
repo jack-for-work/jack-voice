@@ -626,25 +626,31 @@ fn read_range(
                 "season" | "seasons" | "sesong" | "sesongen" | "temporada"
             )
         };
-        if original.contains('-')
-            && !season(before)
-            && !season(after)
-            && let 1..=12 = short_year
-        {
-            let month = &MONTHS[short_year as usize - 1];
-            let year = read_year(start, locale);
-            return match locale {
-                Locale::En => format!("{} {year}", month[0]),
-                Locale::Nb => format!("{} {year}", month[1]),
-                Locale::Pt => format!("{} de {year}", month[2]),
-            };
-        }
+        let range_context = matches!(before, "year" | "years" | "ano" | "anos" | "år")
+            || season(before)
+            || season(after);
         let mut end_year = year / 100 * 100 + short_year;
         if end_year < year {
             end_year += 100;
         }
+        let plausible_range = end_year - year <= 20;
+        let iso_month = original.contains('-') && !range_context;
+        let spoken_year = read_year(start, locale);
+        if (iso_month || !plausible_range)
+            && let 1..=12 = short_year
+        {
+            let month = &MONTHS[short_year as usize - 1];
+            return match locale {
+                Locale::En => format!("{} {spoken_year}", month[0]),
+                Locale::Nb => format!("{} {spoken_year}", month[1]),
+                Locale::Pt => format!("{} de {spoken_year}", month[2]),
+            };
+        }
+        if !plausible_range {
+            return format!("{spoken_year} {}", cardinal(end, locale));
+        }
         return join_range(
-            &read_year(start, locale),
+            &spoken_year,
             &read_year(&end_year.to_string(), locale),
             locale,
         );
@@ -1281,6 +1287,99 @@ mod part_two_tests {
         check(Locale::En, "3000-11", "three thousand to eleven");
         check(Locale::En, "0000-01", "zero to one");
         check(Locale::En, "2010-11", "November twenty ten");
+        for (locale, input, expected) in [
+            (
+                Locale::En,
+                "Years 1999-12",
+                "Years nineteen ninety-nine to twenty twelve",
+            ),
+            (
+                Locale::En,
+                "Season 1999-12",
+                "Season nineteen ninety-nine to twenty twelve",
+            ),
+            (
+                Locale::En,
+                "1999-13",
+                "nineteen ninety-nine to twenty thirteen",
+            ),
+        ] {
+            check(locale, input, expected);
+        }
+    }
+
+    #[test]
+    fn reads_implausible_year_ranges_as_months() {
+        for (locale, input, expected) in [
+            (Locale::En, "Years 2020-12", "Years December twenty twenty"),
+            (Locale::En, "Years 2026-05", "Years May twenty twenty-six"),
+            (
+                Locale::En,
+                "The 2020-12 season",
+                "The December twenty twenty season",
+            ),
+            (Locale::Nb, "År 2020-12", "År desember to tusen og tjue"),
+            (
+                Locale::Nb,
+                "Sesong 2020-12",
+                "Sesong desember to tusen og tjue",
+            ),
+            (
+                Locale::Pt,
+                "Anos 2020-12",
+                "Anos dezembro de dois mil e vinte",
+            ),
+            (
+                Locale::Pt,
+                "Temporada 2020-12",
+                "Temporada dezembro de dois mil e vinte",
+            ),
+        ] {
+            check(locale, input, expected);
+        }
+    }
+
+    #[test]
+    fn limits_abbreviated_year_ranges_to_twenty_years() {
+        check(
+            Locale::En,
+            "Years 2020-40",
+            "Years twenty twenty to twenty forty",
+        );
+        check(Locale::En, "Years 2020-41", "Years twenty twenty forty-one");
+        check(
+            Locale::En,
+            "Years 2026-13",
+            "Years twenty twenty-six thirteen",
+        );
+    }
+
+    #[test]
+    fn reads_abbreviated_seasons_across_a_century_boundary() {
+        for (locale, input, expected) in [
+            (
+                Locale::En,
+                "The 1999-00 season",
+                "The nineteen ninety-nine to two thousand season",
+            ),
+            (
+                Locale::En,
+                "The 1998-02 season",
+                "The nineteen ninety-eight to two thousand two season",
+            ),
+            (
+                Locale::Nb,
+                "Sesongen 1999-00",
+                "Sesongen en tusen ni hundre og nitti-ni til to tusen",
+            ),
+            (
+                Locale::Pt,
+                "A temporada 1999-00",
+                "A temporada mil novecentos e noventa e nove a dois mil",
+            ),
+        ] {
+            check(locale, input, expected);
+        }
     }
 
     #[test]
@@ -1325,6 +1424,7 @@ mod part_two_tests {
             "06.40 e 1,205",
             "seis ponto quatro zero e um vírgula dois zero cinco",
         );
+        check(Locale::Nb, "6,40", "seks komma fire null");
     }
 }
 

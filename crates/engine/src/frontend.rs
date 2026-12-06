@@ -94,7 +94,7 @@ static PT_WORDS_TEXT: LazyLock<String> = LazyLock::new(|| {
 });
 static PT_WORDS: LazyLock<HashSet<&str>> = LazyLock::new(|| PT_WORDS_TEXT.lines().collect());
 static NB_NAMES: LazyLock<HashSet<&str>> = LazyLock::new(|| {
-    include_str!("../../../tests/data/nb-names.tsv")
+    include_str!("../data/nb-names.tsv")
         .lines()
         .skip(1)
         .filter_map(|line| line.split_once('\t').map(|(word, _)| word))
@@ -565,19 +565,29 @@ fn route_word<'a>(
         return dictionary_reading(phones, exact);
     }
 
-    if let Some(compound) = nb.compound(word)
-        && (reply == Locale::Nb
-            || (!english_compound(&folded)
+    let english_er_form = reply != Locale::Pt
+        && ["er", "ers"].into_iter().any(|suffix| {
+            folded
+                .strip_suffix(suffix)
+                .is_some_and(|base| base.len() >= 3 && EN_WORDS.contains(base))
+        });
+    if !english_er_form
+        && let Some(compound) = nb.compound(word)
+        && (if reply == Locale::Nb {
+            !in_english
+        } else {
+            !english_compound(&folded)
                 && (nb_letters
                     || compound.has_linker
-                    || credible_norwegian_parts(nb, &compound.parts, reply))))
+                    || credible_norwegian_parts(nb, &compound.parts, reply))
+        })
     {
         if let Some((phones, exact)) = dictionary {
             return dictionary_reading(phones, exact);
         }
         return Route::nb_uttale(compound.phones, "NB Uttale compound");
     }
-    if in_english && reply == Locale::Nb && nb.is_available() {
+    if (in_english || english_er_form) && reply == Locale::Nb && nb.is_available() {
         return Route::speak(Locale::En, "common English word absent from reply lexicon");
     }
     Route::speak(reply, "reply-locale eSpeak fallback")
@@ -1250,6 +1260,73 @@ mod round_one_language_tests {
 #[cfg(test)]
 mod round_two_language_tests {
     use super::*;
+
+    #[test]
+    fn keeps_exact_norwegian_readings_before_english_er_forms() {
+        let nb = NbUttale::from_text(
+            "ganger\tˈɡɑŋər\nplaner\tˈplɑːnər|plɑˈneːr\nspiller\tˈspɪlər\n".into(),
+        )
+        .unwrap();
+        let actual = ["ganger", "planer", "spiller"].map(|word| {
+            let route = route_word(&nb, word, Locale::En, false);
+            (word, route.language, route.reason, route.phones)
+        });
+        assert_eq!(
+            actual,
+            [
+                (
+                    "ganger",
+                    Locale::Nb,
+                    "NB Uttale exact",
+                    Some(Cow::Borrowed("ˈɡɑŋər"))
+                ),
+                (
+                    "planer",
+                    Locale::Nb,
+                    "NB Uttale exact",
+                    Some(Cow::Borrowed("ˈplɑːnər"))
+                ),
+                (
+                    "spiller",
+                    Locale::Nb,
+                    "NB Uttale exact",
+                    Some(Cow::Borrowed("ˈspɪlər"))
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn routes_english_word_forms_before_coincidental_norwegian_compounds() {
+        let nb = NbUttale::from_text(
+            concat!(
+                "ers\tˈeːəʂ\n",
+                "ing\tˈɪŋ\n",
+                "rende\tˈrɛndə\n",
+                "render\tˈrɛnər\n",
+                "rer\tˈreːr\n",
+                "rers\tˈærəʂ\n",
+                "ring\tˈrɪŋ\n",
+            )
+            .into(),
+        )
+        .unwrap();
+        for reply in [Locale::En, Locale::Nb] {
+            for (word, expected) in [
+                ("renderer", Locale::En),
+                ("renderers", Locale::En),
+                ("rendering", Locale::En),
+                ("renderet", reply),
+            ] {
+                let route = route_word(&nb, word, reply, false);
+                assert_eq!(
+                    route.language, expected,
+                    "{reply:?}: {word} ({})",
+                    route.reason
+                );
+            }
+        }
+    }
 
     #[test]
     fn protects_portuguese_and_sentence_initial_words() {

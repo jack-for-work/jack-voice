@@ -1,7 +1,7 @@
 use super::*;
 use std::{env, fs, hint::black_box, path::PathBuf, time::Instant};
 
-const CASES: &str = include_str!("../../../tests/data/nb-names.tsv");
+const CASES: &str = include_str!("../data/nb-names.tsv");
 
 #[test]
 #[ignore = "requires the real NB Uttale map; run moon run :test-nb-lexicon"]
