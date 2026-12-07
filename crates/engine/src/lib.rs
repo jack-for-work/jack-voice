@@ -33,9 +33,9 @@ impl Locale {
 
     fn multiplier(self, speed: Speed) -> f32 {
         let steps = match self {
-            Self::En => [1.0, 1.3, 1.4],
-            Self::Nb => [1.3, 1.4, 1.45],
-            Self::Pt => [1.15, 1.35, 1.5],
+            Self::En => [1.0, 1.3, 1.35],
+            Self::Nb => [1.3, 1.4, 1.43],
+            Self::Pt => [1.15, 1.35, 1.42],
         };
         steps[speed as usize]
     }
@@ -47,4 +47,16 @@ pub enum Speed {
     Slow,
     Normal,
     Fast,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Locale, Speed};
+
+    #[test]
+    fn fast_speed_multipliers_match_locale_presets() {
+        assert_eq!(Locale::En.multiplier(Speed::Fast), 1.35);
+        assert_eq!(Locale::Nb.multiplier(Speed::Fast), 1.43);
+        assert_eq!(Locale::Pt.multiplier(Speed::Fast), 1.42);
+    }
 }
