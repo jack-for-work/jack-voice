@@ -232,11 +232,11 @@ def test(binary, chromium, address, directory, transport, synthesis=False):
             request(engine, "webrtc_open", sdp=offer["sdp"] + f"a={host_candidate}\r\n", ice_servers=servers)
             assert expect("webrtc_rejected")[0]["code"] == "invalid_offer"
             request(engine, "webrtc_open", sdp=offer["sdp"], ice_servers=servers)
-            request(engine, "webrtc_ice", candidate=host_candidate)
-            assert expect("webrtc_rejected")[0]["code"] == "invalid_candidate"
             for candidate in offer["candidates"]:
                 request(engine, "webrtc_ice", candidate=candidate)
             sdp = expect("webrtc_answer")[0]["sdp"]
+            request(engine, "webrtc_ice", candidate=host_candidate)
+            assert expect("webrtc_rejected")[0]["code"] == "invalid_candidate"
             candidates = [line for line in sdp.splitlines() if line.startswith("a=candidate:")]
             assert candidates and all(" typ relay " in f"{line} " for line in candidates), candidates
             assert "opus/48000/2" in sdp.lower(), sdp
