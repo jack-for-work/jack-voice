@@ -24,6 +24,7 @@ RATE = 24000
 ID = "session"
 TURN = "turn"
 PEER = Path(__file__).with_name("webrtc-peer.html")
+MODEL = PEER.parent.parent / "tests/fixtures/style-as-waveform.onnx"
 CERT_CN = "127.0.0.1"
 
 
@@ -82,7 +83,7 @@ def read_engine(engine, events):
         events.put(({"type": "eof"}, b""))
 
 
-def test(binary, chromium, address, directory, transport):
+def test(binary, chromium, address, directory, transport, synthesis=False):
     directory.mkdir()
     port = available_port(address)
     tls_port = available_port(address)
@@ -117,6 +118,7 @@ def test(binary, chromium, address, directory, transport):
 
     # The browser uses TURN over plain TCP for the Desktop TLS case. Desktop still
     # verifies the actual coturn TLS certificate through its normal trust-store path.
+    reply_tone = 937.5 if synthesis else 660
     user = "test-user"
     password = "test-secret"
     browser_urls = [f"turn:{address}:{port}?transport={'udp' if transport == 'udp' else 'tcp'}"]
@@ -159,7 +161,10 @@ def test(binary, chromium, address, directory, transport):
             if self.path == "/":
                 self.send(PEER.read_bytes(), "text/html")
             else:
-                self.send(json.dumps({"urls": browser_urls, "username": user, "credential": password}).encode())
+                self.send(json.dumps({
+                    "server": {"urls": browser_urls, "username": user, "credential": password},
+                    "replyTone": reply_tone,
+                }).encode())
 
         def do_POST(self):
             request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -176,14 +181,14 @@ def test(binary, chromium, address, directory, transport):
             engine.stdin.write(struct.pack("<I", len(pcm)) + pcm)
         engine.stdin.flush()
 
-    def expect(event_type, seconds=20):
+    def expect(event_type, seconds=20, *, version=2, response_id=ID):
         end = time.monotonic() + seconds
         while True:
             event, pcm = events.get(timeout=max(0.01, end - time.monotonic()))
             if event["type"] in {"webrtc_closed", "webrtc_rejected", "reader_error", "error", "eof"}:
                 assert event["type"] == event_type, event
             if event["type"] == event_type:
-                assert event["version"] == 2 and event["id"] == ID, event
+                assert event["version"] == version and event["id"] == response_id, event
                 return event, pcm
             assert time.monotonic() < end, f"Timed out waiting for {event_type}"
 
@@ -206,7 +211,8 @@ def test(binary, chromium, address, directory, transport):
         stack.callback(server.shutdown)
         env = os.environ.copy()
         env.pop("JACK_VOICE_NB_LEXICON", None)
-        env.pop("JACK_VOICE_LOG", None)
+        env["JACK_VOICE_LOG"] = "debug"
+        env["JACK_VOICE_MODEL_CACHE"] = str(directory)
         if transport == "tls":
             env["SSL_CERT_FILE"] = str(ca)
         engine = stack.enter_context(child([binary], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=logs["engine"]))
@@ -247,11 +253,21 @@ def test(binary, chromium, address, directory, transport):
                     break
             else:
                 raise AssertionError("No 440 Hz browser microphone signal in decoded PCM")
-            for i in range(100):
-                request(engine, "webrtc_reply_pcm", tone(660, RATE, 480), turn_id=TURN)
-                if i % 20 == 0:
-                    # Keep the browser's congestion control and statistics active while injecting audio.
-                    time.sleep(0.025)
+            if synthesis:
+                style = directory / "style.bin"
+                # The fixture returns the style row directly as a waveform.
+                style.write_bytes(struct.pack("<256f", *(0.25 * math.sin(2 * math.pi * reply_tone * i / RATE) for i in range(256))))
+                request(engine, "load", version=1, id="fixture", locale="en", model_path=str(MODEL), voice_path=str(style))
+                expect("ready", version=1, response_id="fixture")
+                request(engine, "webrtc_speak", id="speech", session_id=ID, turn_id=TURN, locale="en",
+                        speed="normal", text="Quetzalcoatl whispered softly. " * 180)
+                expect("done", response_id="speech")
+            else:
+                reply = tone(reply_tone, RATE, 480)
+                for i in range(100):
+                    request(engine, "webrtc_reply_pcm", reply, turn_id=TURN)
+                    if i % 20 == 0:
+                        time.sleep(0.025)
             result = browser_result.get(timeout=20)
             time.sleep(1)
             request(engine, "webrtc_end_turn", turn_id=TURN, markers={"false_stop": True})
@@ -270,6 +286,8 @@ def test(binary, chromium, address, directory, transport):
             assert expect("webrtc_closed")[0]["code"] == "closed"
             engine.stdin.close()
             assert engine.wait(timeout=10) == 0
+            logs["engine"].seek(0)
+            assert "Quetzalcoatl" not in logs["engine"].read(), "Synthesis leaked reply words to stderr"
         except Exception:
             for name, log in logs.items():
                 log.seek(0)
@@ -277,13 +295,15 @@ def test(binary, chromium, address, directory, transport):
             if not browser_result.empty():
                 print(browser_result.get_nowait(), file=sys.stderr)
             raise
-    print(f"TURN/{transport}: Chromium negotiated Opus, sent microphone PCM and received reply audio through relay candidates")
+    reply_source = "synthesis" if synthesis else "Desktop PCM"
+    print(f"TURN/{transport}: Chromium negotiated Opus, sent microphone PCM and received {reply_source} through relay candidates")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--transport", choices=("udp", "tcp", "tls"), action="append")
+    parser.add_argument("--synthesis-only", action="store_true")
     args = parser.parse_args()
     chromium = shutil.which("chromium") or shutil.which("google-chrome")
     if not chromium:
@@ -292,8 +312,11 @@ def main():
         sock.connect(("192.0.2.1", 9))
         address = sock.getsockname()[0]
     with tempfile.TemporaryDirectory() as path:
-        for transport in args.transport or ("udp", "tcp", "tls"):
-            test(args.binary.resolve(), chromium, address, Path(path) / transport, transport)
+        if not args.synthesis_only:
+            for transport in args.transport or ("udp", "tcp", "tls"):
+                test(args.binary.resolve(), chromium, address, Path(path) / transport, transport)
+        if not args.transport or args.synthesis_only:
+            test(args.binary.resolve(), chromium, address, Path(path) / "synthesis", "udp", synthesis=True)
 
 
 if __name__ == "__main__":

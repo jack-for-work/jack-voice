@@ -149,6 +149,7 @@ pub(crate) struct Session<'scope> {
     sender: mpsc::Sender<Command>,
     stop: oneshot::Sender<()>,
     turn: Option<Arc<ActiveTurn>>,
+    can_play: bool,
     capacity: Arc<Semaphore>,
     worker: ScopedJoinHandle<'scope, ()>,
 }
@@ -161,6 +162,16 @@ impl<'scope> Session<'scope> {
         mut emit: impl FnMut(Notice<'_>, &[i16]) -> io::Result<()> + Send + 'scope,
     ) -> Result<Self> {
         let (sdp, candidates) = parse_offer(&offer.sdp)?;
+        let can_play = offer
+            .sdp
+            .lines()
+            .rev()
+            .find_map(|line| match line {
+                "a=sendrecv" | "a=recvonly" => Some(true),
+                "a=sendonly" | "a=inactive" => Some(false),
+                _ => None,
+            })
+            .unwrap_or(true);
         let endpoints = Endpoint::from_servers(&offer.ice_servers)?;
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
@@ -182,6 +193,7 @@ impl<'scope> Session<'scope> {
             sender,
             stop,
             turn: None,
+            can_play,
             capacity: Arc::new(Semaphore::new(QUEUE_SAMPLES)),
             worker,
         })
@@ -220,6 +232,9 @@ impl<'scope> Session<'scope> {
     }
 
     pub fn playback(&self, id: &str) -> Result<Playback, &'static str> {
+        if !self.can_play {
+            return Err("playback_disabled");
+        }
         let turn = self
             .turn
             .as_ref()

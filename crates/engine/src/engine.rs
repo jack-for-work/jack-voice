@@ -128,6 +128,43 @@ impl Synthesizer for Engine {
         cancellation: &Cancellation,
         emit: &mut dyn FnMut(&[f32]) -> bool,
     ) -> Result<()> {
+        let logging = if self.debug_routing {
+            frontend::PhonemeLogging::Routing
+        } else {
+            frontend::PhonemeLogging::Substitutions
+        };
+        self.speak_with_logging(locale, text, speed, cancellation, emit, logging)
+    }
+
+    fn speak_for_webrtc(
+        &mut self,
+        locale: Locale,
+        text: &str,
+        speed: Speed,
+        cancellation: &Cancellation,
+        emit: &mut dyn FnMut(&[f32]) -> bool,
+    ) -> Result<()> {
+        self.speak_with_logging(
+            locale,
+            text,
+            speed,
+            cancellation,
+            emit,
+            frontend::PhonemeLogging::Silent,
+        )
+    }
+}
+
+impl Engine {
+    fn speak_with_logging(
+        &mut self,
+        locale: Locale,
+        text: &str,
+        speed: Speed,
+        cancellation: &Cancellation,
+        emit: &mut dyn FnMut(&[f32]) -> bool,
+        logging: frontend::PhonemeLogging,
+    ) -> Result<()> {
         let voice = self
             .voices
             .get_mut(&locale)
@@ -151,14 +188,8 @@ impl Synthesizer for Engine {
                     break;
                 }
             }
-            let phones = frontend::phonemize(
-                espeak,
-                &self.nb,
-                chunk,
-                locale,
-                self.debug_routing,
-                sentence_initial,
-            )?;
+            let phones =
+                frontend::phonemize(espeak, &self.nb, chunk, locale, logging, sentence_initial)?;
             sentence_initial = frontend::ends_sentence(chunk);
             if phones.ids.is_empty() {
                 continue;

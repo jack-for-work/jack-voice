@@ -6,7 +6,7 @@ const post = (url, value) => fetch(url, {method: "POST", body: JSON.stringify(va
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 try {
-  const server = await fetch("/config").then(r => r.json());
+  const {server, replyTone} = await fetch("/config").then(r => r.json());
   const pc = new RTCPeerConnection({iceTransportPolicy: "relay", iceServers: [server]});
   const mic = await navigator.mediaDevices.getUserMedia({
     audio: {autoGainControl: false, noiseSuppression: false, echoCancellation: false},
@@ -46,7 +46,7 @@ try {
   for (let i = 0; i < 200; i++) {
     await wait(50);
     analyser.getFloatFrequencyData(spectrum);
-    const bin = Math.round(660 * analyser.fftSize / context.sampleRate);
+    const bin = Math.round(replyTone * analyser.fftSize / context.sampleRate);
     peak = Math.max(peak, ...spectrum.subarray(bin - 2, bin + 3));
     if (peak > -40) heardReply = true;
     const stats = await pc.getStats();
@@ -65,7 +65,7 @@ try {
     passed = true;
     break;
   }
-  if (!heardReply) throw new Error(`No 660 Hz reply from Desktop (peak ${peak}, packets ${inboundAudio?.packetsReceived}, level ${inboundAudio?.audioLevel}, context ${context.state})`);
+  if (!heardReply) throw new Error(`No ${replyTone} Hz reply from Desktop (peak ${peak}, packets ${inboundAudio?.packetsReceived}, level ${inboundAudio?.audioLevel}, context ${context.state})`);
   if (!passed) throw new Error("Audio transport statistics were unavailable");
   await post("/result", {passed});
   // Python closes the session after collecting diagnostics.

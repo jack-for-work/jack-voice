@@ -32,9 +32,16 @@ fn nb_names() {
                     Cow::Borrowed(expected)
                 };
                 assert_eq!(
-                    phonemize(&espeak, &lexicon, word, locale, false, false)
-                        .unwrap()
-                        .ids,
+                    phonemize(
+                        &espeak,
+                        &lexicon,
+                        word,
+                        locale,
+                        crate::frontend::PhonemeLogging::Substitutions,
+                        false
+                    )
+                    .unwrap()
+                    .ids,
                     encode(&expected, locale, |phone, substitute| {
                         assert!(substitute.is_some(), "{word}: unsupported {phone}");
                     }),
@@ -202,10 +209,16 @@ fn nb_names_does_not_switch_english_and_portuguese_words_to_norwegian() {
     ] {
         let mut expected = String::new();
         spell(&espeak, word, Locale::En, &mut expected).unwrap();
-        if phonemize(&espeak, &lexicon, word, Locale::En, false, true)
-            .unwrap()
-            .ids
-            != encode(&expected, Locale::En, |_, _| {})
+        if phonemize(
+            &espeak,
+            &lexicon,
+            word,
+            Locale::En,
+            crate::frontend::PhonemeLogging::Substitutions,
+            true,
+        )
+        .unwrap()
+        .ids != encode(&expected, Locale::En, |_, _| {})
         {
             mismatches.push(word);
         }
@@ -338,9 +351,16 @@ fn stresses_phrase_final_bokmal_function_words() {
     let lexicon = NbUttale::from_text("det\tdə|ˈdeː\ngår\tˈɡoːr\nom\tˈɔm\n".into()).unwrap();
     for (text, expected) in [("om det.", "ɔm dˈeː."), ("om det går.", "ɔm də ɡˈoːr.")] {
         assert_eq!(
-            phonemize(&espeak, &lexicon, text, Locale::Nb, false, true)
-                .unwrap()
-                .ids,
+            phonemize(
+                &espeak,
+                &lexicon,
+                text,
+                Locale::Nb,
+                crate::frontend::PhonemeLogging::Substitutions,
+                true
+            )
+            .unwrap()
+            .ids,
             encode(expected, Locale::Nb, |_, _| {}),
             "{text}"
         );

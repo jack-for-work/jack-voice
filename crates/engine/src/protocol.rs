@@ -161,6 +161,18 @@ pub trait Synthesizer: Send {
         cancellation: &Cancellation,
         emit: &mut dyn FnMut(&[f32]) -> bool,
     ) -> Result<()>;
+
+    /// Synthesize speech without logging any part of the input or its pronunciation.
+    fn speak_for_webrtc(
+        &mut self,
+        locale: Locale,
+        text: &str,
+        speed: Speed,
+        cancellation: &Cancellation,
+        emit: &mut dyn FnMut(&[f32]) -> bool,
+    ) -> Result<()> {
+        self.speak(locale, text, speed, cancellation, emit)
+    }
 }
 
 struct ResponseWriter<W> {
@@ -709,13 +721,18 @@ fn work(
                     Ok(true)
                 };
                 let mut writing = Ok(true);
-                let result = synth.speak(locale, &text, speed, &token, &mut |waveform| {
+                let mut emit = |waveform: &[f32]| {
                     if token.is_cancelled() || !matches!(writing, Ok(true)) {
                         return false;
                     }
                     writing = write_pcm(&limiter.process(waveform));
                     matches!(writing, Ok(true))
-                });
+                };
+                let result = if reply.is_some() {
+                    synth.speak_for_webrtc(locale, &text, speed, &token, &mut emit)
+                } else {
+                    synth.speak(locale, &text, speed, &token, &mut emit)
+                };
                 let output_result = writing.and_then(|keep_writing| {
                     if keep_writing && result.is_ok() && !token.is_cancelled() {
                         write_pcm(&limiter.finish())?;
