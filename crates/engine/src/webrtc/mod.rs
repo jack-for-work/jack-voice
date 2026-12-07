@@ -1,5 +1,8 @@
 mod turn;
 
+#[cfg(test)]
+mod tests;
+
 use crate::Cancellation;
 use anyhow::{Result, ensure};
 use opus1::{Application, Bitrate, Channels, OpusDecoder, OpusEncoder, SampleRate};
@@ -8,25 +11,31 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::io;
 use std::net::SocketAddr;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::{self, Scope, ScopedJoinHandle};
 use std::time::{Duration, Instant};
 use str0m::change::SdpOffer;
 use str0m::format::Codec;
-use str0m::media::{MediaTime, Mid};
+use str0m::media::{Frequency, MediaTime, Mid};
 use str0m::net::{Protocol, Receive};
+use str0m::rtp::SeqNo;
 use str0m::{Candidate, CandidateKind, Event, Input, Output, Rtc};
-use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, oneshot};
+use tokio::runtime::Handle;
+use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, oneshot, watch};
 use tokio::task::JoinSet;
 use tokio::time::{MissedTickBehavior, interval, sleep_until, timeout};
-use turn::{Datagram, Endpoint, Inbound, Path, Relay, Server};
+use turn::{Datagram, Endpoint, GATHER_TIMEOUT, Inbound, Path, RELEASE_TIMEOUT, Server};
 
 const MIC_RATE: SampleRate = SampleRate::Hz16000;
 const REPLY_RATE: SampleRate = SampleRate::Hz24000;
 pub(crate) const MAX_FRAME: usize = 960;
-const OPUS_FRAME: usize = 480; // 20 ms, mono at the stdio sample rate.
+const OPUS_FRAME: usize = 480; // 20 ms, mono at the reply sample rate.
+const OPUS_BITRATE: std::num::NonZeroU32 = std::num::NonZeroU32::new(24_000).unwrap();
+const OPUS_FRAME_DURATION: Duration = Duration::from_millis(20);
+const OPUS_RTP_FRAME: u64 = 960;
+const MAX_DECODED_SAMPLES: usize = MIC_RATE.hz() as usize * 120 / 1000;
 const QUEUE_SAMPLES: usize = REPLY_RATE.hz() as usize * 10;
 const MAX_REMOTE_CANDIDATES: usize = 32;
+const RELAY_GATHER_GRACE: Duration = Duration::from_millis(150);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 
 #[derive(Deserialize)]
@@ -58,29 +67,21 @@ pub(crate) struct QueuedPcm {
     _capacity: OwnedSemaphorePermit,
 }
 
-pub(crate) struct ActiveTurn {
-    pub id: String,
-    ended: AtomicBool,
+struct ActiveTurn {
+    id: String,
+    ended: watch::Sender<bool>,
 }
 
 #[derive(Clone)]
 pub(crate) struct Playback {
-    pub turn: Arc<ActiveTurn>,
+    turn: Arc<ActiveTurn>,
     sender: mpsc::Sender<Command>,
     capacity: Arc<Semaphore>,
+    runtime: Handle,
 }
 
 impl Playback {
-    pub fn queue(
-        &self,
-        samples: &[i16],
-        cancellation: Option<&Arc<Cancellation>>,
-    ) -> Result<bool, &'static str> {
-        if self.turn.ended.load(Ordering::Acquire)
-            || cancellation.is_some_and(|token| token.is_cancelled())
-        {
-            return Err("turn_ended");
-        }
+    pub fn try_queue(&self, samples: &[i16]) -> Result<bool, &'static str> {
         if self.sender.is_closed() {
             return Err("unknown_session");
         }
@@ -91,14 +92,48 @@ impl Playback {
         let Ok(slot) = self.sender.try_reserve() else {
             return Ok(false);
         };
-        slot.send(Command::Pcm(QueuedPcm {
+        slot.send(self.pcm(samples, None, capacity));
+        Ok(true)
+    }
+
+    pub fn queue_speech(
+        &self,
+        samples: &[i16],
+        cancellation: &Arc<Cancellation>,
+    ) -> Result<bool, &'static str> {
+        // The synthesis worker is synchronous. These futures only require a waker,
+        // so they can be driven here without running the session's I/O reactor.
+        self.runtime.block_on(async {
+            let mut ended = self.turn.ended.subscribe();
+            tokio::select! {
+                biased;
+                _ = cancellation.cancelled() => Ok(false),
+                _ = ended.wait_for(|ended| *ended) => Ok(false),
+                _ = self.sender.closed() => Err("unknown_session"),
+                result = async {
+                    let capacity = Arc::clone(&self.capacity)
+                        .acquire_many_owned(samples.len() as u32).await.map_err(|_| "unknown_session")?;
+                    let slot = self.sender.reserve().await.map_err(|_| "unknown_session")?;
+                    slot.send(self.pcm(samples, Some(Arc::clone(cancellation)), capacity));
+                    Ok(true)
+                } => result,
+            }
+        })
+    }
+
+    fn pcm(
+        &self,
+        samples: &[i16],
+        cancellation: Option<Arc<Cancellation>>,
+        capacity: OwnedSemaphorePermit,
+    ) -> Command {
+        Command::Pcm(QueuedPcm {
             turn: Arc::clone(&self.turn),
             samples: samples.to_vec(),
             offset: 0,
-            cancellation: cancellation.cloned(),
+            cancellation,
             _capacity: capacity,
-        }));
-        Ok(true)
+        })
     }
 }
 
@@ -140,6 +175,7 @@ pub(crate) struct Stats {
     jitter_ms: Option<f64>,
     ingress_loss_fraction: Option<f32>,
     egress_loss_fraction: Option<f32>,
+    mic_packets_lost: u64,
     turn_path: Option<Path>,
 }
 
@@ -152,6 +188,7 @@ pub(crate) struct Session<'scope> {
     turn: Option<Arc<ActiveTurn>>,
     can_play: bool,
     capacity: Arc<Semaphore>,
+    runtime: Handle,
     worker: ScopedJoinHandle<'scope, ()>,
 }
 
@@ -177,6 +214,7 @@ impl<'scope> Session<'scope> {
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()?;
+        let handle = runtime.handle().clone();
         let (sender, commands) = mpsc::channel(512);
         let (stop, stopped) = oneshot::channel();
         let worker = thread::Builder::new()
@@ -196,8 +234,40 @@ impl<'scope> Session<'scope> {
             turn: None,
             can_play,
             capacity: Arc::new(Semaphore::new(QUEUE_SAMPLES)),
+            runtime: handle,
             worker,
         })
+    }
+
+    #[cfg(test)]
+    pub(crate) fn for_test(
+        scope: &'scope Scope<'scope, '_>,
+        can_play: bool,
+        command_capacity: usize,
+    ) -> (Self, mpsc::Receiver<Command>) {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .unwrap();
+        let handle = runtime.handle().clone();
+        let (sender, commands) = mpsc::channel(command_capacity);
+        let (stop, stopped) = oneshot::channel();
+        let worker = scope.spawn(move || {
+            let _ = stopped.blocking_recv();
+            runtime.shutdown_timeout(Duration::ZERO);
+        });
+        (
+            Self {
+                id: "session".to_owned(),
+                sender,
+                stop,
+                turn: None,
+                can_play,
+                capacity: Arc::new(Semaphore::new(QUEUE_SAMPLES)),
+                runtime: handle,
+                worker,
+            },
+            commands,
+        )
     }
 
     pub fn is_finished(&self) -> bool {
@@ -215,7 +285,7 @@ impl<'scope> Session<'scope> {
         self.send(Command::Begin(id.clone()))?;
         self.turn = Some(Arc::new(ActiveTurn {
             id,
-            ended: AtomicBool::new(false),
+            ended: watch::Sender::new(false),
         }));
         Ok(())
     }
@@ -227,7 +297,7 @@ impl<'scope> Session<'scope> {
             .filter(|turn| turn.id == id)
             .ok_or("unknown_turn")?;
         self.send(Command::End(id.to_owned(), markers))?;
-        turn.ended.store(true, Ordering::Release);
+        turn.ended.send_replace(true);
         self.turn = None;
         Ok(())
     }
@@ -245,12 +315,13 @@ impl<'scope> Session<'scope> {
             turn: Arc::clone(turn),
             sender: self.sender.clone(),
             capacity: Arc::clone(&self.capacity),
+            runtime: self.runtime.clone(),
         })
     }
 
     pub fn close(self) {
         if let Some(turn) = self.turn {
-            turn.ended.store(true, Ordering::Release);
+            turn.ended.send_replace(true);
         }
         let _ = self.stop.send(());
         let _ = self.worker.join();
@@ -303,6 +374,9 @@ struct Media {
     encoder: OpusEncoder,
     pending: VecDeque<QueuedPcm>,
     seq: u64,
+    mic_last_packet: Option<(SeqNo, usize)>,
+    reply_timestamp: u64,
+    reply_idle: bool,
     turn: Option<Turn>,
     stats: Stats,
     started: Instant,
@@ -312,9 +386,7 @@ impl Media {
     fn new(started: Instant) -> Result<Self> {
         let decoder = OpusDecoder::new(MIC_RATE, Channels::Mono)?;
         let mut encoder = OpusEncoder::new(REPLY_RATE, Channels::Mono, Application::Voip)?;
-        encoder.set_bitrate(Bitrate::BitsPerSecond(
-            std::num::NonZeroU32::new(REPLY_RATE.hz()).unwrap(),
-        ));
+        encoder.set_bitrate(Bitrate::BitsPerSecond(OPUS_BITRATE));
         encoder.set_complexity(5)?;
         Ok(Self {
             mid: None,
@@ -322,6 +394,9 @@ impl Media {
             encoder,
             pending: VecDeque::new(),
             seq: 0,
+            mic_last_packet: None,
+            reply_timestamp: 0,
+            reply_idle: true,
             turn: None,
             stats: Stats::default(),
             started,
@@ -375,6 +450,7 @@ impl Media {
                 }
             }
             Command::Begin(id) if self.turn.is_none() => {
+                self.stats.mic_packets_lost = 0;
                 self.turn = Some(Turn {
                     id,
                     stages: Stages {
@@ -393,7 +469,7 @@ impl Media {
             Command::Pcm(pcm) => {
                 if let Some(turn) = self.turn.as_mut()
                     && turn.id == pcm.turn.id
-                    && !pcm.turn.ended.load(Ordering::Acquire)
+                    && !*pcm.turn.ended.borrow()
                 {
                     self.pending.push_back(pcm);
                     turn.stages.first_reply_queued.get_or_insert(now);
@@ -408,6 +484,7 @@ impl Media {
 
     fn play(&mut self, rtc: &mut Rtc) -> Result<()> {
         if !rtc.is_connected() {
+            self.reply_idle = true;
             return Ok(());
         }
         let Some(writer) = self.mid.and_then(|mid| rtc.writer(mid)) else {
@@ -443,17 +520,14 @@ impl Media {
                 self.pending.pop_front();
             }
         }
-        if filled != 0 {
+        if filled == 0 {
+            self.reply_idle = true;
+        } else {
             let mut packet = vec![0; 1275];
             let size = self.encoder.encode_i16(&pcm, OPUS_FRAME, &mut packet)?;
             packet.truncate(size);
             let now = Instant::now();
-            writer.write(
-                pt,
-                now,
-                MediaTime::from_micros(self.started.elapsed().as_micros() as u64),
-                packet,
-            )?;
+            writer.write(pt, now, self.reply_time(now), packet)?;
             let elapsed = self.elapsed();
             if let Some(turn) = self.turn.as_mut() {
                 turn.stages.first_reply_sent.get_or_insert(elapsed);
@@ -462,18 +536,65 @@ impl Media {
         Ok(())
     }
 
-    fn receive(&mut self, data: &[u8], emit: &mut Emit<'_>) -> io::Result<()> {
-        // Opus packets may contain up to 120 ms of decoded PCM.
-        const MAX_DECODED_SAMPLES: usize = MIC_RATE.hz() as usize * 120 / 1000;
+    fn reply_time(&mut self, now: Instant) -> MediaTime {
+        if self.reply_idle {
+            let elapsed_ticks =
+                now.duration_since(self.started).as_nanos() * 48_000 / 1_000_000_000;
+            self.reply_timestamp = self.reply_timestamp.max(elapsed_ticks as u64);
+            self.reply_idle = false;
+        }
+        let timestamp = MediaTime::new(self.reply_timestamp, Frequency::FORTY_EIGHT_KHZ);
+        self.reply_timestamp += OPUS_RTP_FRAME;
+        timestamp
+    }
+
+    fn receive(
+        &mut self,
+        first: SeqNo,
+        last: SeqNo,
+        data: &[u8],
+        emit: &mut Emit<'_>,
+    ) -> io::Result<()> {
+        // Limit concealment to 120 ms per gap. Count the entire gap even when
+        // concealing all of it would add too much stale PCM to live recognition.
         let mut pcm = [0; MAX_DECODED_SAMPLES];
+        if let Some((previous, frame_samples)) = self.mic_last_packet {
+            if first <= previous {
+                return Ok(());
+            }
+            let lost = *first - *previous - 1;
+            self.stats.mic_packets_lost = self.stats.mic_packets_lost.saturating_add(lost);
+            let conceal = lost.min((MAX_DECODED_SAMPLES / frame_samples) as u64);
+            for _ in 0..conceal {
+                if let Ok(samples) = self.decoder.decode_i16(&[], frame_samples, &mut pcm) {
+                    self.emit_mic(&pcm[..samples], emit)?;
+                }
+            }
+        }
+        let previous_size = self
+            .mic_last_packet
+            .map_or(MIC_RATE.hz() as usize / 50, |(_, frame_samples)| {
+                frame_samples
+            });
+        self.mic_last_packet = Some((last, previous_size));
         let Ok(samples) = self.decoder.decode_i16(data, MAX_DECODED_SAMPLES, &mut pcm) else {
             return Ok(());
         };
+        if samples != 0 {
+            self.mic_last_packet = Some((last, samples));
+        }
+        self.emit_mic(&pcm[..samples], emit)
+    }
+
+    fn emit_mic(&mut self, pcm: &[i16], emit: &mut Emit<'_>) -> io::Result<()> {
+        if pcm.is_empty() {
+            return Ok(());
+        }
         let now = self.elapsed();
         if let Some(turn) = self.turn.as_mut() {
             turn.stages.first_mic_pcm.get_or_insert(now);
         }
-        for frame in pcm[..samples].chunks(MAX_FRAME) {
+        for frame in pcm.chunks(MAX_FRAME) {
             emit(
                 Notice::MicPcm {
                     seq: self.seq,
@@ -502,74 +623,81 @@ async fn run(
         .enable_opus(true, false)
         .set_stats_interval(Some(Duration::from_millis(250)))
         .build(start);
-    let mut gathering = JoinSet::new();
-    for endpoint in endpoints {
-        gathering.spawn(timeout(Duration::from_secs(3), Relay::allocate(endpoint)));
-    }
-    let mut relays = Vec::new();
-    while !gathering.is_empty() {
-        tokio::select! {
-            _ = &mut stopped => {
-                media.finish_turn(TurnMarkers::default(), false, emit)?;
-                return Ok("closed");
-            }
-            command = commands.recv() => match command {
-                Some(command) => media.command(command, &mut rtc, &mut remote, emit)?,
-                None => return Ok("closed"),
-            },
-            result = gathering.join_next() => {
-                if let Some(Ok(Ok(Ok(relay)))) = result {
-                    relays.push(relay);
-                }
-            }
-        }
-    }
-    if relays.is_empty() {
-        media.finish_turn(TurnMarkers::default(), false, emit)?;
-        return Ok("turn_unavailable");
-    }
-    // str0m gives earlier relay candidates a higher local preference within an address family.
-    relays.sort_by_key(|relay| relay.path);
+    let mut relay_tasks = JoinSet::new();
+    let (ready, mut discovered) = mpsc::unbounded_channel();
     let (inbound, mut packets) = mpsc::channel(256);
-    let mut allocations = HashMap::new();
-    let mut tasks = Vec::new();
-    for relay in relays {
-        let candidate = Candidate::relayed(relay.address, relay.base, Protocol::Udp)?;
-        if rtc.add_local_candidate(candidate).is_none() {
-            continue;
-        }
-        let (address, path) = (relay.address, relay.path);
-        let (sender, task) = relay.start(inbound.clone());
-        allocations.insert(address, Allocation { path, sender });
-        tasks.push(task);
+    for endpoint in endpoints {
+        relay_tasks.spawn(turn::gather(endpoint, ready.clone(), inbound.clone()));
     }
+    drop(ready);
     drop(inbound);
-    let Ok(answer) = rtc.sdp_api().accept_offer(sdp) else {
-        media.finish_turn(TurnMarkers::default(), false, emit)?;
-        return Ok("negotiation_failed");
-    };
-    let sdp = answer.to_sdp_string();
-    if !sdp.lines().any(|line| {
-        line.starts_with("a=rtpmap:") && line.to_ascii_lowercase().contains(" opus/48000/2")
-    }) {
-        media.finish_turn(TurnMarkers::default(), false, emit)?;
-        return Ok("opus_required");
+    let mut allocations = HashMap::new();
+    let mut outcome = async {
+        let mut relays = Vec::new();
+        let mut grace = None;
+        loop {
+            tokio::select! {
+                biased;
+                _ = &mut stopped => return Ok("closed"),
+                _ = async {
+                    if let Some(deadline) = grace {
+                        sleep_until(deadline).await;
+                    } else {
+                        std::future::pending::<()>().await;
+                    }
+                } => break,
+                relay = discovered.recv() => match relay {
+                    Some(relay) => {
+                        relays.push(relay);
+                        grace.get_or_insert_with(|| tokio::time::Instant::now() + RELAY_GATHER_GRACE);
+                    }
+                    None => break,
+                },
+                command = commands.recv() => match command {
+                    Some(command) => media.command(command, &mut rtc, &mut remote, emit)?,
+                    None => return Ok("closed"),
+                },
+            }
+        }
+        drop(discovered);
+
+        // str0m gives earlier relay candidates a higher preference within an address family.
+        relays.sort_by_key(|relay| relay.path);
+        for relay in relays {
+            let candidate = Candidate::relayed(relay.address, relay.base, Protocol::Udp)?;
+            if rtc.add_local_candidate(candidate).is_some() {
+                allocations.insert(relay.address, Allocation { path: relay.path, sender: relay.sender });
+            }
+        }
+        if allocations.is_empty() {
+            return Ok("turn_unavailable");
+        }
+        let Ok(answer) = rtc.sdp_api().accept_offer(sdp) else {
+            return Ok("negotiation_failed");
+        };
+        let sdp = answer.to_sdp_string();
+        if !sdp.lines().any(|line| {
+            line.starts_with("a=rtpmap:") && line.to_ascii_lowercase().contains(" opus/48000/2")
+        }) {
+            return Ok("opus_required");
+        }
+        emit(Notice::Answer { sdp: &sdp }, &[])?;
+        tokio::select! {
+            _ = &mut stopped => Ok("closed"),
+            result = drive(&mut rtc, &mut media, &mut allocations, &mut remote, &mut commands, &mut packets, emit) => result,
+        }
+    }.await;
+
+    commands.close();
+    if matches!(outcome, Ok("closed")) {
+        // Account for turn boundaries already accepted before an explicit close or EOF.
+        while let Ok(command) = commands.try_recv() {
+            if let Err(error) = media.command(command, &mut rtc, &mut remote, emit) {
+                outcome = Err(error.into());
+                break;
+            }
+        }
     }
-    emit(Notice::Answer { sdp: &sdp }, &[])?;
-    let outcome = drive(
-        &mut rtc,
-        &mut media,
-        &mut allocations,
-        &mut remote,
-        &mut commands,
-        &mut packets,
-        emit,
-    );
-    let outcome = tokio::select! {
-        _ = &mut stopped => Ok("closed"),
-        result = outcome => result,
-    };
-    media.finish_turn(TurnMarkers::default(), false, emit)?;
     if rtc.close().is_ok() {
         while let Ok(output) = rtc.poll_output() {
             match output {
@@ -579,11 +707,15 @@ async fn run(
             }
         }
     }
+    // Dropping every packet sender makes each relay task release its allocation.
+    // In-flight Allocate requests can finish and release late allocations too.
     drop(allocations);
     drop(packets);
-    for task in tasks {
-        let _ = timeout(Duration::from_secs(2), task).await;
-    }
+    let _ = timeout(GATHER_TIMEOUT + RELEASE_TIMEOUT, async {
+        while relay_tasks.join_next().await.is_some() {}
+    })
+    .await;
+    media.finish_turn(TurnMarkers::default(), false, emit)?;
     outcome
 }
 
@@ -596,7 +728,7 @@ async fn drive(
     packets: &mut mpsc::Receiver<Inbound>,
     emit: &mut Emit<'_>,
 ) -> Result<&'static str> {
-    let mut playback = interval(Duration::from_millis(20));
+    let mut playback = interval(OPUS_FRAME_DURATION);
     playback.set_missed_tick_behavior(MissedTickBehavior::Skip);
     let mut connection_deadline = Some(Instant::now() + CONNECT_TIMEOUT);
     loop {
@@ -618,7 +750,12 @@ async fn drive(
                     }
                     Event::MediaAdded(added) => media.mid = Some(added.mid),
                     Event::MediaData(data) if data.params.spec().codec == Codec::Opus => {
-                        media.receive(&data.data, emit)?;
+                        media.receive(
+                            *data.seq_range.start(),
+                            *data.seq_range.end(),
+                            &data.data,
+                            emit,
+                        )?;
                     }
                     Event::PeerStats(stats) => {
                         let pair = stats.selected_candidate_pair;

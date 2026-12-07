@@ -8,9 +8,9 @@ use serde_json::Value;
 use std::collections::HashMap;
 use std::io::{self, BufRead, Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, mpsc};
 use std::thread::Scope;
+use tokio::sync::watch;
 
 const VERSION: u32 = 1;
 const WEBRTC_VERSION: u32 = 2;
@@ -117,17 +117,25 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 
 #[derive(Default)]
 pub struct Cancellation {
-    cancelled: AtomicBool,
+    cancelled: watch::Sender<bool>,
     run: Mutex<Option<Arc<RunOptions>>>,
 }
 
 impl Cancellation {
     pub fn is_cancelled(&self) -> bool {
-        self.cancelled.load(Ordering::Acquire)
+        *self.cancelled.borrow()
+    }
+
+    pub(crate) async fn cancelled(&self) {
+        let _ = self
+            .cancelled
+            .subscribe()
+            .wait_for(|cancelled| *cancelled)
+            .await;
     }
 
     fn cancel(&self) {
-        self.cancelled.store(true, Ordering::Release);
+        self.cancelled.send_replace(true);
         if let Some(run) = lock(&self.run).as_ref()
             && let Err(error) = run.terminate()
         {
@@ -583,7 +591,7 @@ fn handle_webrtc<'scope>(
                 .filter(|session| matches_id(session, &id))
                 .ok_or("unknown_session")
                 .and_then(|session| session.playback(&turn_id))
-                .and_then(|playback| match playback.queue(&pcm, None) {
+                .and_then(|playback| match playback.try_queue(&pcm) {
                     Ok(true) => Ok(()),
                     Ok(false) => Err("playback_queue_full"),
                     Err(code) => Err(code),
@@ -692,15 +700,8 @@ fn work(
                             return Ok(false);
                         }
                         if let Some(reply) = &reply {
-                            loop {
-                                match reply.queue(pcm, Some(&token)) {
-                                    Ok(true) => break,
-                                    Ok(false) => {
-                                        std::thread::sleep(std::time::Duration::from_millis(10))
-                                    }
-                                    Err("turn_ended") => return Ok(false),
-                                    Err(code) => return Err(io::Error::other(code)),
-                                }
+                            if !reply.queue_speech(pcm, &token).map_err(io::Error::other)? {
+                                return Ok(false);
                             }
                         } else {
                             let mut writer = lock(&connection.writer);
@@ -1152,3 +1153,7 @@ mod review_tests {
         assert!(observed, "cancel token waited for the output lock");
     }
 }
+
+#[cfg(test)]
+#[path = "protocol_webrtc_tests.rs"]
+mod webrtc_tests;

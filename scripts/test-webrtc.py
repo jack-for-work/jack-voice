@@ -84,6 +84,17 @@ def read_engine(engine, events):
         events.put(({"type": "eof"}, b""))
 
 
+def pcmu_offer(sdp):
+    lines = []
+    for line in sdp.splitlines():
+        if line.startswith("m=audio "):
+            lines.append(" ".join(line.split()[:3]) + " 0")
+        elif not line.startswith(("a=rtpmap:", "a=fmtp:", "a=rtcp-fb:")):
+            lines.append(line)
+    lines.append("a=rtpmap:0 PCMU/8000")
+    return "\r\n".join(lines) + "\r\n"
+
+
 def test(binary, chromium, address, directory, transport, synthesis=False):
     directory.mkdir()
     port = available_port(address)
@@ -121,6 +132,7 @@ def test(binary, chromium, address, directory, transport, synthesis=False):
     # verifies the actual coturn TLS certificate through its normal trust-store path.
     reply_tone = 937.5 if synthesis else 660
     user = "test-user"
+    engine_user = "engine"
     password = "test-secret"
     browser_urls = [f"turn:{address}:{port}?transport={'udp' if transport == 'udp' else 'tcp'}"]
     engine_urls = {
@@ -131,12 +143,15 @@ def test(binary, chromium, address, directory, transport, synthesis=False):
     turn = [
         "turnserver", "-n", "--no-cli", "--no-multicast-peers", "--simple-log",
         "--log-file=stdout", "--relay-threads=1", "--fingerprint", "--lt-cred-mech",
-        f"--realm=webrtc-test", f"--user={user}:{password}", f"--pidfile={directory / 'coturn.pid'}",
+        f"--realm=webrtc-test", f"--user={user}:{password}", f"--user={engine_user}:{password}",
+        f"--pidfile={directory / 'coturn.pid'}",
         f"--listening-ip={address}", f"--relay-ip={address}",
         f"--listening-port={port}", f"--tls-listening-port={tls_port}",
     ]
     if transport != "udp":
         turn += ["--no-udp"]
+    elif not synthesis:
+        turn += ["--verbose", "--user=rejected-offer:test-secret"]
     if transport == "tls":
         turn += [f"--listening-ip={CERT_CN}", f"--cert={cert}", f"--pkey={key}", "--no-dtls"]
     else:
@@ -194,6 +209,12 @@ def test(binary, chromium, address, directory, transport, synthesis=False):
             assert time.monotonic() < end, f"Timed out waiting for {event_type}"
 
     with contextlib.ExitStack() as stack:
+        blocked_udp = None
+        if transport != "udp":
+            blocked_udp = stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM))
+            blocked_udp.bind((address, 0))
+            blocked_udp.settimeout(1)
+            engine_urls[0] = f"turn:{address}:{blocked_udp.getsockname()[1]}?transport=udp"
         logs = {}
         for name in ("coturn", "engine", "chromium"):
             logs[name] = stack.enter_context((directory / f"{name}.log").open("w+"))
@@ -219,23 +240,37 @@ def test(binary, chromium, address, directory, transport, synthesis=False):
         engine = stack.enter_context(child([binary], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=logs["engine"]))
         threading.Thread(target=read_engine, args=(engine, events), daemon=True).start()
         browser = [
-            chromium, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--disable-background-networking",
+            chromium, "--headless", "--disable-dev-shm-usage", "--disable-background-networking",
             "--no-first-run", f"--user-data-dir={directory / 'chrome'}", "--autoplay-policy=no-user-gesture-required",
             "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",
             f"--use-file-for-fake-audio-capture={capture}", f"http://127.0.0.1:{server.server_port}",
         ]
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            browser.append("--no-sandbox")
         stack.enter_context(child(browser, stdout=logs["chromium"], stderr=subprocess.STDOUT))
         try:
             offer = requests.get(timeout=20)
             assert offer["candidates"] and all(" typ relay " in f"{item} " for item in offer["candidates"]), offer
-            servers = [{"urls": engine_urls, "username": user, "credential": password}]
+            servers = [{"urls": engine_urls, "username": engine_user, "credential": password}]
+            if transport == "udp" and not synthesis:
+                rejected_servers = [{"urls": engine_urls, "username": "rejected-offer", "credential": password}]
+                request(engine, "webrtc_open", sdp=pcmu_offer(offer["sdp"]), ice_servers=rejected_servers)
+                assert expect("webrtc_closed")[0]["code"] == "opus_required"
+                coturn_lines = (directory / "coturn.log").read_text().splitlines()
+                rejected_logs = [line for line in coturn_lines if "<rejected-offer>" in line]
+                assert any("ALLOCATE processed, success" in line for line in rejected_logs), rejected_logs
+                assert any("refreshed" in line and "lifetime=0" in line for line in rejected_logs), rejected_logs
+                print("TURN/udp: PCMU-only offer released the relay allocation before stdio closure")
             host_candidate = "candidate:1 1 udp 2130706431 192.0.2.1 12345 typ host"
             request(engine, "webrtc_open", sdp=offer["sdp"] + f"a={host_candidate}\r\n", ice_servers=servers)
             assert expect("webrtc_rejected")[0]["code"] == "invalid_offer"
             request(engine, "webrtc_open", sdp=offer["sdp"], ice_servers=servers)
             for candidate in offer["candidates"]:
                 request(engine, "webrtc_ice", candidate=candidate)
-            sdp = expect("webrtc_answer")[0]["sdp"]
+            # The silent UDP endpoint must not hold up a working stream relay.
+            sdp = expect("webrtc_answer", seconds=2.5 if blocked_udp else 20)[0]["sdp"]
+            if blocked_udp:
+                assert blocked_udp.recv(1024)[:2] == b"\x00\x03", "expected a UDP TURN Allocate request"
             request(engine, "webrtc_ice", candidate=host_candidate)
             assert expect("webrtc_rejected")[0]["code"] == "invalid_candidate"
             candidates = [line for line in sdp.splitlines() if line.startswith("a=candidate:")]
@@ -280,12 +315,22 @@ def test(binary, chromium, address, directory, transport, synthesis=False):
             assert diagnostic["stages_ms"].keys() == {"started", "ended", "first_mic_pcm", "first_reply_queued", "first_reply_sent"}
             assert all(isinstance(value, int) for value in diagnostic["stages_ms"].values())
             stats = diagnostic["stats"]
-            assert stats.keys() == {"rtt_ms", "jitter_ms", "ingress_loss_fraction", "egress_loss_fraction", "turn_path"}, stats
+            assert stats.keys() == {"rtt_ms", "jitter_ms", "ingress_loss_fraction", "egress_loss_fraction", "mic_packets_lost", "turn_path"}, stats
             assert stats["turn_path"] == transport, stats
+            assert isinstance(stats["mic_packets_lost"], int) and stats["mic_packets_lost"] >= 0, stats
             assert all(isinstance(stats[key], (int, float)) and stats[key] >= 0 for key in ("rtt_ms", "jitter_ms", "ingress_loss_fraction")), stats
-            request(engine, "webrtc_close")
-            assert expect("webrtc_closed")[0]["code"] == "closed"
-            engine.stdin.close()
+            if transport == "udp" and not synthesis:
+                engine.stdin.close()
+                assert expect("webrtc_closed")[0]["code"] == "closed"
+                coturn_lines = (directory / "coturn.log").read_text().splitlines()
+                assert any(
+                    f"username=<{engine_user}>" in line and "refreshed" in line and "lifetime=0" in line
+                    for line in coturn_lines
+                ), coturn_lines
+            else:
+                request(engine, "webrtc_close")
+                assert expect("webrtc_closed")[0]["code"] == "closed"
+                engine.stdin.close()
             assert engine.wait(timeout=10) == 0
             logs["engine"].seek(0)
             assert "Quetzalcoatl" not in logs["engine"].read(), "Synthesis leaked reply words to stderr"

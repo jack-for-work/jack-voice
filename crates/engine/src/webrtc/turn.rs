@@ -2,11 +2,13 @@ use anyhow::{Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpStream, UdpSocket, lookup_host};
 use tokio::sync::mpsc;
-use tokio::time::{sleep_until, timeout};
+use tokio::task::JoinSet;
+use tokio::time::{sleep_until, timeout, timeout_at};
 use tokio_rustls::TlsConnector;
 use tokio_rustls::rustls::{ClientConfig, RootCertStore, crypto::aws_lc_rs, pki_types::ServerName};
 use turn_client_proto::api::{TurnClientApi, TurnConfig, TurnEvent, TurnPollRet, TurnRecvRet};
@@ -15,6 +17,9 @@ use turn_client_proto::tcp::TurnClientTcp;
 use turn_client_proto::types::{TransportType, TurnCredentials};
 use turn_client_proto::udp::TurnClientUdp;
 use url::{Host, Url};
+
+pub(super) const GATHER_TIMEOUT: Duration = Duration::from_secs(3);
+pub(super) const RELEASE_TIMEOUT: Duration = Duration::from_secs(2);
 
 turn_client_proto::impl_client!(TurnClient, (Udp, TurnClientUdp), (Tcp, TurnClientTcp));
 
@@ -56,7 +61,8 @@ impl Endpoint {
                     .ok_or_else(|| anyhow::anyhow!("invalid TURN URL"))?;
                 // TURN URIs do not include // and cannot carry a path or user info.
                 ensure!(
-                    !address.starts_with('/') && !address.contains('@'),
+                    !address.contains(['/', '\\', '@'])
+                        && !address.bytes().any(|byte| byte.is_ascii_whitespace()),
                     "invalid TURN authority"
                 );
                 let url = Url::parse(&format!("https://{address}"))?;
@@ -71,7 +77,7 @@ impl Endpoint {
                     _ => bail!("invalid TURN transport"),
                 };
                 // Parse the port on a scheme with no default port so explicit :443 survives.
-                let url = Url::parse(&format!("turn://{address}"))?;
+                let port = Url::parse(&format!("turn://{address}"))?.port();
                 let host = match url
                     .host()
                     .ok_or_else(|| anyhow::anyhow!("missing TURN host"))?
@@ -80,9 +86,7 @@ impl Endpoint {
                     Host::Ipv4(ip) => ip.to_string(),
                     Host::Ipv6(ip) => ip.to_string(),
                 };
-                let port = url
-                    .port()
-                    .unwrap_or(if path == Path::Tls { 5349 } else { 3478 });
+                let port = port.unwrap_or(if path == Path::Tls { 5349 } else { 3478 });
                 ensure!(port != 0, "invalid TURN port");
                 endpoints.push(Self {
                     host,
@@ -129,10 +133,15 @@ impl Wire {
     }
 }
 
-pub(super) struct Relay {
+pub(super) struct ReadyRelay {
     pub path: Path,
     pub base: SocketAddr,
     pub address: SocketAddr,
+    pub sender: mpsc::Sender<Datagram>,
+}
+
+struct Relay {
+    address: SocketAddr,
     clock: Instant,
     client: TurnClient,
     wire: Wire,
@@ -148,30 +157,71 @@ pub(super) enum Inbound {
     Closed(SocketAddr),
 }
 
-impl Relay {
-    pub async fn allocate(endpoint: Endpoint) -> Result<Self> {
-        let servers: Vec<_> = lookup_host((endpoint.host.as_str(), endpoint.port))
-            .await?
-            .collect();
-        ensure!(!servers.is_empty(), "TURN host did not resolve");
-        let mut attempts = tokio::task::JoinSet::new();
-        let config = TurnConfig::new(TurnCredentials::new(&endpoint.user, &endpoint.password));
-        for server in servers.into_iter().take(8) {
-            attempts.spawn(Self::allocate_at(
-                endpoint.host.clone(),
-                endpoint.path,
-                server,
-                config.clone(),
-            ));
+pub(super) async fn gather(
+    endpoint: Endpoint,
+    ready: mpsc::UnboundedSender<ReadyRelay>,
+    inbox: mpsc::Sender<Inbound>,
+) {
+    let deadline = tokio::time::Instant::now() + GATHER_TIMEOUT;
+    let servers = tokio::select! {
+        _ = ready.closed() => return,
+        resolved = timeout_at(deadline, lookup_host((endpoint.host.as_str(), endpoint.port))) => {
+            let Ok(Ok(servers)) = resolved else { return };
+            servers.take(8).collect::<Vec<_>>()
         }
-        while let Some(result) = attempts.join_next().await {
-            if let Ok(Ok(relay)) = result {
-                return Ok(relay);
+    };
+    let mut attempts = JoinSet::new();
+    let selected = Arc::new(AtomicBool::new(false));
+    let config = TurnConfig::new(TurnCredentials::new(&endpoint.user, &endpoint.password));
+    for server in servers {
+        let ready = ready.clone();
+        let inbox = inbox.clone();
+        let selected = Arc::clone(&selected);
+        let host = endpoint.host.clone();
+        let config = config.clone();
+        // Keep the socket and TURN client owned by the same task, including losers of
+        // the address race and allocations that arrive after the SDP answer.
+        attempts.spawn(async move {
+            if ready.is_closed() {
+                return;
             }
-        }
-        bail!("TURN allocation failed");
+            let Ok(Ok(mut relay)) = timeout_at(
+                deadline,
+                Relay::allocate_at(host, endpoint.path, server, config),
+            )
+            .await
+            else {
+                return;
+            };
+            if selected.swap(true, Ordering::Relaxed) {
+                relay.release().await;
+                return;
+            }
+            let (sender, receiver) = mpsc::channel(64);
+            let address = relay.address;
+            let announced = ready
+                .send(ReadyRelay {
+                    path: endpoint.path,
+                    base: relay.client.local_addr(),
+                    address,
+                    sender,
+                })
+                .is_ok();
+            drop(ready);
+            if announced {
+                let _ = relay.drive(&inbox, receiver).await;
+            }
+            relay.release().await;
+            if announced {
+                let _ = inbox.send(Inbound::Closed(address)).await;
+            }
+        });
     }
+    drop(ready);
+    while attempts.join_next().await.is_some() {}
+}
 
+impl Relay {
     async fn allocate_at(
         host: String,
         path: Path,
@@ -221,13 +271,10 @@ impl Relay {
         let mut buffer = vec![0; 65_536];
         let clock = Instant::now();
         loop {
-            let deadline = flush(clock, &mut client, &mut wire).await?;
             if let Some(event) = client.poll_event() {
                 match event {
                     TurnEvent::AllocationCreated(TransportType::Udp, address) => {
                         return Ok(Self {
-                            path,
-                            base: client.local_addr(),
                             address,
                             clock,
                             client,
@@ -238,6 +285,7 @@ impl Relay {
                     _ => continue,
                 }
             }
+            let deadline = flush(clock, &mut client, &mut wire).await?;
             tokio::select! {
                 result = wire.read(&mut buffer) => {
                     let size = result?;
@@ -249,21 +297,34 @@ impl Relay {
         }
     }
 
-    pub fn start(
-        self,
-        inbox: mpsc::Sender<Inbound>,
-    ) -> (mpsc::Sender<Datagram>, tokio::task::JoinHandle<()>) {
-        let address = self.address;
-        let (sender, receiver) = mpsc::channel(64);
-        let task = tokio::spawn(async move {
-            let _ = self.drive(&inbox, receiver).await;
-            let _ = inbox.send(Inbound::Closed(address)).await;
-        });
-        (sender, task)
+    async fn release(&mut self) {
+        if self
+            .client
+            .delete(TurnInstant::from_std(self.clock))
+            .is_err()
+        {
+            return;
+        }
+        let _ = timeout(RELEASE_TIMEOUT, async {
+            let mut buffer = vec![0; 65_536];
+            // The client closes when the server acknowledges REFRESH with lifetime 0.
+            // Keep reading until then so the client can retry or handle a stale nonce.
+            while let Ok(deadline) = flush(self.clock, &mut self.client, &mut self.wire).await {
+                while self.client.poll_event().is_some() {}
+                tokio::select! {
+                    result = self.wire.read(&mut buffer) => match result {
+                        Ok(size) if size > 0 => { receive(self.clock, &mut self.client, &buffer[..size]); }
+                        _ => break,
+                    },
+                    () = sleep_until(deadline.into()) => {}
+                }
+            }
+        })
+        .await;
     }
 
     async fn drive(
-        mut self,
+        &mut self,
         inbox: &mpsc::Sender<Inbound>,
         mut packets: mpsc::Receiver<Datagram>,
     ) -> Result<()> {
@@ -284,9 +345,6 @@ impl Relay {
                 }
                 packet = packets.recv() => {
                     let Some(packet) = packet else {
-                        if self.client.delete(TurnInstant::from_std(self.clock)).is_ok() {
-                            let _ = flush(self.clock, &mut self.client, &mut self.wire).await;
-                        }
                         return Ok(());
                     };
                     self.send(packet).await?;
@@ -344,4 +402,108 @@ async fn flush(clock: Instant, client: &mut TurnClient, wire: &mut Wire) -> Resu
         wire.write(packet.data.as_ref()).await?;
     }
     Ok(deadline)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn server(urls: &[&str]) -> Server {
+        Server {
+            urls: urls.iter().map(ToString::to_string).collect(),
+            username: "test-user".into(),
+            credential: "test-secret".into(),
+        }
+    }
+
+    #[test]
+    fn parses_turn_transports_default_ports_and_explicit_443() {
+        let cases = [
+            ("turn:relay.example", "relay.example", 3478, Path::Udp),
+            (
+                "turn:192.0.2.9:443?transport=udp",
+                "192.0.2.9",
+                443,
+                Path::Udp,
+            ),
+            (
+                "turn:relay.example:443?transport=tcp",
+                "relay.example",
+                443,
+                Path::Tcp,
+            ),
+            ("turns:relay.example", "relay.example", 5349, Path::Tls),
+            (
+                "turns:[2001:db8::1]:443?transport=tcp",
+                "2001:db8::1",
+                443,
+                Path::Tls,
+            ),
+        ];
+        let urls: Vec<_> = cases.iter().map(|(url, ..)| *url).collect();
+        for (endpoint, (_, host, port, path)) in Endpoint::from_servers(&[server(&urls)])
+            .unwrap()
+            .into_iter()
+            .zip(cases)
+        {
+            assert_eq!(
+                (endpoint.host.as_str(), endpoint.port, endpoint.path),
+                (host, port, path)
+            );
+            assert_eq!(endpoint.user, "test-user");
+            assert_eq!(endpoint.password, "test-secret");
+        }
+    }
+
+    #[test]
+    fn rejects_non_turn_urls_unsupported_transports_and_invalid_authorities() {
+        for url in [
+            "relay.example",
+            "stun:relay.example",
+            "https:relay.example",
+            "turns:relay.example?transport=udp",
+            "turn:relay.example?transport=dtls",
+            "turn:relay.example?transport=udp&x=1",
+            "turn://relay.example",
+            "turn:relay.example/",
+            "turn:relay.example\\extra",
+            "turn:relay.example#fragment",
+            "turn:user@relay.example",
+            "turn:",
+            "turn:relay.example:0",
+            "turn:relay.example:65536",
+            "turn:relay.example\n",
+            "turn:2001:db8::1",
+        ] {
+            assert!(
+                Endpoint::from_servers(&[server(&[url])]).is_err(),
+                "{url:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn bounds_endpoint_count_and_requires_credentials() {
+        assert!(Endpoint::from_servers(&[]).is_err());
+        assert!(Endpoint::from_servers(&[server(&[])]).is_err());
+        assert_eq!(
+            Endpoint::from_servers(&[server(&["turn:relay.example"; 8])])
+                .unwrap()
+                .len(),
+            8
+        );
+        assert!(
+            Endpoint::from_servers(&[
+                server(&["turn:relay.example"; 8]),
+                server(&["turn:another.example"])
+            ])
+            .is_err()
+        );
+        let mut missing_user = server(&["turn:relay.example"]);
+        missing_user.username.clear();
+        assert!(Endpoint::from_servers(&[missing_user]).is_err());
+        let mut missing_credential = server(&["turn:relay.example"]);
+        missing_credential.credential.clear();
+        assert!(Endpoint::from_servers(&[missing_credential]).is_err());
+    }
 }
