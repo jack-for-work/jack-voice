@@ -83,3 +83,7 @@ jobs:
             git branch main refs/remotes/origin/main
           fi
           moon run :fmt-check :lint :test :build :test-nb-lexicon
+      - name: Install Chromium and coturn for the WebRTC loopback
+        run: apt-get install -y --no-install-recommends chromium coturn openssl
+      - name: Test WebRTC audio over TURN
+        run: python scripts/test-webrtc.py target/x86_64-unknown-linux-gnu/release/jack-voice

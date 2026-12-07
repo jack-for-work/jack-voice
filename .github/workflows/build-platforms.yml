@@ -108,9 +108,17 @@ jobs:
           if ! git show-ref --verify --quiet refs/heads/main; then
             git branch main refs/remotes/origin/main
           fi
-          moon run :lint :test :build
+          moon run :fmt-check :lint :test :build
           moon run :smoke
-          printf 'path=%s\n' "$(python scripts/platform-build.py archive-path)" >> "$GITHUB_OUTPUT"
+          archive=$(python scripts/platform-build.py archive-path)
+          binary="$(dirname "$archive")/jack-voice"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            binary="$binary.exe"
+          fi
+          printf 'path=%s\n' "$archive" >> "$GITHUB_OUTPUT"
+          printf '| File | Bytes |\n| --- | ---: |\n| %s | %s |\n| %s | %s |\n' \
+            "$(basename "$binary")" "$(wc -c < "$binary")" \
+            "$(basename "$archive")" "$(wc -c < "$archive")" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Smoke-test Windows with a non-ASCII temp path
         if: runner.os == 'Windows'
         shell: pwsh

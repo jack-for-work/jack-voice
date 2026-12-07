@@ -1,0 +1,75 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>jack-voice WebRTC loopback peer</title>
+<script type="module">
+const post = (url, value) => fetch(url, {method: "POST", body: JSON.stringify(value)});
+const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+try {
+  const server = await fetch("/config").then(r => r.json());
+  const pc = new RTCPeerConnection({iceTransportPolicy: "relay", iceServers: [server]});
+  const mic = await navigator.mediaDevices.getUserMedia({
+    audio: {autoGainControl: false, noiseSuppression: false, echoCancellation: false},
+  });
+  pc.addTrack(mic.getAudioTracks()[0], mic);
+  const context = new AudioContext();
+  await context.resume();
+  const analyser = context.createAnalyser();
+  analyser.fftSize = 4096;
+  analyser.smoothingTimeConstant = 0;
+  const audio = new Audio();
+  audio.volume = 0.01;
+  pc.ontrack = ({track}) => {
+    const stream = new MediaStream([track]);
+    audio.srcObject = stream;
+    void audio.play();
+    const source = context.createMediaStreamSource(stream);
+    source.connect(analyser);
+    const mute = context.createGain();
+    mute.gain.value = 0.001;
+    analyser.connect(mute).connect(context.destination);
+  };
+
+  await pc.setLocalDescription(await pc.createOffer());
+  for (let i = 0; pc.iceGatheringState !== "complete" && i < 150; i++) await wait(50);
+  if (pc.iceGatheringState !== "complete") throw new Error("ICE gathering timed out");
+  const lines = pc.localDescription.sdp.split("\r\n");
+  const candidates = lines.filter(line => line.startsWith("a=candidate:")).map(line => line.slice(2));
+  const sdp = lines.filter(line => !line.startsWith("a=candidate:")).join("\r\n");
+  await pc.setRemoteDescription(await post("/offer", {sdp, candidates}).then(r => r.json()));
+
+  const spectrum = new Float32Array(analyser.frequencyBinCount);
+  let heardReply = false;
+  let passed = false;
+  let inboundAudio;
+  let peak = -Infinity;
+  for (let i = 0; i < 200; i++) {
+    await wait(50);
+    analyser.getFloatFrequencyData(spectrum);
+    const bin = Math.round(660 * analyser.fftSize / context.sampleRate);
+    peak = Math.max(peak, ...spectrum.subarray(bin - 2, bin + 3));
+    if (peak > -40) heardReply = true;
+    const stats = await pc.getStats();
+    const transport = [...stats.values()].find(s => s.type === "transport" && s.selectedCandidatePairId);
+    const pair = stats.get(transport?.selectedCandidatePairId);
+    const inbound = [...stats.values()].find(s => s.type === "inbound-rtp" && s.kind === "audio");
+    inboundAudio = inbound;
+    const outbound = [...stats.values()].find(s => s.type === "outbound-rtp" && s.kind === "audio");
+    if (!heardReply || !pair || !inbound?.packetsReceived || !outbound?.packetsSent) continue;
+    for (const id of [pair.localCandidateId, pair.remoteCandidateId]) {
+      if (stats.get(id)?.candidateType !== "relay") throw new Error("Selected candidate was not a relay");
+    }
+    for (const rtp of [inbound, outbound]) {
+      if (stats.get(rtp.codecId)?.mimeType.toLowerCase() !== "audio/opus") throw new Error("Opus required");
+    }
+    passed = true;
+    break;
+  }
+  if (!heardReply) throw new Error(`No 660 Hz reply from Desktop (peak ${peak}, packets ${inboundAudio?.packetsReceived}, level ${inboundAudio?.audioLevel}, context ${context.state})`);
+  if (!passed) throw new Error("Audio transport statistics were unavailable");
+  await post("/result", {passed});
+  // Python closes the session after collecting diagnostics.
+} catch (error) {
+  await post("/result", {error: String(error)});
+}
+</script>

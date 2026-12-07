@@ -33,3 +33,36 @@ Audio is mono signed PCM16 little-endian at 24,000 Hz. The frame length counts P
 Loads and synthesis run in input order. After each chunk finishes inference, its frames are eligible for output, with up to 5 ms of samples held for the limiter. The client should drain stdout and stderr continuously while writing requests. Cancellation can arrive while inference is running. An audio frame already being written can finish before `cancelled`. No frames for the cancelled request follow `cancelled`. The client should discard that request's buffered audio for barge-in. EOF on stdin lets accepted work drain, then the engine exits.
 
 Other error codes are `load_failed`, `invalid_json`, `invalid_request`, `invalid_id`, `request_too_large`, `unsupported_version`, `unknown_request`, and `unknown_id`. The type field is extensible. For example, a future revision can add `transcribe`. Version 1 returns `unknown_request` for that type.
+
+## WebRTC transport (version 2)
+
+Use version 2 for WebRTC messages. The same process accepts the version 1 requests above, including `load` to supply a voice for WebRTC synthesis. A transport session can start before any model is loaded. Desktop owns signalling and forwards the phone's authenticated offer and ICE candidates along with credentials issued for Jack's TURN relay. Offer one audio m-line with Opus, with `sendrecv` for voice or `sendonly` for dictation.
+
+Include only relay candidates in the offer and in subsequent ICE messages. The engine gathers only TURN candidates and sends its complete candidate list in the answer SDP. It accepts `turn:host:port?transport=udp`, `turn:host:port?transport=tcp`, and `turns:host:port?transport=tcp` URLs, including TCP and TLS on port 443. TLS verifies the TURN server using the system trust store. The connection from a TURN server to its peer carries UDP and the WebRTC session uses DTLS-SRTP on every path. The phone must also use relay-only ICE.
+
+| Type | Fields | Behavior |
+| --- | --- | --- |
+| `webrtc_open` | `id`, `sdp`, `ice_servers` | Opens a session using a remote SDP offer. Each ICE server has a `urls` array, `username` and `credential`. Supply up to eight TURN URLs. |
+| `webrtc_ice` | `id`, `candidate` | Adds a remote relay candidate as an SDP attribute value beginning with `candidate:`. Up to 32 distinct remote relay endpoints are allowed. Omit browser end-of-candidates markers. |
+| `webrtc_begin_turn` | `id`, `turn_id` | Starts measuring a voice or dictation turn. Begin the turn when the client starts the interaction, including before `webrtc_connected` if appropriate. |
+| `webrtc_reply_pcm` | `id`, `turn_id` | Queues audio to the phone. Immediately after the JSON LF, write a four-byte little-endian PCM length and the PCM bytes. Use an even byte length from 2 to 1,920. |
+| `webrtc_speak` | `id`, `session_id`, `turn_id`, `text`, `locale`, `speed` | Queues speech for a locale loaded via version 1. Speech goes to the active call. Here `id` identifies the synthesis request. |
+| `webrtc_cancel` | `id` | Cancels active or queued synthesis with this speech ID and discards its unsent frames. Frames already sent may play. |
+| `webrtc_end_turn` | `id`, `turn_id`, optional `markers` | Ends the turn, discards queued reply audio, and emits its diagnostics. `markers` accepts `false_stop` and `clipped_start` booleans and defaults each to false. |
+| `webrtc_close` | `id` | Closes the session, finalizes an open turn and releases its TURN allocations. |
+
+Except where identified as a speech ID, `id` is the session ID. Only one session and one turn within it may be active at once. IDs occupy 1 to 128 UTF-8 bytes and must be opaque correlation IDs. Pass up to 10 seconds of reply audio ahead of real time. If `webrtc_reply_pcm` is rejected with `playback_queue_full`, retry after the transport has played more of the queued audio. A malformed binary length or truncated frame ends the stdio stream because the next JSON boundary cannot be recovered.
+
+| Type | Fields | Behavior |
+| --- | --- | --- |
+| `webrtc_answer` | `id`, `sdp` | The SDP answer to relay to the phone, including the engine's relay candidates. |
+| `webrtc_connected` | `id` | ICE and DTLS-SRTP are ready for media. |
+| `webrtc_mic_pcm` | `id`, `seq`, `sample_rate` | The four-byte length and PCM bytes immediately follow the LF, using the same framing as version 1 `audio`. The sequence starts at 0 for a new session. Frames arrive throughout the call for Desktop's speech-to-text. |
+| `done`, `cancelled`, `error` | speech `id` | Version 2 terminal synthesizer responses. `done` marks the end of synthesis and means audio was submitted to the playback queue. Playback can continue after `done`. End the turn to discard remaining queued audio after synthesis completes. |
+| `webrtc_diagnostics` | `id`, `turn_id`, `stages_ms`, `stats`, `markers`, `complete` | One diagnostic per turn. A session that closes with a turn open emits it with `complete: false`. |
+| `webrtc_rejected` | `id` when valid, `code` | The request was rejected. For synthesis submission errors, `id` refers to the speech ID. |
+| `webrtc_closed` | `id`, `code` | Terminal session event, including when gathering, negotiation or connection fails. |
+
+PCM in both directions is signed 16-bit little-endian mono at 24,000 Hz. On the wire, Opus uses the standard 48 kHz RTP clock. Desktop should drain stdout continuously and run recognition and voice-activity detection over the microphone stream.
+
+The diagnostic uses milliseconds relative to the engine's monotonic session clock. `stages_ms` contains `started`, `ended`, `first_mic_pcm`, `first_reply_queued`, and `first_reply_sent`. `stats` contains `rtt_ms`, `jitter_ms`, `ingress_loss_fraction`, `egress_loss_fraction`, and `turn_path` (`udp`, `tcp` or `tls` on the engine side). A measurement that is unavailable is `null`. Diagnostics carry only opaque identifiers, timings, counters or flags. Audio, text, transcripts, SDP, addresses and credentials are excluded from diagnostics.

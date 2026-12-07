@@ -1,4 +1,5 @@
 use crate::audio::{FRAME_SAMPLES, Limiter, SAMPLE_RATE};
+use crate::webrtc::{self, Command, Session};
 use crate::{Locale, Speed};
 use anyhow::{Result, ensure};
 use ort::session::RunOptions;
@@ -9,8 +10,10 @@ use std::io::{self, BufRead, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, mpsc};
+use std::thread::Scope;
 
 const VERSION: u32 = 1;
+const WEBRTC_VERSION: u32 = 2;
 const MAX_LINE_BYTES: u64 = 256 * 1024;
 
 #[derive(Deserialize)]
@@ -31,6 +34,43 @@ enum Request {
     Cancel {
         id: String,
     },
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+enum WebrtcRequest {
+    #[serde(rename = "webrtc_open")]
+    Open {
+        id: String,
+        #[serde(flatten)]
+        offer: webrtc::Offer,
+    },
+    #[serde(rename = "webrtc_ice")]
+    Ice { id: String, candidate: String },
+    #[serde(rename = "webrtc_begin_turn")]
+    BeginTurn { id: String, turn_id: String },
+    #[serde(rename = "webrtc_end_turn")]
+    EndTurn {
+        id: String,
+        turn_id: String,
+        #[serde(default)]
+        markers: webrtc::TurnMarkers,
+    },
+    #[serde(rename = "webrtc_reply_pcm")]
+    ReplyPcm { id: String, turn_id: String },
+    #[serde(rename = "webrtc_speak")]
+    Speak {
+        id: String,
+        session_id: String,
+        turn_id: String,
+        text: String,
+        locale: Locale,
+        speed: Speed,
+    },
+    #[serde(rename = "webrtc_cancel")]
+    Cancel { id: String },
+    #[serde(rename = "webrtc_close")]
+    Close { id: String },
 }
 
 #[derive(Serialize)]
@@ -63,10 +103,12 @@ enum Response<'a> {
 }
 
 #[derive(Serialize)]
-struct Envelope<'a> {
+struct Envelope<'a, T> {
     version: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    id: Option<&'a str>,
     #[serde(flatten)]
-    response: Response<'a>,
+    response: T,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -127,10 +169,21 @@ struct ResponseWriter<W> {
 
 impl<W: Write> ResponseWriter<W> {
     fn respond(&mut self, response: Response<'_>, pcm: &[i16]) -> io::Result<()> {
+        self.write(VERSION, None, response, pcm)
+    }
+
+    fn write(
+        &mut self,
+        version: u32,
+        id: Option<&str>,
+        response: impl Serialize,
+        pcm: &[i16],
+    ) -> io::Result<()> {
         serde_json::to_writer(
             &mut self.output,
             &Envelope {
-                version: VERSION,
+                version,
+                id,
                 response,
             },
         )?;
@@ -158,19 +211,36 @@ impl<W: Write> ResponseWriter<W> {
             &[],
         )
     }
+    fn transport_error(&mut self, id: Option<&str>, code: &'static str) -> io::Result<()> {
+        self.write(WEBRTC_VERSION, id, webrtc::Notice::Rejected { code }, &[])
+    }
 }
 
 struct Connection<W> {
     writer: Mutex<ResponseWriter<W>>,
-    active: Mutex<HashMap<String, Arc<Cancellation>>>,
+    active: Mutex<HashMap<(u32, String), Arc<Cancellation>>>,
 }
 
 impl<W: Write> Connection<W> {
-    fn cancel(&self, id: &str) -> io::Result<()> {
-        let token = lock(&self.active).remove(id);
+    fn register(&self, version: u32, id: &str) -> Option<Arc<Cancellation>> {
+        let mut active = lock(&self.active);
+        let std::collections::hash_map::Entry::Vacant(entry) =
+            active.entry((version, id.to_owned()))
+        else {
+            return None;
+        };
+        let token = Arc::new(Cancellation::default());
+        entry.insert(Arc::clone(&token));
+        Some(token)
+    }
+
+    fn cancel(&self, version: u32, id: &str) -> io::Result<()> {
+        let token = lock(&self.active).remove(&(version, id.to_owned()));
         if let Some(token) = token {
             token.cancel();
-            lock(&self.writer).respond(Response::Cancelled { id }, &[])
+            lock(&self.writer).write(version, None, Response::Cancelled { id }, &[])
+        } else if version == WEBRTC_VERSION {
+            lock(&self.writer).transport_error(Some(id), "unknown_id")
         } else {
             lock(&self.writer).error(
                 Some(id),
@@ -180,20 +250,38 @@ impl<W: Write> Connection<W> {
         }
     }
 
-    fn finish(&self, id: &str, token: &Arc<Cancellation>, result: Result<()>) -> io::Result<()> {
+    fn finish(
+        &self,
+        version: u32,
+        id: &str,
+        token: &Arc<Cancellation>,
+        result: Result<()>,
+    ) -> io::Result<()> {
+        let key = (version, id.to_owned());
         let mut writer = lock(&self.writer);
         {
             let mut active = lock(&self.active);
             if !active
-                .get(id)
+                .get(&key)
                 .is_some_and(|current| Arc::ptr_eq(current, token))
             {
                 return Ok(());
             }
-            active.remove(id);
+            active.remove(&key);
         }
         match result {
-            Ok(()) => writer.respond(Response::Done { id }, &[]),
+            Ok(()) => writer.write(version, None, Response::Done { id }, &[]),
+            Err(_) if version == WEBRTC_VERSION => writer.write(
+                WEBRTC_VERSION,
+                None,
+                Response::Error {
+                    id: Some(id),
+                    locale: None,
+                    code: "synthesis_failed",
+                    message: "WebRTC speech failed",
+                },
+                &[],
+            ),
             Err(error) => writer.error(Some(id), "synthesis_failed", &format!("{error:#}")),
         }
     }
@@ -212,6 +300,7 @@ enum Work {
         locale: Locale,
         speed: Speed,
         token: Arc<Cancellation>,
+        reply: Option<webrtc::Playback>,
     },
 }
 
@@ -227,7 +316,11 @@ pub fn serve(
     std::thread::scope(|scope| {
         let (queue, pending) = mpsc::channel();
         let worker = scope.spawn(|| work(&connection, pending, &mut synthesizer));
-        let result = read_requests(&mut input, &connection, &queue);
+        let mut session = None;
+        let result = read_requests(&mut input, &connection, &queue, scope, &mut session);
+        if let Some(session) = session.take() {
+            session.close();
+        }
         drop(queue);
         let worker_result = worker
             .join()
@@ -236,10 +329,12 @@ pub fn serve(
     })
 }
 
-fn read_requests(
+fn read_requests<'scope>(
     input: &mut impl BufRead,
-    connection: &Connection<impl Write>,
+    connection: &'scope Connection<impl Write + Send>,
     queue: &mpsc::Sender<Work>,
+    scope: &'scope Scope<'scope, '_>,
+    session: &mut Option<Session<'scope>>,
 ) -> io::Result<()> {
     let mut line = Vec::new();
     loop {
@@ -278,6 +373,22 @@ fn read_requests(
             .and_then(Value::as_str)
             .filter(|id| valid_id(id))
             .map(str::to_owned);
+        if value.get("version").and_then(Value::as_u64) == Some(u64::from(WEBRTC_VERSION)) {
+            let pcm = if value.get("type").and_then(Value::as_str) == Some("webrtc_reply_pcm") {
+                match read_pcm(input) {
+                    Ok(pcm) => pcm,
+                    Err(error) => {
+                        lock(&connection.writer)
+                            .transport_error(id.as_deref(), "invalid_pcm_frame")?;
+                        return Err(error);
+                    }
+                }
+            } else {
+                Vec::new()
+            };
+            handle_webrtc(connection, scope, session, queue, value, id.as_deref(), pcm)?;
+            continue;
+        }
         if value.get("version").and_then(Value::as_u64) != Some(u64::from(VERSION)) {
             lock(&connection.writer).error(
                 id.as_deref(),
@@ -326,32 +437,25 @@ fn read_requests(
                 locale,
                 speed,
             } if valid_id(&id) => {
-                let token = Arc::new(Cancellation::default());
-                let inserted = match lock(&connection.active).entry(id.clone()) {
-                    std::collections::hash_map::Entry::Occupied(_) => false,
-                    std::collections::hash_map::Entry::Vacant(entry) => {
-                        entry.insert(Arc::clone(&token));
-                        true
-                    }
-                };
-                if !inserted {
+                let Some(token) = connection.register(VERSION, &id) else {
                     lock(&connection.writer).error(
                         Some(&id),
                         "duplicate_id",
                         "speech request id already active",
                     )?;
                     continue;
-                }
+                };
                 Work::Speak {
                     id,
                     text,
                     locale,
                     speed,
                     token,
+                    reply: None,
                 }
             }
             Request::Cancel { id } if valid_id(&id) => {
-                connection.cancel(&id)?;
+                connection.cancel(VERSION, &id)?;
                 continue;
             }
             _ => {
@@ -366,6 +470,156 @@ fn read_requests(
         queue
             .send(job)
             .map_err(|_| io::Error::other("synthesis worker stopped"))?;
+    }
+}
+
+fn read_pcm(input: &mut impl BufRead) -> io::Result<Vec<i16>> {
+    let mut length = [0; 4];
+    input.read_exact(&mut length)?;
+    let length = u32::from_le_bytes(length) as usize;
+    if !(2..=webrtc::MAX_FRAME * 2).contains(&length) || !length.is_multiple_of(2) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "invalid PCM frame length",
+        ));
+    }
+    let mut bytes = [0; webrtc::MAX_FRAME * 2];
+    input.read_exact(&mut bytes[..length])?;
+    Ok(bytes[..length]
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|pair| i16::from_le_bytes(*pair))
+        .collect())
+}
+
+fn handle_webrtc<'scope>(
+    connection: &'scope Connection<impl Write + Send>,
+    scope: &'scope Scope<'scope, '_>,
+    session: &mut Option<Session<'scope>>,
+    queue: &mpsc::Sender<Work>,
+    value: Value,
+    id: Option<&str>,
+    pcm: Vec<i16>,
+) -> io::Result<()> {
+    let reject = |code| lock(&connection.writer).transport_error(id, code);
+    if id.is_none() {
+        return reject("invalid_id");
+    }
+    let request: WebrtcRequest = match serde_json::from_value(value) {
+        Ok(request) => request,
+        Err(_) => return reject("invalid_request"),
+    };
+    if session.as_ref().is_some_and(Session::is_finished)
+        && let Some(expired) = session.take()
+    {
+        expired.close();
+    }
+    let report = |result| match result {
+        Ok(()) => Ok(()),
+        Err(code) => reject(code),
+    };
+    let matches_id = |session: &Session<'_>, id: &str| session.id == id;
+    match request {
+        WebrtcRequest::Open { id, offer } => {
+            if session.is_some() {
+                return reject("session_active");
+            }
+            let session_id = id.clone();
+            match Session::start(scope, id, offer, move |notice, pcm| {
+                lock(&connection.writer).write(WEBRTC_VERSION, Some(&session_id), notice, pcm)
+            }) {
+                Ok(opened) => {
+                    *session = Some(opened);
+                    Ok(())
+                }
+                Err(_) => reject("invalid_offer"),
+            }
+        }
+        WebrtcRequest::Ice { id, candidate } => report(
+            session
+                .as_ref()
+                .filter(|session| matches_id(session, &id))
+                .ok_or("unknown_session")
+                .and_then(|session| {
+                    webrtc::parse_candidate(&candidate)
+                        .map_err(|_| "invalid_candidate")
+                        .and_then(|candidate| session.send(Command::Ice(candidate)))
+                }),
+        ),
+        WebrtcRequest::BeginTurn { id, turn_id } if valid_id(&turn_id) => report(
+            session
+                .as_mut()
+                .filter(|session| matches_id(session, &id))
+                .ok_or("unknown_session")
+                .and_then(|session| session.begin(turn_id)),
+        ),
+        WebrtcRequest::EndTurn {
+            id,
+            turn_id,
+            markers,
+        } if valid_id(&turn_id) => report(
+            session
+                .as_mut()
+                .filter(|session| matches_id(session, &id))
+                .ok_or("unknown_session")
+                .and_then(|session| session.end(&turn_id, markers)),
+        ),
+        WebrtcRequest::ReplyPcm { id, turn_id } if valid_id(&turn_id) => report(
+            session
+                .as_ref()
+                .filter(|session| matches_id(session, &id))
+                .ok_or("unknown_session")
+                .and_then(|session| session.playback(&turn_id))
+                .and_then(|playback| match playback.queue(&pcm, None) {
+                    Ok(true) => Ok(()),
+                    Ok(false) => Err("playback_queue_full"),
+                    Err(code) => Err(code),
+                }),
+        ),
+        WebrtcRequest::Speak {
+            id,
+            session_id,
+            turn_id,
+            text,
+            locale,
+            speed,
+        } if valid_id(&session_id) && valid_id(&turn_id) => {
+            let playback = match session
+                .as_ref()
+                .filter(|session| matches_id(session, &session_id))
+                .ok_or("unknown_session")
+                .and_then(|session| session.playback(&turn_id))
+            {
+                Ok(playback) => playback,
+                Err(code) => return reject(code),
+            };
+            let Some(token) = connection.register(WEBRTC_VERSION, &id) else {
+                return reject("duplicate_id");
+            };
+            queue
+                .send(Work::Speak {
+                    id,
+                    text,
+                    locale,
+                    speed,
+                    token,
+                    reply: Some(playback),
+                })
+                .map_err(|_| io::Error::other("synthesis worker stopped"))
+        }
+        WebrtcRequest::Cancel { id } => connection.cancel(WEBRTC_VERSION, &id),
+        WebrtcRequest::Close { id } => {
+            if session.as_ref().is_some_and(|active| active.id == id)
+                && let Some(closing) = session.take()
+            {
+                closing.close();
+                Ok(())
+            } else {
+                reject("unknown_session")
+            }
+        }
+        _ => reject("invalid_id"),
     }
 }
 
@@ -408,7 +662,13 @@ fn work(
                 locale,
                 speed,
                 token,
+                reply,
             } => {
+                let version = if reply.is_some() {
+                    WEBRTC_VERSION
+                } else {
+                    VERSION
+                };
                 if token.is_cancelled() {
                     continue;
                 }
@@ -419,19 +679,32 @@ fn work(
                         if token.is_cancelled() {
                             return Ok(false);
                         }
-                        let mut writer = lock(&connection.writer);
-                        if token.is_cancelled() {
-                            return Ok(false);
+                        if let Some(reply) = &reply {
+                            loop {
+                                match reply.queue(pcm, Some(&token)) {
+                                    Ok(true) => break,
+                                    Ok(false) => {
+                                        std::thread::sleep(std::time::Duration::from_millis(10))
+                                    }
+                                    Err("turn_ended") => return Ok(false),
+                                    Err(code) => return Err(io::Error::other(code)),
+                                }
+                            }
+                        } else {
+                            let mut writer = lock(&connection.writer);
+                            if token.is_cancelled() {
+                                return Ok(false);
+                            }
+                            writer.respond(
+                                Response::Audio {
+                                    id: &id,
+                                    seq,
+                                    sample_rate: SAMPLE_RATE,
+                                },
+                                pcm,
+                            )?;
+                            seq += 1;
                         }
-                        writer.respond(
-                            Response::Audio {
-                                id: &id,
-                                seq,
-                                sample_rate: SAMPLE_RATE,
-                            },
-                            pcm,
-                        )?;
-                        seq += 1;
                     }
                     Ok(true)
                 };
@@ -443,10 +716,19 @@ fn work(
                     writing = write_pcm(&limiter.process(waveform));
                     matches!(writing, Ok(true))
                 });
-                if writing? && result.is_ok() && !token.is_cancelled() {
-                    write_pcm(&limiter.finish())?;
-                }
-                connection.finish(&id, &token, result)?;
+                let output_result = writing.and_then(|keep_writing| {
+                    if keep_writing && result.is_ok() && !token.is_cancelled() {
+                        write_pcm(&limiter.finish())?;
+                    }
+                    Ok(())
+                });
+                let result = if reply.is_some() {
+                    output_result.map_err(anyhow::Error::from).and(result)
+                } else {
+                    output_result?;
+                    result
+                };
+                connection.finish(version, &id, &token, result)?;
             }
         }
     }
