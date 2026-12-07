@@ -20,7 +20,8 @@ import threading
 import time
 import wave
 
-RATE = 24000
+MIC_RATE = 16000
+REPLY_RATE = 24000
 ID = "session"
 TURN = "turn"
 PEER = Path(__file__).with_name("webrtc-peer.html")
@@ -39,7 +40,7 @@ def matches_tone(pcm, frequency):
         samples.byteswap()
     powers = []
     for candidate in (frequency - 100, frequency, frequency + 100):
-        angles = [2 * math.pi * candidate * i / RATE for i in range(len(samples))]
+        angles = [2 * math.pi * candidate * i / MIC_RATE for i in range(len(samples))]
         real = sum(sample * math.cos(angle) for sample, angle in zip(samples, angles))
         imag = sum(sample * math.sin(angle) for sample, angle in zip(samples, angles))
         powers.append(math.hypot(real, imag) / len(samples))
@@ -247,7 +248,7 @@ def test(binary, chromium, address, directory, transport, synthesis=False):
             pcm = bytearray()
             for _ in range(20):
                 event, data = expect("webrtc_mic_pcm", 3)
-                assert event["sample_rate"] == RATE, event
+                assert event["sample_rate"] == MIC_RATE, event
                 pcm.extend(data)
                 if len(pcm) >= 4800 and matches_tone(pcm, 440):
                     break
@@ -256,14 +257,14 @@ def test(binary, chromium, address, directory, transport, synthesis=False):
             if synthesis:
                 style = directory / "style.bin"
                 # The fixture returns the style row directly as a waveform.
-                style.write_bytes(struct.pack("<256f", *(0.25 * math.sin(2 * math.pi * reply_tone * i / RATE) for i in range(256))))
+                style.write_bytes(struct.pack("<256f", *(0.25 * math.sin(2 * math.pi * reply_tone * i / REPLY_RATE) for i in range(256))))
                 request(engine, "load", version=1, id="fixture", locale="en", model_path=str(MODEL), voice_path=str(style))
                 expect("ready", version=1, response_id="fixture")
                 request(engine, "webrtc_speak", id="speech", session_id=ID, turn_id=TURN, locale="en",
                         speed="normal", text="Quetzalcoatl whispered softly. " * 180)
                 expect("done", response_id="speech")
             else:
-                reply = tone(reply_tone, RATE, 480)
+                reply = tone(reply_tone, REPLY_RATE, 480)
                 for i in range(100):
                     request(engine, "webrtc_reply_pcm", reply, turn_id=TURN)
                     if i % 20 == 0:

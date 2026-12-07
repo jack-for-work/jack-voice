@@ -63,6 +63,6 @@ Except where identified as a speech ID, `id` is the session ID. Only one session
 | `webrtc_rejected` | `id` when valid, `code` | The request was rejected. For synthesis submission errors, `id` refers to the speech ID. |
 | `webrtc_closed` | `id`, `code` | Terminal session event, including when gathering, negotiation or connection fails. |
 
-PCM in both directions is signed 16-bit little-endian mono at 24,000 Hz. On the wire, Opus uses the standard 48 kHz RTP clock. Desktop should drain stdout continuously and run recognition and voice-activity detection over the microphone stream.
+PCM in both directions is signed 16-bit little-endian mono. Microphone frames use 16,000 Hz for speech-to-text. Reply PCM uses the synthesis rate of 24,000 Hz. On the wire, Opus uses the standard 48 kHz RTP clock. Desktop should drain stdout continuously and run recognition and voice-activity detection over the microphone stream.
 
 The diagnostic uses milliseconds relative to the engine's monotonic session clock. `stages_ms` contains `started`, `ended`, `first_mic_pcm`, `first_reply_queued`, and `first_reply_sent`. `stats` contains `rtt_ms`, `jitter_ms`, `ingress_loss_fraction`, `egress_loss_fraction`, and `turn_path` (`udp`, `tcp` or `tls` on the engine side). A measurement that is unavailable is `null`. Diagnostics carry only opaque identifiers, timings, counters or flags. Audio, text, transcripts, SDP, addresses and credentials are excluded from diagnostics. Routing and pronunciation logging is disabled for version 2 synthesis, even with `JACK_VOICE_LOG=debug`.

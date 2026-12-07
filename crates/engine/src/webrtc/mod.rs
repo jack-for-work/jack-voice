@@ -21,10 +21,11 @@ use tokio::task::JoinSet;
 use tokio::time::{MissedTickBehavior, interval, sleep_until, timeout};
 use turn::{Datagram, Endpoint, Inbound, Path, Relay, Server};
 
-pub(crate) const SAMPLE_RATE: u32 = 24_000;
+const MIC_RATE: SampleRate = SampleRate::Hz16000;
+const REPLY_RATE: SampleRate = SampleRate::Hz24000;
 pub(crate) const MAX_FRAME: usize = 960;
 const OPUS_FRAME: usize = 480; // 20 ms, mono at the stdio sample rate.
-const QUEUE_SAMPLES: usize = SAMPLE_RATE as usize * 10;
+const QUEUE_SAMPLES: usize = REPLY_RATE.hz() as usize * 10;
 const MAX_REMOTE_CANDIDATES: usize = 32;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -309,10 +310,10 @@ struct Media {
 
 impl Media {
     fn new(started: Instant) -> Result<Self> {
-        let decoder = OpusDecoder::new(SampleRate::Hz24000, Channels::Mono)?;
-        let mut encoder = OpusEncoder::new(SampleRate::Hz24000, Channels::Mono, Application::Voip)?;
+        let decoder = OpusDecoder::new(MIC_RATE, Channels::Mono)?;
+        let mut encoder = OpusEncoder::new(REPLY_RATE, Channels::Mono, Application::Voip)?;
         encoder.set_bitrate(Bitrate::BitsPerSecond(
-            std::num::NonZeroU32::new(SAMPLE_RATE).unwrap(),
+            std::num::NonZeroU32::new(REPLY_RATE.hz()).unwrap(),
         ));
         encoder.set_complexity(5)?;
         Ok(Self {
@@ -463,8 +464,9 @@ impl Media {
 
     fn receive(&mut self, data: &[u8], emit: &mut Emit<'_>) -> io::Result<()> {
         // Opus packets may contain up to 120 ms of decoded PCM.
-        let mut pcm = [0; 2880];
-        let Ok(samples) = self.decoder.decode_i16(data, 2880, &mut pcm) else {
+        const MAX_DECODED_SAMPLES: usize = MIC_RATE.hz() as usize * 120 / 1000;
+        let mut pcm = [0; MAX_DECODED_SAMPLES];
+        let Ok(samples) = self.decoder.decode_i16(data, MAX_DECODED_SAMPLES, &mut pcm) else {
             return Ok(());
         };
         let now = self.elapsed();
@@ -475,7 +477,7 @@ impl Media {
             emit(
                 Notice::MicPcm {
                     seq: self.seq,
-                    sample_rate: SAMPLE_RATE,
+                    sample_rate: MIC_RATE.hz(),
                 },
                 frame,
             )?;
