@@ -4,9 +4,9 @@ jack-voice is the GPL-3.0 Brainstorm speech engine. Jack starts it as a separate
 
 | Reply locale | Model and voice | Slow | Normal | Fast |
 | --- | --- | ---: | ---: | ---: |
-| `en` | Kokoro-82M FP32 af_heart | 1.0× | 1.3× | 1.4× |
-| `nb-NO` | Canora Norwegian FP32 Ingrid | 1.3× | 1.4× | 1.45× |
-| `pt-BR` | Canora Portuguese FP32 Beatriz | 1.15× | 1.35× | 1.5× |
+| `en` | Kokoro-82M FP32 af_heart | 1.0× | 1.3× | 1.35× |
+| `nb-NO` | Canora Norwegian FP32 Ingrid | 1.3× | 1.4× | 1.43× |
+| `pt-BR` | Canora Portuguese FP32 Beatriz | 1.15× | 1.35× | 1.42× |
 
 jack-voice ships Windows x64, macOS arm64, and Linux x64. D1523 drops Intel macOS builds because Jack’s macOS app ships exclusively for Apple Silicon.
 
