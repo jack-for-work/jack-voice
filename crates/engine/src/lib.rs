@@ -5,6 +5,7 @@ mod frontend;
 mod nb_uttale;
 mod normalize;
 mod protocol;
+mod webrtc;
 
 pub use engine::Engine;
 pub use protocol::{Cancellation, Synthesizer, serve};

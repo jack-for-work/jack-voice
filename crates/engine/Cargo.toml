@@ -11,14 +11,21 @@ anyhow = "1.0"
 caseless = "=0.2.2"
 flate2 = "1.1"
 n2words = "=0.1.1"
+opus1 = { version = "=0.3.0", default-features = false, features = ["std", "heap"] }
 ort = { version = "=2.0.0-rc.12", default-features = false, features = ["std", "download-binaries", "tls-rustls", "api-24"] }
 pulldown-cmark = { version = "0.13", default-features = false }
 regex = "1.12"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.10"
+str0m = { version = "=0.26.0", default-features = false, features = ["rust-crypto"] }
 tempfile = "3"
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
+turn-client-proto = "=0.8.0"
 unicode-normalization = "0.1"
+url = "2"
+rustls-native-certs = "0.8"
 
 [build-dependencies]
 flate2 = "1.1"

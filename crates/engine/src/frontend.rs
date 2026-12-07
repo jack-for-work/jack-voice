@@ -373,12 +373,19 @@ pub fn ends_sentence(text: &str) -> bool {
     .ends_with(['.', '!', '?', '…'])
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum PhonemeLogging {
+    Silent,
+    Substitutions,
+    Routing,
+}
+
 pub fn phonemize(
     espeak: &Espeak,
     nb: &NbUttale,
     text: &str,
     locale: Locale,
-    debug: bool,
+    logging: PhonemeLogging,
     starts_sentence: bool,
 ) -> Result<Phones> {
     let text = text.replace(normalize::NUMBER_SPACE, " ");
@@ -386,7 +393,7 @@ pub fn phonemize(
     let mut start = 0;
     let mut language = locale;
     for (span, route) in routed_spans(nb, &text, locale, starts_sentence) {
-        if debug {
+        if logging == PhonemeLogging::Routing {
             eprintln!(
                 "jack-voice: debug word {:?} -> {:?} ({})",
                 &text[span.clone()],
@@ -416,6 +423,9 @@ pub fn phonemize(
     spell(espeak, &text[start..], language, &mut ipa)?;
 
     let ids = encode(&ipa, locale, |from, to| {
+        if logging == PhonemeLogging::Silent {
+            return;
+        }
         if let Some(to) = to {
             eprintln!("jack-voice: {locale:?} phoneme substitution {from} -> {to}");
         } else {
@@ -788,7 +798,14 @@ fn phonemize_test(espeak: &Espeak, word: &str, locale: Locale) -> Result<Phones>
         )
         .unwrap()
     });
-    phonemize(espeak, &TEST_NB, word, locale, false, true)
+    phonemize(
+        espeak,
+        &TEST_NB,
+        word,
+        locale,
+        PhonemeLogging::Substitutions,
+        true,
+    )
 }
 
 #[cfg(test)]
@@ -1223,9 +1240,16 @@ mod round_one_language_tests {
             let mut ipa = String::new();
             spell(&espeak, phrase, Locale::En, &mut ipa).unwrap();
             assert_eq!(
-                phonemize(&espeak, &lexicon, phrase, Locale::Nb, false, true)
-                    .unwrap()
-                    .ids,
+                phonemize(
+                    &espeak,
+                    &lexicon,
+                    phrase,
+                    Locale::Nb,
+                    PhonemeLogging::Substitutions,
+                    true
+                )
+                .unwrap()
+                .ids,
                 encode(&ipa, Locale::Nb, |_, _| {}),
                 "{phrase}"
             );
@@ -1236,7 +1260,15 @@ mod round_one_language_tests {
     fn routes_each_part_of_a_hyphenated_word() {
         let espeak = Espeak::new().unwrap();
         let lexicon = NbUttale::from_text("møtet\tˈmøːtə\nteam\tˈtiːm\n".into()).unwrap();
-        let actual = phonemize(&espeak, &lexicon, "Team-møtet", Locale::Nb, false, true).unwrap();
+        let actual = phonemize(
+            &espeak,
+            &lexicon,
+            "Team-møtet",
+            Locale::Nb,
+            PhonemeLogging::Substitutions,
+            true,
+        )
+        .unwrap();
         assert_eq!(actual.ids, encode("tˈiːmmˈøːtə", Locale::Nb, |_, _| {}));
     }
 
@@ -1364,9 +1396,16 @@ mod nb_uttale_timing_tests {
         let espeak = Espeak::new().unwrap();
         let nb = NbUttale::from_text("Bergen\tˈbærɡən\nfor\tˈfɔr\nkan\tˈkɑːn\n".into()).unwrap();
         assert_eq!(
-            phonemize(&espeak, &nb, "For Bergen kan", Locale::Nb, false, true)
-                .unwrap()
-                .ids,
+            phonemize(
+                &espeak,
+                &nb,
+                "For Bergen kan",
+                Locale::Nb,
+                PhonemeLogging::Substitutions,
+                true
+            )
+            .unwrap()
+            .ids,
             encode("fɔr bˈærɡən kˈɑːn", Locale::Nb, |_, _| {})
         );
     }
