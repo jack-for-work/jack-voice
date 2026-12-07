@@ -893,7 +893,7 @@ mod tests {
     fn validates_version_and_rejects_unknown_requests() {
         let input = concat!(
             "{\"version\":1,\"type\":\"transcribe\",\"id\":\"a\"}\n",
-            "{\"version\":2,\"type\":\"cancel\",\"id\":\"b\"}\n",
+            "{\"version\":3,\"type\":\"cancel\",\"id\":\"b\"}\n",
             "{\"version\":1,\"type\":\"cancel\",\"id\":\"c\"}\n",
             "{\"version\":1,\"type\":\"speak\",\"id\":\"d\",\"speed\":\"faster\"}\n",
             "invalid JSON\n"
