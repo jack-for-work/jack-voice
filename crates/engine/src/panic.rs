@@ -7,6 +7,7 @@
 
 use std::io::Write;
 use std::panic::{self, PanicHookInfo};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 const MAX_KIND: usize = 64;
 const MAX_LOCATION: usize = 128;
@@ -16,7 +17,14 @@ pub fn install_panic_hook() {
     panic::set_hook(Box::new(report));
 }
 
+static REPORTED: AtomicBool = AtomicBool::new(false);
+
 fn report(info: &PanicHookInfo<'_>) {
+    // The first panic is the one to report; later ones, such as a panic while
+    // unwinding, would only add lines.
+    if REPORTED.swap(true, Ordering::Relaxed) {
+        return;
+    }
     let thread = std::thread::current();
     let location = info.location();
     let line = panic_line(

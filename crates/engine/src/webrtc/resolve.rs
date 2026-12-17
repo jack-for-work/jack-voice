@@ -30,15 +30,14 @@ async fn lookup(host: &str, port: u16) -> Result<Vec<SocketAddr>> {
 #[cfg(target_os = "linux")]
 mod linux {
     use anyhow::Result;
-    use hickory_resolver::config::{LookupIpStrategy, ResolveHosts};
+    use hickory_resolver::Resolver;
+    use hickory_resolver::config::{LookupIpStrategy, ResolveHosts, ResolverConfig, ResolverOpts};
     use hickory_resolver::net::runtime::TokioRuntimeProvider;
     use hickory_resolver::system_conf::parse_resolv_conf;
-    use hickory_resolver::{Hosts, Resolver};
-    use std::net::SocketAddr;
-    use std::sync::Arc;
+    use std::net::{IpAddr, SocketAddr};
 
     // glibc queries the local machine when resolv.conf lists no name server.
-    const DEFAULT_RESOLV_CONF: &[u8] = b"nameserver 127.0.0.1\n";
+    const DEFAULT_NAME_SERVER: &[u8] = b"\nnameserver 127.0.0.1\n";
 
     pub(super) struct Sources {
         pub resolv_conf: Vec<u8>,
@@ -57,14 +56,49 @@ mod linux {
         }
     }
 
+    enum Plan {
+        Hosts(Vec<IpAddr>),
+        Dns(Box<(ResolverConfig, ResolverOpts)>),
+    }
+
     pub(super) async fn lookup(
         host: &str,
         port: u16,
         load: impl FnOnce() -> Sources + Send + 'static,
     ) -> Result<Vec<SocketAddr>> {
-        let sources = load();
-        let (mut config, mut options) = parse_resolv_conf(&sources.resolv_conf)
-            .or_else(|_| parse_resolv_conf(DEFAULT_RESOLV_CONF))?;
+        let name = host.to_owned();
+        // File reads can block for seconds; keep them off the engine's one-thread
+        // runtime. The caller's TURN deadline still bounds the wait.
+        let plan = tokio::task::spawn_blocking(move || plan(&name, &load())).await??;
+        let addresses = match plan {
+            Plan::Hosts(addresses) => addresses,
+            Plan::Dns(dns) => {
+                let (config, options) = *dns;
+                Resolver::builder_with_config(config, TokioRuntimeProvider::default())
+                    .with_options(options)
+                    .build()?
+                    .lookup_ip(host)
+                    .await?
+                    .iter()
+                    .collect()
+            }
+        };
+        Ok(addresses
+            .into_iter()
+            .map(|ip| SocketAddr::new(ip, port))
+            .collect())
+    }
+
+    fn plan(host: &str, sources: &Sources) -> Result<Plan> {
+        // Like glibc's files source: the name as given, both families, before any
+        // search domain or name server.
+        let addresses = hosts_lookup(&sources.hosts, host);
+        if !addresses.is_empty() {
+            return Ok(Plan::Hosts(addresses));
+        }
+        let (mut config, mut options) = parse_resolv_conf(&sources.resolv_conf).or_else(|_| {
+            parse_resolv_conf([sources.resolv_conf.as_slice(), DEFAULT_NAME_SERVER].concat())
+        })?;
         for server in &mut config.name_servers {
             for connection in &mut server.connections {
                 connection.port = sources.dns_port;
@@ -72,19 +106,30 @@ mod linux {
         }
         // Return both families like getaddrinfo; the TURN race tries each address.
         options.ip_strategy = LookupIpStrategy::Ipv4AndIpv6;
-        // The hosts table below replaces the one the builder would read itself.
+        // The hosts file was checked above and must not answer search-domain names.
         options.use_hosts_file = ResolveHosts::Never;
-        let mut hosts = Hosts::default();
-        hosts.read_hosts_conf(sources.hosts.as_slice())?;
-        let mut resolver = Resolver::builder_with_config(config, TokioRuntimeProvider::default())
-            .with_options(options)
-            .build()?;
-        resolver.set_hosts(Arc::new(hosts));
-        let addresses = resolver.lookup_ip(host).await?;
-        Ok(addresses
-            .iter()
-            .map(|ip| SocketAddr::new(ip, port))
-            .collect())
+        Ok(Plan::Dns(Box::new((config, options))))
+    }
+
+    /// Addresses listed for `name` in a hosts file, in file order.
+    fn hosts_lookup(hosts: &[u8], name: &str) -> Vec<IpAddr> {
+        let name = name.strip_suffix('.').unwrap_or(name);
+        let mut addresses = Vec::new();
+        for line in String::from_utf8_lossy(hosts).lines() {
+            let mut fields = line
+                .split('#')
+                .next()
+                .unwrap_or_default()
+                .split_whitespace();
+            let Some(Ok(address)) = fields.next().map(str::parse::<IpAddr>) else {
+                continue;
+            };
+            if fields.any(|alias| alias.eq_ignore_ascii_case(name)) && !addresses.contains(&address)
+            {
+                addresses.push(address);
+            }
+        }
+        addresses
     }
 }
 

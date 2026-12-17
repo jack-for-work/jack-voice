@@ -38,7 +38,7 @@ Other error codes are `load_failed`, `invalid_json`, `invalid_request`, `invalid
 
 Use version 2 for WebRTC messages. The same process accepts the version 1 requests above, including `load` to supply a voice for WebRTC synthesis. A transport session can start before any model is loaded. Desktop owns signalling and forwards the phone's authenticated offer and ICE candidates along with credentials issued for Jack's TURN relay. Offer one audio m-line with Opus, with `sendrecv` for voice or `sendonly` for dictation.
 
-Include only relay candidates in the offer and in subsequent ICE messages. The engine gathers only TURN candidates and sends those available after a short grace period following the first successful allocation in the answer SDP. It accepts `turn:host:port?transport=udp`, `turn:host:port?transport=tcp`, and `turns:host:port?transport=tcp` URLs, including TCP and TLS on port 443. TLS verifies the TURN server using the system trust store. On Linux the engine resolves TURN host names itself from `/etc/hosts` and the name servers in `/etc/resolv.conf`, without NSS modules; Windows and macOS use the system resolver. IP literals are used without a lookup. The connection from a TURN server to its peer carries UDP and the WebRTC session uses DTLS-SRTP on every path. The phone must also use relay-only ICE.
+Include only relay candidates in the offer and in subsequent ICE messages. The engine gathers only TURN candidates and sends those available after a short grace period following the first successful allocation in the answer SDP. It accepts `turn:host:port?transport=udp`, `turn:host:port?transport=tcp`, and `turns:host:port?transport=tcp` URLs, including TCP and TLS on port 443. TLS verifies the TURN server using the system trust store. On Linux the engine resolves TURN host names itself from `/etc/hosts` and the name servers in `/etc/resolv.conf`, without NSS modules. A name listed in `/etc/hosts` uses only the file's addresses, for both IPv4 and IPv6, and is not looked up in DNS; Windows and macOS use the system resolver. IP literals are used without a lookup. The connection from a TURN server to its peer carries UDP and the WebRTC session uses DTLS-SRTP on every path. The phone must also use relay-only ICE.
 
 Desktop requests TURN credentials with a TTL longer than the maximum call length. Calls are bounded to 60 minutes by default (D1578). A network change requires closing the session and opening a new one with a fresh offer, and the phone gets fresh TURN credentials on reconnect.
 
@@ -71,7 +71,7 @@ The diagnostic uses milliseconds relative to the engine's monotonic session cloc
 
 ## Panic report
 
-If the engine panics, it writes one line to stderr instead of the panic message:
+If the engine panics, it writes one line to stderr instead of the panic message. Only the first panic is reported; later panics, such as one during unwinding, write nothing:
 
 ```json
 {"version":2,"type":"engine_panic","kind":"jack-voice-webrtc","location":"crates/engine/src/webrtc/mod.rs:213"}

@@ -222,9 +222,26 @@ pub(super) async fn gather(
     while attempts.join_next().await.is_some() {}
 }
 
-/// Caps the address race at [`MAX_SERVERS`].
+/// Caps the address race at [`MAX_SERVERS`], keeping resolver order but always
+/// trying the first address of each family.
 fn select_servers(servers: Vec<SocketAddr>) -> Vec<SocketAddr> {
-    servers.into_iter().take(MAX_SERVERS).collect()
+    let first_v4 = servers.iter().position(SocketAddr::is_ipv4);
+    let first_v6 = servers.iter().position(SocketAddr::is_ipv6);
+    let reserved = [first_v4, first_v6].into_iter().flatten().count();
+    let mut spare = MAX_SERVERS.saturating_sub(reserved);
+    servers
+        .into_iter()
+        .enumerate()
+        .filter(|(index, _)| {
+            if Some(*index) == first_v4 || Some(*index) == first_v6 {
+                return true;
+            }
+            let keep = spare > 0;
+            spare = spare.saturating_sub(1);
+            keep
+        })
+        .map(|(_, server)| server)
+        .collect()
 }
 
 impl Relay {
