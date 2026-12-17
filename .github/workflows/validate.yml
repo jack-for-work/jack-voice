@@ -31,7 +31,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends build-essential ca-certificates curl git jq python-is-python3 xz-utils \
-            gcc-14=14.2.0-19 g++-14=14.2.0-19 binutils=2.44-3 libc6-dev=2.41-12+deb13u5
+            gcc-14=14.2.0-19 g++-14=14.2.0-19 binutils=2.44-3 libc6-dev=2.41-12+deb13u6
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,3 +87,31 @@ jobs:
         run: apt-get install -y --no-install-recommends chromium coturn openssl
       - name: Test WebRTC audio over TURN
         run: python scripts/test-webrtc.py target/x86_64-unknown-linux-gnu/release/jack-voice
+      - name: Upload the static Linux engine for the TURN hostname test
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: validate-linux-engine
+          path: target/x86_64-unknown-linux-gnu/release/jack-voice
+          if-no-files-found: error
+
+  turn-hostname:
+    name: Validate TURN hostname on newer glibc
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the static Linux engine
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: validate-linux-engine
+          path: target
+      - name: Test TURN hostname in Ubuntu 26.04
+        run: |
+          chmod +x target/jack-voice
+          image=ubuntu:26.04@sha256:59ece4bf6b7ecc5850550e13c2703fd252715fa4b0108bddb402651f68274c4c
+          docker pull "$image"
+          python3 scripts/test-webrtc.py target/jack-voice --turn-hostname-container "$image"

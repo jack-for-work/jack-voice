@@ -4,10 +4,12 @@ mod espeak;
 mod frontend;
 mod nb_uttale;
 mod normalize;
+mod panic;
 mod protocol;
 mod webrtc;
 
 pub use engine::Engine;
+pub use panic::install_panic_hook;
 pub use protocol::{Cancellation, Synthesizer, serve};
 
 use serde::{Deserialize, Serialize};

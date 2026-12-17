@@ -38,7 +38,7 @@ Other error codes are `load_failed`, `invalid_json`, `invalid_request`, `invalid
 
 Use version 2 for WebRTC messages. The same process accepts the version 1 requests above, including `load` to supply a voice for WebRTC synthesis. A transport session can start before any model is loaded. Desktop owns signalling and forwards the phone's authenticated offer and ICE candidates along with credentials issued for Jack's TURN relay. Offer one audio m-line with Opus, with `sendrecv` for voice or `sendonly` for dictation.
 
-Include only relay candidates in the offer and in subsequent ICE messages. The engine gathers only TURN candidates and sends those available after a short grace period following the first successful allocation in the answer SDP. It accepts `turn:host:port?transport=udp`, `turn:host:port?transport=tcp`, and `turns:host:port?transport=tcp` URLs, including TCP and TLS on port 443. TLS verifies the TURN server using the system trust store. The connection from a TURN server to its peer carries UDP and the WebRTC session uses DTLS-SRTP on every path. The phone must also use relay-only ICE.
+Include only relay candidates in the offer and in subsequent ICE messages. The engine gathers only TURN candidates and sends those available after a short grace period following the first successful allocation in the answer SDP. It accepts `turn:host:port?transport=udp`, `turn:host:port?transport=tcp`, and `turns:host:port?transport=tcp` URLs, including TCP and TLS on port 443. TLS verifies the TURN server using the system trust store. On Linux the engine resolves TURN host names itself from `/etc/hosts` and the name servers in `/etc/resolv.conf`, without NSS modules. A name listed in `/etc/hosts` uses only the file's addresses, for both IPv4 and IPv6, and is not looked up in DNS; Windows and macOS use the system resolver. IP literals are used without a lookup. The connection from a TURN server to its peer carries UDP and the WebRTC session uses DTLS-SRTP on every path. The phone must also use relay-only ICE.
 
 Desktop requests TURN credentials with a TTL longer than the maximum call length. Calls are bounded to 60 minutes by default (D1578). A network change requires closing the session and opening a new one with a fresh offer, and the phone gets fresh TURN credentials on reconnect.
 
@@ -68,3 +68,13 @@ Except where identified as a speech ID, `id` is the session ID. Only one session
 PCM in both directions is signed 16-bit little-endian mono. Microphone frames use 16,000 Hz for speech-to-text. Reply PCM uses the synthesis rate of 24,000 Hz. On the wire, Opus uses the standard 48 kHz RTP clock. Desktop should drain stdout continuously and run recognition and voice-activity detection over the microphone stream.
 
 The diagnostic uses milliseconds relative to the engine's monotonic session clock. `stages_ms` contains `started`, `ended`, `first_mic_pcm`, `first_reply_queued`, and `first_reply_sent`. `stats` contains `rtt_ms`, `jitter_ms`, `ingress_loss_fraction`, `egress_loss_fraction`, `mic_packets_lost`, and `turn_path` (`udp`, `tcp` or `tls` on the engine side). A measurement that is unavailable is `null`. `mic_packets_lost` counts RTP sequence gaps observed during the turn. Opus packet loss concealment fills up to 120 ms per gap in the PCM stream. Diagnostics carry only opaque identifiers, timings, counters or flags. Audio, text, transcripts, SDP, addresses and credentials are excluded from diagnostics. Routing and pronunciation logging is disabled for version 2 synthesis, even with `JACK_VOICE_LOG=debug`.
+
+## Panic report
+
+If the engine panics, it writes one line to stderr instead of the panic message. Only the first panic is reported; later panics, such as one during unwinding, write nothing:
+
+```json
+{"version":2,"type":"engine_panic","kind":"jack-voice-webrtc","location":"crates/engine/src/webrtc/mod.rs:213"}
+```
+
+`kind` is the name of the panicking engine thread, such as `main` or `jack-voice-webrtc`, or `unnamed`. It uses only ASCII letters, digits, `-`, `_` and `.`, and is at most 64 characters. `location` is the panicking source `file:line` with build-machine directories removed, at most 128 printable ASCII characters, keeping the end of a longer path. The line carries no panic message, request data or other caller data. Other stderr lines are plain-text diagnostics, so look for a line that parses as JSON with type `engine_panic`. Treat the engine as failed and restart it.

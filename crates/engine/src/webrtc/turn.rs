@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
-use tokio::net::{TcpStream, UdpSocket, lookup_host};
+use tokio::net::{TcpStream, UdpSocket};
 use tokio::sync::mpsc;
 use tokio::task::JoinSet;
 use tokio::time::{sleep_until, timeout, timeout_at};
@@ -20,6 +20,7 @@ use url::{Host, Url};
 
 pub(super) const GATHER_TIMEOUT: Duration = Duration::from_secs(3);
 pub(super) const RELEASE_TIMEOUT: Duration = Duration::from_secs(2);
+const MAX_SERVERS: usize = 8;
 
 turn_client_proto::impl_client!(TurnClient, (Udp, TurnClientUdp), (Tcp, TurnClientTcp));
 
@@ -165,9 +166,9 @@ pub(super) async fn gather(
     let deadline = tokio::time::Instant::now() + GATHER_TIMEOUT;
     let servers = tokio::select! {
         _ = ready.closed() => return,
-        resolved = timeout_at(deadline, lookup_host((endpoint.host.as_str(), endpoint.port))) => {
+        resolved = timeout_at(deadline, super::resolve::resolve(&endpoint.host, endpoint.port)) => {
             let Ok(Ok(servers)) = resolved else { return };
-            servers.take(8).collect::<Vec<_>>()
+            select_servers(servers)
         }
     };
     let mut attempts = JoinSet::new();
@@ -219,6 +220,28 @@ pub(super) async fn gather(
     }
     drop(ready);
     while attempts.join_next().await.is_some() {}
+}
+
+/// Caps the address race at [`MAX_SERVERS`], keeping resolver order but always
+/// trying the first address of each family.
+fn select_servers(servers: Vec<SocketAddr>) -> Vec<SocketAddr> {
+    let first_v4 = servers.iter().position(SocketAddr::is_ipv4);
+    let first_v6 = servers.iter().position(SocketAddr::is_ipv6);
+    let reserved = [first_v4, first_v6].into_iter().flatten().count();
+    let mut spare = MAX_SERVERS.saturating_sub(reserved);
+    servers
+        .into_iter()
+        .enumerate()
+        .filter(|(index, _)| {
+            if Some(*index) == first_v4 || Some(*index) == first_v6 {
+                return true;
+            }
+            let keep = spare > 0;
+            spare = spare.saturating_sub(1);
+            keep
+        })
+        .map(|(_, server)| server)
+        .collect()
 }
 
 impl Relay {
@@ -407,6 +430,23 @@ async fn flush(clock: Instant, client: &mut TurnClient, wire: &mut Wire) -> Resu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn server_selection_keeps_one_address_of_each_family() {
+        let v4: Vec<SocketAddr> = (1..=9)
+            .map(|n| format!("192.0.2.{n}:3478").parse().unwrap())
+            .collect();
+        let v6: SocketAddr = "[2001:db8::1]:3478".parse().unwrap();
+        let mut servers = v4.clone();
+        servers.push(v6);
+        let mut expected = v4[..MAX_SERVERS - 1].to_vec();
+        expected.push(v6);
+        assert_eq!(select_servers(servers), expected);
+        let mut v6_first = vec![v6];
+        v6_first.extend(&v4);
+        assert_eq!(select_servers(v6_first.clone()), v6_first[..MAX_SERVERS]);
+        assert_eq!(select_servers(v4[..3].to_vec()), v4[..3]);
+    }
 
     fn server(urls: &[&str]) -> Server {
         Server {
