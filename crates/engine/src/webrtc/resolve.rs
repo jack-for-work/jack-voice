@@ -1,17 +1,49 @@
 //! TURN host resolution.
+//!
+//! The Linux engine links glibc statically. glibc's `getaddrinfo` still loads the
+//! host's NSS modules, which pull in the host's shared libc; when that libc differs
+//! from the one linked into the engine the process can die with a signal. On Linux
+//! TURN names are therefore resolved in Rust from /etc/hosts and /etc/resolv.conf.
+//! Other platforms keep using the system resolver.
 
 use anyhow::Result;
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 
-/// Resolves a TURN host to socket addresses.
+/// Resolves a TURN host to socket addresses. IP literals never reach a resolver.
 pub(super) async fn resolve(host: &str, port: u16) -> Result<Vec<SocketAddr>> {
+    if let Ok(ip) = host.parse::<IpAddr>() {
+        return Ok(vec![SocketAddr::new(ip, port)]);
+    }
+    lookup(host, port).await
+}
+
+#[cfg(not(target_os = "linux"))]
+async fn lookup(host: &str, port: u16) -> Result<Vec<SocketAddr>> {
     Ok(tokio::net::lookup_host((host, port)).await?.collect())
 }
 
-#[cfg(all(test, target_os = "linux"))]
+#[cfg(target_os = "linux")]
+async fn lookup(host: &str, port: u16) -> Result<Vec<SocketAddr>> {
+    let sources = linux::Sources {
+        resolv_conf: std::fs::read("/etc/resolv.conf").unwrap_or_default(),
+        hosts: std::fs::read("/etc/hosts").unwrap_or_default(),
+        dns_port: 53,
+    };
+    linux::lookup(host, port, &sources).await
+}
+
+#[cfg(target_os = "linux")]
 mod linux {
-    use anyhow::{Result, bail};
+    use anyhow::Result;
+    use hickory_resolver::config::{LookupIpStrategy, ResolveHosts};
+    use hickory_resolver::net::runtime::TokioRuntimeProvider;
+    use hickory_resolver::system_conf::parse_resolv_conf;
+    use hickory_resolver::{Hosts, Resolver};
     use std::net::SocketAddr;
+    use std::sync::Arc;
+
+    // glibc queries the local machine when resolv.conf lists no name server.
+    const DEFAULT_RESOLV_CONF: &[u8] = b"nameserver 127.0.0.1\n";
 
     pub(super) struct Sources {
         pub resolv_conf: Vec<u8>,
@@ -24,14 +56,28 @@ mod linux {
         port: u16,
         sources: &Sources,
     ) -> Result<Vec<SocketAddr>> {
-        let _ = (
-            host,
-            port,
-            &sources.resolv_conf,
-            &sources.hosts,
-            sources.dns_port,
-        );
-        bail!("TURN hosts are not resolved in Rust yet")
+        let (mut config, mut options) = parse_resolv_conf(&sources.resolv_conf)
+            .or_else(|_| parse_resolv_conf(DEFAULT_RESOLV_CONF))?;
+        for server in &mut config.name_servers {
+            for connection in &mut server.connections {
+                connection.port = sources.dns_port;
+            }
+        }
+        // Return both families like getaddrinfo; the TURN race tries each address.
+        options.ip_strategy = LookupIpStrategy::Ipv4AndIpv6;
+        // The hosts table below replaces the one the builder would read itself.
+        options.use_hosts_file = ResolveHosts::Never;
+        let mut hosts = Hosts::default();
+        hosts.read_hosts_conf(sources.hosts.as_slice())?;
+        let mut resolver = Resolver::builder_with_config(config, TokioRuntimeProvider::default())
+            .with_options(options)
+            .build()?;
+        resolver.set_hosts(Arc::new(hosts));
+        let addresses = resolver.lookup_ip(host).await?;
+        Ok(addresses
+            .iter()
+            .map(|ip| SocketAddr::new(ip, port))
+            .collect())
     }
 }
 

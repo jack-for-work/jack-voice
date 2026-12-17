@@ -1,12 +1,86 @@
 //! Panic reporting on stderr.
+//!
+//! The default hook prints the panic message, which can carry request text or
+//! paths. This hook replaces it with one JSON line that names only the panicking
+//! thread and the source location, so the desktop app can recognise an engine
+//! panic without reading anything a caller supplied.
+
+use std::io::Write;
+use std::panic::{self, PanicHookInfo};
+
+const MAX_KIND: usize = 64;
+const MAX_LOCATION: usize = 128;
 
 /// Replaces the panic hook with one that writes a single `engine_panic` line.
-pub fn install_panic_hook() {}
+pub fn install_panic_hook() {
+    panic::set_hook(Box::new(report));
+}
 
-#[cfg(test)]
+fn report(info: &PanicHookInfo<'_>) {
+    let thread = std::thread::current();
+    let location = info.location();
+    let line = panic_line(
+        thread.name(),
+        location.map_or("unknown", |location| location.file()),
+        location.map_or(0, |location| location.line()),
+    );
+    // One write keeps the line whole when several threads panic together.
+    let _ = std::io::stderr().lock().write_all(line.as_bytes());
+}
+
 fn panic_line(thread: Option<&str>, file: &str, line: u32) -> String {
-    let _ = (thread, file, line);
-    String::new()
+    let mut kind: String = thread
+        .unwrap_or_default()
+        .chars()
+        .take(MAX_KIND)
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.') {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    if kind.is_empty() {
+        kind.push_str("unnamed");
+    }
+    let location = format!("{}:{line}", source_path(file))
+        .chars()
+        .map(|c| if c.is_ascii_graphic() { c } else { '?' })
+        .collect::<String>();
+    // Keep the end of an overlong path: the file name and line matter most.
+    let location = &location[location.len().saturating_sub(MAX_LOCATION)..];
+    // Written by hand so the fields keep the documented order.
+    format!(
+        "{{\"version\":2,\"type\":\"engine_panic\",\"kind\":{},\"location\":{}}}\n",
+        serde_json::Value::from(kind),
+        serde_json::Value::from(location),
+    )
+}
+
+/// Drops the build machine's directories from a source path.
+fn source_path(file: &str) -> String {
+    let file = file.replace('\\', "/");
+    let absolute = file.starts_with('/') || file.get(1..3) == Some(":/");
+    if !absolute {
+        return file;
+    }
+    // Dependencies: <cargo home>/registry/src/<index>/<crate-version>/...
+    // and <cargo home>/git/checkouts/<repo>/<revision>/...; the standard
+    // library: /rustc/<commit>/library/...
+    for (marker, skip) in [
+        ("/registry/src/", 1),
+        ("/git/checkouts/", 2),
+        ("/rustc/", 1),
+    ] {
+        if let Some(index) = file.rfind(marker) {
+            let rest = &file[index + marker.len()..];
+            if let Some(path) = rest.splitn(skip + 1, '/').nth(skip) {
+                return path.to_owned();
+            }
+        }
+    }
+    file.rsplit('/').next().unwrap_or_default().to_owned()
 }
 
 #[cfg(test)]
