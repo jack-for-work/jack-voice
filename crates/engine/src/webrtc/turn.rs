@@ -20,6 +20,7 @@ use url::{Host, Url};
 
 pub(super) const GATHER_TIMEOUT: Duration = Duration::from_secs(3);
 pub(super) const RELEASE_TIMEOUT: Duration = Duration::from_secs(2);
+const MAX_SERVERS: usize = 8;
 
 turn_client_proto::impl_client!(TurnClient, (Udp, TurnClientUdp), (Tcp, TurnClientTcp));
 
@@ -167,7 +168,7 @@ pub(super) async fn gather(
         _ = ready.closed() => return,
         resolved = timeout_at(deadline, super::resolve::resolve(&endpoint.host, endpoint.port)) => {
             let Ok(Ok(servers)) = resolved else { return };
-            servers.into_iter().take(8).collect::<Vec<_>>()
+            select_servers(servers)
         }
     };
     let mut attempts = JoinSet::new();
@@ -219,6 +220,11 @@ pub(super) async fn gather(
     }
     drop(ready);
     while attempts.join_next().await.is_some() {}
+}
+
+/// Caps the address race at [`MAX_SERVERS`].
+fn select_servers(servers: Vec<SocketAddr>) -> Vec<SocketAddr> {
+    servers.into_iter().take(MAX_SERVERS).collect()
 }
 
 impl Relay {
@@ -407,6 +413,23 @@ async fn flush(clock: Instant, client: &mut TurnClient, wire: &mut Wire) -> Resu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn server_selection_keeps_one_address_of_each_family() {
+        let v4: Vec<SocketAddr> = (1..=9)
+            .map(|n| format!("192.0.2.{n}:3478").parse().unwrap())
+            .collect();
+        let v6: SocketAddr = "[2001:db8::1]:3478".parse().unwrap();
+        let mut servers = v4.clone();
+        servers.push(v6);
+        let mut expected = v4[..MAX_SERVERS - 1].to_vec();
+        expected.push(v6);
+        assert_eq!(select_servers(servers), expected);
+        let mut v6_first = vec![v6];
+        v6_first.extend(&v4);
+        assert_eq!(select_servers(v6_first.clone()), v6_first[..MAX_SERVERS]);
+        assert_eq!(select_servers(v4[..3].to_vec()), v4[..3]);
+    }
 
     fn server(urls: &[&str]) -> Server {
         Server {
