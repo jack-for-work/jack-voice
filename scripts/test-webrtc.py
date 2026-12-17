@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the release executable's stdio transport with Chromium and coturn."""
+"""Exercise the release executable's TURN transport over stdio."""
 
 import argparse
 import array
@@ -25,8 +25,10 @@ REPLY_RATE = 24000
 ID = "session"
 TURN = "turn"
 PEER = Path(__file__).with_name("webrtc-peer.html")
-MODEL = PEER.parent.parent / "tests/fixtures/style-as-waveform.onnx"
+FIXTURES = PEER.parent.parent / "tests/fixtures"
+MODEL = FIXTURES / "style-as-waveform.onnx"
 CERT_CN = "127.0.0.1"
+TURN_HOSTNAME = "turn.test"
 
 
 def tone(frequency, rate, count):
@@ -82,6 +84,46 @@ def read_engine(engine, events):
         events.put(({"type": "reader_error", "error": repr(error)}, b""))
     finally:
         events.put(({"type": "eof"}, b""))
+
+
+def test_turn_hostname(command):
+    request = {
+        "version": 2, "type": "webrtc_open", "id": ID,
+        "sdp": (FIXTURES / "webrtc-offer.sdp").read_text(),
+        "ice_servers": [{
+            "urls": [f"turn:{TURN_HOSTNAME}:3478?transport=udp"],
+            "username": "test-user", "credential": "test-secret",
+        }],
+    }
+    events = queue.Queue()
+    with child(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as engine:
+        threading.Thread(target=read_engine, args=(engine, events), daemon=True).start()
+        engine.stdin.write(json.dumps(request).encode() + b"\n")
+        engine.stdin.flush()
+        event, _ = events.get(timeout=30)
+        if event["type"] == "eof":
+            raise AssertionError(f"Engine exited before its WebRTC notice (status {engine.wait(timeout=5)})")
+        assert event == {
+            "version": 2, "type": "webrtc_closed", "id": ID, "code": "turn_unavailable",
+        }, event
+        engine.stdin.close()
+        assert engine.wait(timeout=5) == 0, engine.returncode
+    print("TURN hostname: engine reported turn_unavailable and exited normally")
+
+
+def test_turn_hostname_in_container(binary, image):
+    with tempfile.TemporaryDirectory() as path:
+        nsswitch = Path(path) / "nsswitch.conf"
+        # The stock files and dns services can be built into glibc. Try a loadable
+        # NSS module first so this test exercises the incompatible host glibc.
+        nsswitch.write_text("hosts: compat files dns\n")
+        test_turn_hostname([
+            "docker", "run", "--rm", "--interactive", "--network=none",
+            "--add-host", f"{TURN_HOSTNAME}:127.0.0.1",
+            "--mount", f"type=bind,src={nsswitch},dst=/etc/nsswitch.conf,readonly",
+            "--mount", f"type=bind,src={binary},dst=/jack-voice,readonly",
+            image, "/jack-voice",
+        ])
 
 
 def pcmu_offer(sdp):
@@ -350,7 +392,11 @@ def main():
     parser.add_argument("binary", type=Path)
     parser.add_argument("--transport", choices=("udp", "tcp", "tls"), action="append")
     parser.add_argument("--synthesis-only", action="store_true")
+    parser.add_argument("--turn-hostname-container", metavar="IMAGE")
     args = parser.parse_args()
+    if args.turn_hostname_container:
+        test_turn_hostname_in_container(args.binary.resolve(), args.turn_hostname_container)
+        return
     chromium = shutil.which("chromium") or shutil.which("google-chrome")
     if not chromium:
         parser.error("Chromium or Google Chrome is required")

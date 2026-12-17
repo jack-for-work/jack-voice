@@ -1,3 +1,4 @@
+mod resolve;
 mod turn;
 
 #[cfg(test)]

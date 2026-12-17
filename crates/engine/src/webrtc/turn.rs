@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
-use tokio::net::{TcpStream, UdpSocket, lookup_host};
+use tokio::net::{TcpStream, UdpSocket};
 use tokio::sync::mpsc;
 use tokio::task::JoinSet;
 use tokio::time::{sleep_until, timeout, timeout_at};
@@ -165,9 +165,9 @@ pub(super) async fn gather(
     let deadline = tokio::time::Instant::now() + GATHER_TIMEOUT;
     let servers = tokio::select! {
         _ = ready.closed() => return,
-        resolved = timeout_at(deadline, lookup_host((endpoint.host.as_str(), endpoint.port))) => {
+        resolved = timeout_at(deadline, super::resolve::resolve(&endpoint.host, endpoint.port)) => {
             let Ok(Ok(servers)) = resolved else { return };
-            servers.take(8).collect::<Vec<_>>()
+            servers.into_iter().take(8).collect::<Vec<_>>()
         }
     };
     let mut attempts = JoinSet::new();

@@ -6,23 +6,7 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
 use std::time::Duration;
 
 const TEST_TIMEOUT: Duration = Duration::from_secs(10);
-const OFFER: &str = concat!(
-    "v=0\r\n",
-    "o=- 1 2 IN IP4 127.0.0.1\r\n",
-    "s=-\r\n",
-    "t=0 0\r\n",
-    "a=group:BUNDLE 0\r\n",
-    "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\n",
-    "c=IN IP4 0.0.0.0\r\n",
-    "a=mid:0\r\n",
-    "a=sendrecv\r\n",
-    "a=rtcp-mux\r\n",
-    "a=ice-ufrag:abcd\r\n",
-    "a=ice-pwd:abcdefghijklmnopqrstuvwxyz\r\n",
-    "a=setup:actpass\r\n",
-    "a=fingerprint:sha-256 00:01:02:03:04:05:06:07:08:09:0A:0B:0C:0D:0E:0F:10:11:12:13:14:15:16:17:18:19:1A:1B:1C:1D:1E:1F\r\n",
-    "a=rtpmap:111 opus/48000/2\r\n",
-);
+const OFFER: &str = include_str!("fixtures/webrtc-offer.sdp");
 
 struct Engine {
     child: Child,
@@ -31,7 +15,7 @@ struct Engine {
 }
 
 impl Engine {
-    fn open(blackhole: &UdpSocket) -> Self {
+    fn open(turn_authority: &str) -> Self {
         let cache = tempfile::tempdir().unwrap();
         let mut child = Command::new(env!("CARGO_BIN_EXE_jack-voice"))
             .env_remove("JACK_VOICE_NB_LEXICON")
@@ -60,7 +44,7 @@ impl Engine {
         engine.request(json!({
             "version": 2, "type": "webrtc_open", "id": "session", "sdp": OFFER,
             "ice_servers": [{
-                "urls": [format!("turn:{}?transport=udp", blackhole.local_addr().unwrap())],
+                "urls": [format!("turn:{turn_authority}?transport=udp")],
                 "username": "test-user", "credential": "test-secret",
             }],
         }));
@@ -100,7 +84,7 @@ impl Drop for Engine {
 #[test]
 fn reports_turn_unavailable_when_the_server_does_not_answer() {
     let blackhole = UdpSocket::bind("127.0.0.1:0").unwrap();
-    let mut engine = Engine::open(&blackhole);
+    let mut engine = Engine::open(&blackhole.local_addr().unwrap().to_string());
     assert_eq!(
         engine.receive(),
         json!({
@@ -115,7 +99,10 @@ fn reports_turn_unavailable_when_the_server_does_not_answer() {
 fn eof_closes_the_session_and_reports_an_incomplete_turn_during_gathering() {
     let blackhole = UdpSocket::bind("127.0.0.1:0").unwrap();
     blackhole.set_read_timeout(Some(TEST_TIMEOUT)).unwrap();
-    let mut engine = Engine::open(&blackhole);
+    let mut engine = Engine::open(&format!(
+        "localhost:{}",
+        blackhole.local_addr().unwrap().port()
+    ));
     let mut bytes = [0; 1024];
     let (length, _) = blackhole.recv_from(&mut bytes).unwrap();
     assert!(length >= 20);
