@@ -355,6 +355,28 @@ pub fn first_chunk_end(sentence: &str, locale: Locale) -> Option<usize> {
         .map(|(_, _, end)| end)
 }
 
+pub fn continuation_end(text: &str, limit: usize) -> Option<usize> {
+    if text.len() <= limit {
+        return None;
+    }
+    let mut last_word = None;
+    let mut last_clause = None;
+    for (end, word, quoted) in word_boundaries(text) {
+        if quoted {
+            continue;
+        }
+        if end > limit {
+            // A quote or unbroken word at the start can extend beyond the budget.
+            return last_clause.or(last_word).or(Some(end));
+        }
+        last_word = Some(end);
+        if end >= limit / 2 && ends_clause(word) {
+            last_clause = Some(end);
+        }
+    }
+    last_clause.or(last_word)
+}
+
 const QUOTE_CLOSERS: [char; 6] = ['"', '\'', '’', '”', '»', '›'];
 
 fn sentence_closer(symbol: char) -> bool {

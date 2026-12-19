@@ -15,6 +15,9 @@ use std::{
 const STYLE_WIDTH: usize = 256;
 // Kokoro's 512 positions include two padding tokens.
 const MAX_PHONES: usize = 510;
+const EARLY_CONTINUATION_BYTES: usize = 14;
+const CONTINUATION_GROWTH_BYTES: usize = 12;
+const MAX_CONTINUATION_BYTES: usize = 96;
 const JOIN_MARGIN: usize = SAMPLE_RATE as usize * 12 / 1000;
 const QUIET: f32 = 0.01; // -40 dBFS
 
@@ -179,7 +182,9 @@ impl Engine {
             .as_ref()
             .expect("a loaded voice has a phonemizer");
         let text = frontend::speech_ready(text, locale);
-        'sentences: for (sentence_index, sentence) in frontend::chunks(&text, locale).enumerate() {
+        let mut first = true;
+        let mut continuation_limit = EARLY_CONTINUATION_BYTES;
+        'sentences: for mut remaining in frontend::chunks(&text, locale) {
             if cancellation.is_cancelled() {
                 break;
             }
@@ -192,22 +197,18 @@ impl Engine {
                     break;
                 }
             }
-            let (intro, tail) = if sentence_index == 0 {
-                frontend::first_chunk_end(sentence, locale)
-                    .map_or(("", sentence), |end| sentence.split_at(end))
-            } else {
-                ("", sentence)
-            };
-            for (span, starts_sentence, ends_sentence) in [
-                (intro, true, false),
-                (tail.trim_start(), intro.is_empty(), true),
-            ] {
+            let mut starts_sentence = true;
+            while !remaining.is_empty() {
                 if cancellation.is_cancelled() {
                     break 'sentences;
                 }
-                if span.is_empty() {
-                    continue;
-                }
+                let end = if first {
+                    frontend::first_chunk_end(remaining, locale)
+                } else {
+                    frontend::continuation_end(remaining, continuation_limit)
+                };
+                let (span, tail) = remaining.split_at(end.unwrap_or(remaining.len()));
+                remaining = tail.trim_start();
                 let phones =
                     frontend::phonemize(espeak, &self.nb, span, locale, logging, starts_sentence)?
                         .ids;
@@ -239,12 +240,21 @@ impl Engine {
                         || !emit(trim_join(
                             &result?,
                             !starts_sentence || index > 0,
-                            !ends_sentence || index + 1 < part_count,
+                            !remaining.is_empty() || index + 1 < part_count,
                         ))
                     {
                         break 'sentences;
                     }
+                    // Start the next inference while the audio already emitted can play.
+                    if first {
+                        first = false;
+                    } else {
+                        let growth = (span.len() / 2).min(CONTINUATION_GROWTH_BYTES);
+                        continuation_limit =
+                            (continuation_limit + growth).min(MAX_CONTINUATION_BYTES);
+                    }
                 }
+                starts_sentence = false;
             }
         }
         Ok(())
