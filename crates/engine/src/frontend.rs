@@ -263,41 +263,218 @@ pub fn speech_ready(text: &str, locale: Locale) -> String {
 }
 
 pub fn chunks(text: &str, locale: Locale) -> impl Iterator<Item = &str> {
-    let mut remainder = text.trim();
-    let mut first = true;
+    let text = text.trim();
+    let mut start = 0;
+    let mut words = word_boundaries(text);
     std::iter::from_fn(move || {
-        if remainder.is_empty() {
+        for (end, word, quoted) in words.by_ref() {
+            let following = text[end..].trim_start();
+            let quoted_punctuation =
+                word.ends_with(QUOTE_CLOSERS) && following.starts_with(char::is_lowercase);
+            if !quoted
+                && !quoted_punctuation
+                && ends_sentence(word)
+                && !abbreviation(word.trim_end_matches(sentence_closer), following, locale)
+            {
+                let sentence = text[start..end].trim_start();
+                start = end;
+                return Some(sentence);
+            }
+        }
+        let sentence = text[start..].trim_start();
+        start = text.len();
+        (!sentence.is_empty()).then_some(sentence)
+    })
+}
+
+pub fn first_chunk_end(sentence: &str, locale: Locale) -> Option<usize> {
+    const TARGET: usize = 32;
+    const LIMIT: usize = TARGET + 10;
+    const SAFE_LOOKAHEAD: usize = 6;
+    const MIN_CLAUSE: usize = 16;
+
+    if sentence.len() <= LIMIT {
+        return None;
+    }
+    let rank = boundary_ranker(locale);
+    word_boundaries(sentence)
+        .take_while(|&(end, _, _)| end <= LIMIT + SAFE_LOOKAHEAD)
+        .filter(|&(_, _, quoted)| !quoted)
+        .filter_map(|(end, word, _)| {
+            let priority = rank(word, &sentence[end..], end >= MIN_CLAUSE);
+            // Only a clause or a plausible phrase boundary can use the extra lookahead.
+            (end <= LIMIT || priority <= BoundaryRank::Phrase).then_some((
+                priority,
+                end.abs_diff(TARGET),
+                end,
+            ))
+        })
+        .min()
+        .map(|(_, _, end)| end)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum BoundaryRank {
+    Clause,
+    Phrase,
+    Word,
+    FunctionWord,
+}
+
+fn boundary_ranker(locale: Locale) -> impl Fn(&str, &str, bool) -> BoundaryRank {
+    let phrase_leads = match locale {
+        Locale::En => &[
+            "after", "and", "because", "before", "but", "for", "from", "if", "in", "of", "on",
+            "or", "so", "to", "when", "with",
+        ][..],
+        Locale::Nb => &[
+            "eller", "etter", "for", "fra", "før", "hvis", "i", "med", "men", "når", "og", "på",
+            "til", "uten",
+        ][..],
+        Locale::Pt => &[
+            "com", "de", "e", "em", "mas", "ou", "para", "por", "porque", "quando", "se", "sem",
+        ][..],
+    };
+    let phrase_prefixes = match locale {
+        Locale::En => &[
+            "a", "an", "any", "are", "can", "each", "every", "her", "his", "is", "its", "my",
+            "our", "some", "the", "their", "these", "this", "those", "was", "were", "which",
+            "will", "you", "your",
+        ][..],
+        Locale::Nb => &[
+            "de", "den", "det", "din", "du", "en", "er", "et", "sin", "var",
+        ][..],
+        Locale::Pt => &[
+            "a", "as", "esta", "o", "os", "seu", "sua", "um", "uma", "você",
+        ][..],
+    };
+    let leads_phrase = move |word: &str| {
+        phrase_leads
+            .iter()
+            .any(|lead| word.eq_ignore_ascii_case(lead))
+    };
+    move |word, following, clause_allowed| {
+        let next = following.split_ascii_whitespace().next().unwrap_or("");
+        let quote_follows = next.starts_with(['"', '\'', '“', '‘', '«', '‹']);
+        let holds_with_next = leads_phrase(word)
+            || phrase_prefixes
+                .iter()
+                .any(|prefix| word.eq_ignore_ascii_case(prefix));
+        if clause_allowed && ends_clause(word) {
+            BoundaryRank::Clause
+        } else if holds_with_next {
+            BoundaryRank::FunctionWord
+        } else if quote_follows || leads_phrase(next) {
+            BoundaryRank::Phrase
+        } else {
+            BoundaryRank::Word
+        }
+    }
+}
+
+pub fn continuation_end(text: &str, locale: Locale, limit: usize) -> Option<usize> {
+    const FUNCTION_WORD_LOOKAHEAD: usize = 8;
+
+    if text.len() <= limit {
+        return None;
+    }
+    let rank = boundary_ranker(locale);
+    let mut candidates = word_boundaries(text)
+        .filter(|&(_, _, quoted)| !quoted)
+        .map(|(end, word, _)| (end, rank(word, &text[end..], end >= limit / 2)))
+        .peekable();
+    let prefer_later =
+        |&(end, priority): &(usize, BoundaryRank)| (priority, std::cmp::Reverse(end));
+    let within = std::iter::from_fn(|| candidates.next_if(|&(end, _)| end <= limit))
+        .min_by_key(prefer_later);
+    if let Some((end, priority)) = within
+        && priority < BoundaryRank::FunctionWord
+    {
+        return Some(end);
+    }
+    // Use the extra room only when the budget would strand a function word or miss a boundary.
+    if text.len() <= limit + FUNCTION_WORD_LOOKAHEAD {
+        return None;
+    }
+    let next_boundary = candidates.peek().map(|&(end, _)| end);
+    candidates
+        .take_while(|&(end, _)| end <= limit + FUNCTION_WORD_LOOKAHEAD)
+        .filter(|&(_, priority)| priority < BoundaryRank::FunctionWord)
+        .min_by_key(prefer_later)
+        .or(within)
+        .map(|(end, _)| end)
+        // A quote or unbroken word at the start can extend beyond the budget.
+        .or(next_boundary)
+}
+
+const QUOTE_CLOSERS: [char; 6] = ['"', '\'', '’', '”', '»', '›'];
+
+fn sentence_closer(symbol: char) -> bool {
+    QUOTE_CLOSERS.contains(&symbol) || matches!(symbol, ')' | ']')
+}
+
+fn word_boundaries(text: &str) -> impl Iterator<Item = (usize, &str, bool)> {
+    let mut quotes = Vec::new();
+    let mut start = 0;
+    text.char_indices().filter_map(move |(index, symbol)| {
+        if symbol.is_ascii_whitespace() {
+            let word = &text[start..index];
+            start = index + 1;
+            return (!word.is_empty()).then_some((index, word, !quotes.is_empty()));
+        }
+
+        // An apostrophe within a word stays part of the word, even in a quotation.
+        if matches!(symbol, '\'' | '’')
+            && text[..index].ends_with(char::is_alphanumeric)
+            && text[index + symbol.len_utf8()..].starts_with(char::is_alphanumeric)
+        {
             return None;
         }
-        let soft = if first { 42 } else { 105 };
-        let mut end = remainder.len();
-        let mut last_space = None;
-        let mut last_word_start = 0;
-        for (index, symbol) in remainder.char_indices() {
-            if index >= soft + 24 {
-                end = last_space.unwrap_or(index);
-                break;
+        if quotes.last() == Some(&symbol) {
+            quotes.pop();
+        } else if let Some(close) = match symbol {
+            '"' => Some('"'),
+            '\'' if !text[..index].ends_with(char::is_alphanumeric)
+                && !text[index + 1..].starts_with(char::is_whitespace) =>
+            {
+                Some('\'')
             }
-            if symbol.is_ascii_whitespace() {
-                let word = &remainder[last_word_start..index];
-                last_word_start = index + symbol.len_utf8();
-                if abbreviation(word, &remainder[last_word_start..], locale) {
-                    continue;
-                }
-                let sentence = word.ends_with(['.', '!', '?', '…']);
-                let clause = index >= 16 && word.ends_with([';', ':', ',', '—']);
-                if index >= soft || sentence || clause {
-                    end = index;
-                    break;
-                }
-                last_space = Some(index);
-            }
+            '‘' => Some('’'),
+            '“' => Some('”'),
+            '«' => Some('»'),
+            '‹' => Some('›'),
+            _ => None,
+        } {
+            quotes.push(close);
         }
-        let chunk = remainder[..end].trim();
-        remainder = remainder[end..].trim_start();
-        first = false;
-        Some(chunk)
+        None
     })
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Break {
+    Clause,
+    Word,
+    QuotedWord,
+}
+
+fn ends_clause(word: &str) -> bool {
+    word.ends_with([';', ':', ',', '—'])
+}
+
+pub fn split_points(text: &str) -> impl Iterator<Item = (usize, Break)> {
+    word_boundaries(text)
+        .map(|(offset, word, quoted)| {
+            let kind = if quoted {
+                Break::QuotedWord
+            } else if ends_clause(word) {
+                Break::Clause
+            } else {
+                Break::Word
+            };
+            (offset, kind)
+        })
+        .chain(std::iter::once((text.len(), Break::Word)))
 }
 
 fn named_abbreviation(stem: &str, locale: Locale) -> bool {
@@ -367,10 +544,8 @@ pub struct Phones {
 }
 
 pub fn ends_sentence(text: &str) -> bool {
-    text.trim_end_matches(|ch: char| {
-        ch.is_whitespace() || matches!(ch, '"' | '’' | '”' | ')' | ']')
-    })
-    .ends_with(['.', '!', '?', '…'])
+    text.trim_end_matches(|ch: char| ch.is_whitespace() || sentence_closer(ch))
+        .ends_with(['.', '!', '?', '…'])
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -863,20 +1038,78 @@ mod tests {
     }
 
     #[test]
-    fn splits_clauses_and_bounds_long_chunks_at_character_boundaries() {
+    fn keeps_phrases_and_quoted_names_in_the_same_chunk() {
+        for sentence in [
+            "Let me check which cameras you have in the setup first.",
+            "I'll fetch the token directly with the system Python instead.",
+            "Look for the app named \"Tapo: Cameras Control\" in settings.",
+            "Look for the app named ‘Tapo! Cameras Control’ in settings.",
+            "Find 'Tapo: What's New' in the app list.",
+            "Look for \"Tapo!\" in settings.",
+            "The app is called “Tapo: Cameras Control.”",
+        ] {
+            let text = format!("{sentence} Try it now.");
+            let spoken = speech_ready(&text, Locale::En);
+            assert_eq!(
+                chunks(&spoken, Locale::En).collect::<Vec<_>>(),
+                [sentence, "Try it now."],
+                "{sentence}"
+            );
+        }
+    }
+
+    #[test]
+    fn first_chunk_stays_short_and_prefers_phrase_boundaries() {
+        for (sentence, expected) in [
+            (
+                "Let me check which cameras you have in the setup first.",
+                "Let me check which cameras you have",
+            ),
+            (
+                "I'll fetch the token directly with the system Python instead.",
+                "I'll fetch the token directly",
+            ),
+            (
+                "Look for the app named \"Tapo: Cameras Control\" in settings.",
+                "Look for the app named",
+            ),
+            (
+                "We can review the camera settings first, and then open the app.",
+                "We can review the camera settings first,",
+            ),
+        ] {
+            let end = first_chunk_end(sentence, Locale::En).unwrap();
+            assert_eq!(&sentence[..end], expected);
+            assert!(end <= 42, "{sentence}");
+        }
+        assert_eq!(first_chunk_end("The camera is ready.", Locale::En), None);
+        assert_eq!(
+            first_chunk_end(
+                "We can check the outside camera first today, and then open the app.",
+                Locale::En,
+            ),
+            Some("We can check the outside camera first today,".len())
+        );
+        assert_eq!(
+            first_chunk_end(
+                "\"The Very Long Tapo: Cameras Control Product Name\" is ready.",
+                Locale::En,
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn sentence_chunks_keep_clauses_and_unbroken_words_whole() {
         assert_eq!(
             chunks("Give me a moment, I'm reading the contract.", Locale::En).collect::<Vec<_>>(),
-            ["Give me a moment,", "I'm reading the contract."]
+            ["Give me a moment, I'm reading the contract."]
         );
         let long = "å".repeat(200);
-        let parts = chunks(&long, Locale::Nb).collect::<Vec<_>>();
-        assert!(parts[0].len() <= 66);
-        assert!(
-            parts
-                .iter()
-                .all(|part| part.len() <= 130 && !part.is_empty())
+        assert_eq!(
+            chunks(&long, Locale::Nb).collect::<Vec<_>>(),
+            [long.as_str()]
         );
-        assert_eq!(parts.concat(), long);
 
         let amount = speech_ready(
             "O seguro na Gjensidige fica em torno de 11.500 coroas por ano.",
