@@ -9,7 +9,7 @@ license = "GPL-3.0-only"
 
 [package]
 name = "jack-voice"
-version = "0.2.1"
+version = "0.2.2"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
