@@ -381,6 +381,57 @@ mod tests {
     use std::{sync::mpsc, time::Duration};
 
     #[test]
+    fn long_opening_uses_bounded_chunks_that_grow_after_startup() {
+        let directory = tempfile::tempdir().unwrap();
+        let model = directory.path().join("style.onnx");
+        let voice = directory.path().join("style.bin");
+        fs::write(
+            &model,
+            include_bytes!("../../../tests/fixtures/style-as-waveform.onnx"),
+        )
+        .unwrap();
+        // The fixture emits the style row as PCM, exposing each inference's phoneme count.
+        let style: Vec<_> = (1..=MAX_PHONES)
+            .flat_map(|count| {
+                std::iter::repeat_n(((64 + count) as f32 / 2048.0).to_le_bytes(), STYLE_WIDTH)
+            })
+            .flatten()
+            .collect();
+        fs::write(&voice, style).unwrap();
+        let mut engine = Engine::default();
+        engine.load(Locale::En, &model, &voice).unwrap();
+
+        let opening = "The new camera is ready to connect and you can open the settings from your phone to change the recording schedule before you leave for the weekend, and I can walk you through each step if you want.";
+        for prefix in ["", "Sure. "] {
+            let mut counts = Vec::new();
+            engine
+                .speak(
+                    Locale::En,
+                    &format!("{prefix}{opening} Just tell me when."),
+                    Speed::Normal,
+                    &Cancellation::default(),
+                    &mut |samples| {
+                        counts.push((samples[0] * 2048.0) as usize - 64);
+                        true
+                    },
+                )
+                .unwrap();
+            assert!(
+                counts[1] <= 40,
+                "early chunk exceeds playback budget: {counts:?}"
+            );
+            assert!(counts.len() >= 5, "long opening was not split: {counts:?}");
+            assert!(counts[2..].iter().all(|&count| count <= 100), "{counts:?}");
+            assert!(
+                counts[1..counts.len() - 1]
+                    .windows(2)
+                    .any(|pair| pair[1] > pair[0]),
+                "{counts:?}"
+            );
+        }
+    }
+
+    #[test]
     fn oversized_sentence_prefers_a_clause_outside_the_quoted_name() {
         let prefix = "Let's check the camera settings,";
         let name = "\"Tapo: Cameras Control\"";
