@@ -205,7 +205,7 @@ impl Engine {
                 let end = if first {
                     frontend::first_chunk_end(remaining, locale)
                 } else {
-                    frontend::continuation_end(remaining, continuation_limit)
+                    frontend::continuation_end(remaining, locale, continuation_limit)
                 };
                 let (span, tail) = remaining.split_at(end.unwrap_or(remaining.len()));
                 remaining = tail.trim_start();

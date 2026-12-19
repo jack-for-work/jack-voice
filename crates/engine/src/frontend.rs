@@ -296,10 +296,36 @@ pub fn first_chunk_end(sentence: &str, locale: Locale) -> Option<usize> {
     if sentence.len() <= LIMIT {
         return None;
     }
+    let rank = boundary_ranker(locale);
+    word_boundaries(sentence)
+        .take_while(|&(end, _, _)| end <= LIMIT + SAFE_LOOKAHEAD)
+        .filter(|&(_, _, quoted)| !quoted)
+        .filter_map(|(end, word, _)| {
+            let priority = rank(word, &sentence[end..], end >= MIN_CLAUSE);
+            // Only a clause or a plausible phrase boundary can use the extra lookahead.
+            (end <= LIMIT || priority <= BoundaryRank::Phrase).then_some((
+                priority,
+                end.abs_diff(TARGET),
+                end,
+            ))
+        })
+        .min()
+        .map(|(_, _, end)| end)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum BoundaryRank {
+    Clause,
+    Phrase,
+    Word,
+    FunctionWord,
+}
+
+fn boundary_ranker(locale: Locale) -> impl Fn(&str, &str, bool) -> BoundaryRank {
     let phrase_leads = match locale {
         Locale::En => &[
-            "and", "because", "but", "for", "from", "if", "in", "on", "or", "so", "to", "when",
-            "with",
+            "after", "and", "because", "before", "but", "for", "from", "if", "in", "of", "on",
+            "or", "so", "to", "when", "with",
         ][..],
         Locale::Nb => &[
             "eller", "etter", "for", "fra", "før", "hvis", "i", "med", "men", "når", "og", "på",
@@ -311,8 +337,9 @@ pub fn first_chunk_end(sentence: &str, locale: Locale) -> Option<usize> {
     };
     let phrase_prefixes = match locale {
         Locale::En => &[
-            "a", "an", "are", "can", "her", "his", "is", "its", "my", "our", "the", "their",
-            "this", "was", "were", "which", "will", "you", "your",
+            "a", "an", "any", "are", "can", "each", "every", "her", "his", "is", "its", "my",
+            "our", "some", "the", "their", "these", "this", "those", "was", "were", "which",
+            "will", "you", "your",
         ][..],
         Locale::Nb => &[
             "de", "den", "det", "din", "du", "en", "er", "et", "sin", "var",
@@ -321,60 +348,63 @@ pub fn first_chunk_end(sentence: &str, locale: Locale) -> Option<usize> {
             "a", "as", "esta", "o", "os", "seu", "sua", "um", "uma", "você",
         ][..],
     };
-    let leads_phrase = |word: &str| {
+    let leads_phrase = move |word: &str| {
         phrase_leads
             .iter()
             .any(|lead| word.eq_ignore_ascii_case(lead))
     };
-    word_boundaries(sentence)
-        .take_while(|&(end, _, _)| end <= LIMIT + SAFE_LOOKAHEAD)
-        .filter(|&(_, _, quoted)| !quoted)
-        .filter_map(|(end, word, _)| {
-            let next = sentence[end..]
-                .split_ascii_whitespace()
-                .next()
-                .unwrap_or("");
-            let quote_follows = next.starts_with(['"', '\'', '“', '‘', '«', '‹']);
-            let holds_with_next = leads_phrase(word)
-                || phrase_prefixes
-                    .iter()
-                    .any(|prefix| word.eq_ignore_ascii_case(prefix));
-            let priority = if end >= MIN_CLAUSE && ends_clause(word) {
-                0
-            } else if !holds_with_next && (quote_follows || leads_phrase(next)) {
-                1
-            } else if !holds_with_next {
-                2
-            } else {
-                3
-            };
-            // Only a clause or a plausible phrase boundary can use the extra lookahead.
-            (end <= LIMIT || priority <= 1).then_some((priority, end.abs_diff(TARGET), end))
-        })
-        .min()
-        .map(|(_, _, end)| end)
+    move |word, following, clause_allowed| {
+        let next = following.split_ascii_whitespace().next().unwrap_or("");
+        let quote_follows = next.starts_with(['"', '\'', '“', '‘', '«', '‹']);
+        let holds_with_next = leads_phrase(word)
+            || phrase_prefixes
+                .iter()
+                .any(|prefix| word.eq_ignore_ascii_case(prefix));
+        if clause_allowed && ends_clause(word) {
+            BoundaryRank::Clause
+        } else if holds_with_next {
+            BoundaryRank::FunctionWord
+        } else if quote_follows || leads_phrase(next) {
+            BoundaryRank::Phrase
+        } else {
+            BoundaryRank::Word
+        }
+    }
 }
 
-pub fn continuation_end(text: &str, limit: usize) -> Option<usize> {
+pub fn continuation_end(text: &str, locale: Locale, limit: usize) -> Option<usize> {
+    const FUNCTION_WORD_LOOKAHEAD: usize = 8;
+
     if text.len() <= limit {
         return None;
     }
-    let mut last_word = None;
-    let mut last_clause = None;
-    for (end, word, quoted) in word_boundaries(text) {
-        if quoted {
-            continue;
-        }
-        if end > limit {
-            // A quote or unbroken word at the start can extend beyond the budget.
-            return last_clause.or(last_word).or(Some(end));
-        }
-        last_word = Some(end);
-        if end >= limit / 2 && ends_clause(word) {
-            last_clause = Some(end);
-        }
+    let rank = boundary_ranker(locale);
+    let mut candidates = word_boundaries(text)
+        .filter(|&(_, _, quoted)| !quoted)
+        .map(|(end, word, _)| (end, rank(word, &text[end..], end >= limit / 2)))
+        .peekable();
+    let prefer_later =
+        |&(end, priority): &(usize, BoundaryRank)| (priority, std::cmp::Reverse(end));
+    let within = std::iter::from_fn(|| candidates.next_if(|&(end, _)| end <= limit))
+        .min_by_key(prefer_later);
+    if let Some((end, priority)) = within
+        && priority < BoundaryRank::FunctionWord
+    {
+        return Some(end);
     }
-    last_clause.or(last_word)
+    // Use the extra room only when the budget would strand a function word or miss a boundary.
+    if text.len() <= limit + FUNCTION_WORD_LOOKAHEAD {
+        return None;
+    }
+    let next_boundary = candidates.peek().map(|&(end, _)| end);
+    candidates
+        .take_while(|&(end, _)| end <= limit + FUNCTION_WORD_LOOKAHEAD)
+        .filter(|&(_, priority)| priority < BoundaryRank::FunctionWord)
+        .min_by_key(prefer_later)
+        .or(within)
+        .map(|(end, _)| end)
+        // A quote or unbroken word at the start can extend beyond the budget.
+        .or(next_boundary)
 }
 
 const QUOTE_CLOSERS: [char; 6] = ['"', '\'', '’', '”', '»', '›'];
