@@ -863,6 +863,25 @@ mod tests {
     }
 
     #[test]
+    fn keeps_phrases_and_quoted_names_in_the_same_chunk() {
+        for sentence in [
+            "Let me check which cameras you have in the setup first.",
+            "I'll fetch the token directly with the system Python instead.",
+            "Look for the app named \"Tapo: Cameras Control\" in settings.",
+            "Look for the app named ‘Tapo! Cameras Control’ in settings.",
+            "The app is called “Tapo: Cameras Control.”",
+        ] {
+            let text = format!("{sentence} Try it now.");
+            let spoken = speech_ready(&text, Locale::En);
+            assert_eq!(
+                chunks(&spoken, Locale::En).collect::<Vec<_>>(),
+                [sentence, "Try it now."],
+                "{sentence}"
+            );
+        }
+    }
+
+    #[test]
     fn splits_clauses_and_bounds_long_chunks_at_character_boundaries() {
         assert_eq!(
             chunks("Give me a moment, I'm reading the contract.", Locale::En).collect::<Vec<_>>(),
