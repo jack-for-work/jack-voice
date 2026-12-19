@@ -263,41 +263,94 @@ pub fn speech_ready(text: &str, locale: Locale) -> String {
 }
 
 pub fn chunks(text: &str, locale: Locale) -> impl Iterator<Item = &str> {
-    let mut remainder = text.trim();
-    let mut first = true;
+    let text = text.trim();
+    let mut start = 0;
+    let mut words = word_boundaries(text);
     std::iter::from_fn(move || {
-        if remainder.is_empty() {
+        for (end, word, quoted) in words.by_ref() {
+            let following = text[end..].trim_start();
+            let quoted_punctuation =
+                word.ends_with(QUOTE_CLOSERS) && following.starts_with(char::is_lowercase);
+            if !quoted
+                && !quoted_punctuation
+                && ends_sentence(word)
+                && !abbreviation(word.trim_end_matches(sentence_closer), following, locale)
+            {
+                let sentence = text[start..end].trim_start();
+                start = end;
+                return Some(sentence);
+            }
+        }
+        let sentence = text[start..].trim_start();
+        start = text.len();
+        (!sentence.is_empty()).then_some(sentence)
+    })
+}
+
+const QUOTE_CLOSERS: [char; 6] = ['"', '\'', '’', '”', '»', '›'];
+
+fn sentence_closer(symbol: char) -> bool {
+    QUOTE_CLOSERS.contains(&symbol) || matches!(symbol, ')' | ']')
+}
+
+fn word_boundaries(text: &str) -> impl Iterator<Item = (usize, &str, bool)> {
+    let mut quotes = Vec::new();
+    let mut start = 0;
+    text.char_indices().filter_map(move |(index, symbol)| {
+        if symbol.is_ascii_whitespace() {
+            let word = &text[start..index];
+            start = index + 1;
+            return (!word.is_empty()).then_some((index, word, !quotes.is_empty()));
+        }
+
+        // An apostrophe within a word stays part of the word, even in a quotation.
+        if matches!(symbol, '\'' | '’')
+            && text[..index].ends_with(char::is_alphanumeric)
+            && text[index + symbol.len_utf8()..].starts_with(char::is_alphanumeric)
+        {
             return None;
         }
-        let soft = if first { 42 } else { 105 };
-        let mut end = remainder.len();
-        let mut last_space = None;
-        let mut last_word_start = 0;
-        for (index, symbol) in remainder.char_indices() {
-            if index >= soft + 24 {
-                end = last_space.unwrap_or(index);
-                break;
+        if quotes.last() == Some(&symbol) {
+            quotes.pop();
+        } else if let Some(close) = match symbol {
+            '"' => Some('"'),
+            '\'' if !text[..index].ends_with(char::is_alphanumeric)
+                && !text[index + 1..].starts_with(char::is_whitespace) =>
+            {
+                Some('\'')
             }
-            if symbol.is_ascii_whitespace() {
-                let word = &remainder[last_word_start..index];
-                last_word_start = index + symbol.len_utf8();
-                if abbreviation(word, &remainder[last_word_start..], locale) {
-                    continue;
-                }
-                let sentence = word.ends_with(['.', '!', '?', '…']);
-                let clause = index >= 16 && word.ends_with([';', ':', ',', '—']);
-                if index >= soft || sentence || clause {
-                    end = index;
-                    break;
-                }
-                last_space = Some(index);
-            }
+            '‘' => Some('’'),
+            '“' => Some('”'),
+            '«' => Some('»'),
+            '‹' => Some('›'),
+            _ => None,
+        } {
+            quotes.push(close);
         }
-        let chunk = remainder[..end].trim();
-        remainder = remainder[end..].trim_start();
-        first = false;
-        Some(chunk)
+        None
     })
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Break {
+    Clause,
+    Word,
+    QuotedWord,
+}
+
+pub fn split_points(text: &str) -> impl Iterator<Item = (usize, Break)> {
+    word_boundaries(text)
+        .map(|(offset, word, quoted)| {
+            let kind = if quoted {
+                Break::QuotedWord
+            } else if word.ends_with([';', ':', ',', '—']) {
+                Break::Clause
+            } else {
+                Break::Word
+            };
+            (offset, kind)
+        })
+        .chain(std::iter::once((text.len(), Break::Word)))
 }
 
 fn named_abbreviation(stem: &str, locale: Locale) -> bool {
@@ -367,10 +420,8 @@ pub struct Phones {
 }
 
 pub fn ends_sentence(text: &str) -> bool {
-    text.trim_end_matches(|ch: char| {
-        ch.is_whitespace() || matches!(ch, '"' | '’' | '”' | ')' | ']')
-    })
-    .ends_with(['.', '!', '?', '…'])
+    text.trim_end_matches(|ch: char| ch.is_whitespace() || sentence_closer(ch))
+        .ends_with(['.', '!', '?', '…'])
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -869,6 +920,8 @@ mod tests {
             "I'll fetch the token directly with the system Python instead.",
             "Look for the app named \"Tapo: Cameras Control\" in settings.",
             "Look for the app named ‘Tapo! Cameras Control’ in settings.",
+            "Find 'Tapo: What's New' in the app list.",
+            "Look for \"Tapo!\" in settings.",
             "The app is called “Tapo: Cameras Control.”",
         ] {
             let text = format!("{sentence} Try it now.");
@@ -882,20 +935,16 @@ mod tests {
     }
 
     #[test]
-    fn splits_clauses_and_bounds_long_chunks_at_character_boundaries() {
+    fn sentence_chunks_keep_clauses_and_unbroken_words_whole() {
         assert_eq!(
             chunks("Give me a moment, I'm reading the contract.", Locale::En).collect::<Vec<_>>(),
-            ["Give me a moment,", "I'm reading the contract."]
+            ["Give me a moment, I'm reading the contract."]
         );
         let long = "å".repeat(200);
-        let parts = chunks(&long, Locale::Nb).collect::<Vec<_>>();
-        assert!(parts[0].len() <= 66);
-        assert!(
-            parts
-                .iter()
-                .all(|part| part.len() <= 130 && !part.is_empty())
+        assert_eq!(
+            chunks(&long, Locale::Nb).collect::<Vec<_>>(),
+            [long.as_str()]
         );
-        assert_eq!(parts.concat(), long);
 
         let amount = speech_ready(
             "O seguro na Gjensidige fica em torno de 11.500 coroas por ano.",
