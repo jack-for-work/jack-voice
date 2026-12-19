@@ -391,6 +391,99 @@ mod tests {
     use std::{sync::mpsc, time::Duration};
 
     #[test]
+    fn synthesis_keeps_function_words_with_their_phrases() {
+        let directory = tempfile::tempdir().unwrap();
+        let model = directory.path().join("input-ids.onnx");
+        let voice = directory.path().join("style.bin");
+        // The test graph casts input_ids into its waveform output, exposing what each inference saw.
+        fs::write(
+            &model,
+            include_bytes!("../../../tests/fixtures/input-ids-as-waveform.onnx"),
+        )
+        .unwrap();
+        fs::write(&voice, [0_u8; STYLE_WIDTH * size_of::<f32>()]).unwrap();
+        let mut engine = Engine::default();
+        engine.load(Locale::En, &model, &voice).unwrap();
+
+        for (text, phrase) in [
+            (
+                "Let me check which cameras you have in the setup first.",
+                "in the setup",
+            ),
+            (
+                "I'll fetch the token directly with the system Python instead.",
+                "with the system Python",
+            ),
+            (
+                "Look for the app named \"Tapo: Cameras Control\" in settings.",
+                "\"Tapo: Cameras Control\"",
+            ),
+            (
+                "The new camera is ready to connect and you can open the settings from your phone to change the recording schedule before you leave for the weekend, and I can walk you through each step if you want.",
+                "each step",
+            ),
+        ] {
+            let mut inputs = Vec::new();
+            engine
+                .speak(
+                    Locale::En,
+                    text,
+                    Speed::Normal,
+                    &Cancellation::default(),
+                    &mut |samples| {
+                        assert_eq!(samples.first(), Some(&0.0));
+                        assert_eq!(samples.last(), Some(&0.0));
+                        inputs.push(
+                            samples[1..samples.len() - 1]
+                                .iter()
+                                .map(|&sample| sample as i64)
+                                .collect::<Vec<_>>(),
+                        );
+                        true
+                    },
+                )
+                .unwrap();
+
+            let spoken = frontend::speech_ready(text, Locale::En);
+            let mut remaining = spoken.as_str();
+            let mut spans = Vec::new();
+            for (index, ids) in inputs.iter().enumerate() {
+                let end = remaining
+                    .match_indices(' ')
+                    .map(|(offset, _)| offset)
+                    .chain(std::iter::once(remaining.len()))
+                    .find(|&offset| {
+                        frontend::phonemize(
+                            engine.espeak.as_ref().unwrap(),
+                            &engine.nb,
+                            &remaining[..offset],
+                            Locale::En,
+                            frontend::PhonemeLogging::Silent,
+                            index == 0,
+                        )
+                        .unwrap()
+                        .ids == *ids
+                    })
+                    .unwrap_or_else(|| panic!("unexpected model input {ids:?} in {remaining:?}"));
+                spans.push(&remaining[..end]);
+                remaining = remaining[end..].trim_start();
+            }
+            assert!(remaining.is_empty(), "{spans:?} left {remaining:?}");
+            assert!(spans.iter().any(|span| span.contains(phrase)), "{spans:?}");
+            for span in &spans[..spans.len() - 1] {
+                let last = span.split_whitespace().next_back().unwrap();
+                assert!(
+                    !matches!(
+                        last,
+                        "a" | "the" | "with" | "in" | "to" | "of" | "can" | "each"
+                    ),
+                    "{spans:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn long_opening_uses_bounded_chunks_that_grow_after_startup() {
         let directory = tempfile::tempdir().unwrap();
         let model = directory.path().join("style.onnx");
