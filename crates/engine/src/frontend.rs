@@ -287,6 +287,74 @@ pub fn chunks(text: &str, locale: Locale) -> impl Iterator<Item = &str> {
     })
 }
 
+pub fn first_chunk_end(sentence: &str, locale: Locale) -> Option<usize> {
+    const TARGET: usize = 32;
+    const LIMIT: usize = TARGET + 10;
+    const SAFE_LOOKAHEAD: usize = 6;
+    const MIN_CLAUSE: usize = 16;
+
+    if sentence.len() <= LIMIT {
+        return None;
+    }
+    let phrase_leads = match locale {
+        Locale::En => &[
+            "and", "because", "but", "for", "from", "if", "in", "on", "or", "so", "to", "when",
+            "with",
+        ][..],
+        Locale::Nb => &[
+            "eller", "etter", "for", "fra", "før", "hvis", "i", "med", "men", "når", "og", "på",
+            "til", "uten",
+        ][..],
+        Locale::Pt => &[
+            "com", "de", "e", "em", "mas", "ou", "para", "por", "porque", "quando", "se", "sem",
+        ][..],
+    };
+    let phrase_prefixes = match locale {
+        Locale::En => &[
+            "a", "an", "are", "can", "her", "his", "is", "its", "my", "our", "the", "their",
+            "this", "was", "were", "which", "will", "you", "your",
+        ][..],
+        Locale::Nb => &[
+            "de", "den", "det", "din", "du", "en", "er", "et", "sin", "var",
+        ][..],
+        Locale::Pt => &[
+            "a", "as", "esta", "o", "os", "seu", "sua", "um", "uma", "você",
+        ][..],
+    };
+    let leads_phrase = |word: &str| {
+        phrase_leads
+            .iter()
+            .any(|lead| word.eq_ignore_ascii_case(lead))
+    };
+    word_boundaries(sentence)
+        .take_while(|&(end, _, _)| end <= LIMIT + SAFE_LOOKAHEAD)
+        .filter(|&(_, _, quoted)| !quoted)
+        .filter_map(|(end, word, _)| {
+            let next = sentence[end..]
+                .split_ascii_whitespace()
+                .next()
+                .unwrap_or("");
+            let quote_follows = next.starts_with(['"', '\'', '“', '‘', '«', '‹']);
+            let holds_with_next = leads_phrase(word)
+                || phrase_prefixes
+                    .iter()
+                    .any(|prefix| word.eq_ignore_ascii_case(prefix));
+            let priority = if end >= MIN_CLAUSE && ends_clause(word) {
+                0
+            } else if !holds_with_next && (quote_follows || leads_phrase(next)) {
+                1
+            } else if !holds_with_next {
+                2
+            } else {
+                3
+            };
+            // Only a clause or a plausible phrase boundary can use the extra lookahead.
+            (end <= LIMIT || priority <= 1).then_some((priority, end.abs_diff(TARGET), end))
+        })
+        .min()
+        .map(|(_, _, end)| end)
+}
+
 const QUOTE_CLOSERS: [char; 6] = ['"', '\'', '’', '”', '»', '›'];
 
 fn sentence_closer(symbol: char) -> bool {
@@ -338,12 +406,16 @@ pub enum Break {
     QuotedWord,
 }
 
+fn ends_clause(word: &str) -> bool {
+    word.ends_with([';', ':', ',', '—'])
+}
+
 pub fn split_points(text: &str) -> impl Iterator<Item = (usize, Break)> {
     word_boundaries(text)
         .map(|(offset, word, quoted)| {
             let kind = if quoted {
                 Break::QuotedWord
-            } else if word.ends_with([';', ':', ',', '—']) {
+            } else if ends_clause(word) {
                 Break::Clause
             } else {
                 Break::Word
@@ -932,6 +1004,47 @@ mod tests {
                 "{sentence}"
             );
         }
+    }
+
+    #[test]
+    fn first_chunk_stays_short_and_prefers_phrase_boundaries() {
+        for (sentence, expected) in [
+            (
+                "Let me check which cameras you have in the setup first.",
+                "Let me check which cameras you have",
+            ),
+            (
+                "I'll fetch the token directly with the system Python instead.",
+                "I'll fetch the token directly",
+            ),
+            (
+                "Look for the app named \"Tapo: Cameras Control\" in settings.",
+                "Look for the app named",
+            ),
+            (
+                "We can review the camera settings first, and then open the app.",
+                "We can review the camera settings first,",
+            ),
+        ] {
+            let end = first_chunk_end(sentence, Locale::En).unwrap();
+            assert_eq!(&sentence[..end], expected);
+            assert!(end <= 42, "{sentence}");
+        }
+        assert_eq!(first_chunk_end("The camera is ready.", Locale::En), None);
+        assert_eq!(
+            first_chunk_end(
+                "We can check the outside camera first today, and then open the app.",
+                Locale::En,
+            ),
+            Some("We can check the outside camera first today,".len())
+        );
+        assert_eq!(
+            first_chunk_end(
+                "\"The Very Long Tapo: Cameras Control Product Name\" is ready.",
+                Locale::En,
+            ),
+            None
+        );
     }
 
     #[test]

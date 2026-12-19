@@ -179,7 +179,7 @@ impl Engine {
             .as_ref()
             .expect("a loaded voice has a phonemizer");
         let text = frontend::speech_ready(text, locale);
-        'sentences: for sentence in frontend::chunks(&text, locale) {
+        'sentences: for (sentence_index, sentence) in frontend::chunks(&text, locale).enumerate() {
             if cancellation.is_cancelled() {
                 break;
             }
@@ -192,36 +192,58 @@ impl Engine {
                     break;
                 }
             }
-            let phones =
-                frontend::phonemize(espeak, &self.nb, sentence, locale, logging, true)?.ids;
-            let parts = if phones.len() <= MAX_PHONES {
-                vec![phones]
+            let (intro, tail) = if sentence_index == 0 {
+                frontend::first_chunk_end(sentence, locale)
+                    .map_or(("", sentence), |end| sentence.split_at(end))
             } else {
-                split_oversized(sentence, cancellation, |text, initial| {
-                    frontend::phonemize(
-                        espeak,
-                        &self.nb,
-                        text,
-                        locale,
-                        frontend::PhonemeLogging::Silent,
-                        initial,
-                    )
-                    .map(|phones| phones.ids)
-                })?
+                ("", sentence)
             };
-            let part_count = parts.len();
-            for (index, phones) in parts.into_iter().enumerate() {
+            for (span, starts_sentence, ends_sentence) in [
+                (intro, true, false),
+                (tail.trim_start(), intro.is_empty(), true),
+            ] {
                 if cancellation.is_cancelled() {
                     break 'sentences;
                 }
-                if phones.is_empty() {
+                if span.is_empty() {
                     continue;
                 }
-                let result = voice.synthesize(phones, locale.multiplier(speed), cancellation);
-                if cancellation.is_cancelled()
-                    || !emit(trim_join(&result?, index > 0, index + 1 < part_count))
-                {
-                    break 'sentences;
+                let phones =
+                    frontend::phonemize(espeak, &self.nb, span, locale, logging, starts_sentence)?
+                        .ids;
+                let parts = if phones.len() <= MAX_PHONES {
+                    vec![phones]
+                } else {
+                    split_oversized(span, cancellation, |text, initial| {
+                        frontend::phonemize(
+                            espeak,
+                            &self.nb,
+                            text,
+                            locale,
+                            frontend::PhonemeLogging::Silent,
+                            starts_sentence && initial,
+                        )
+                        .map(|phones| phones.ids)
+                    })?
+                };
+                let part_count = parts.len();
+                for (index, phones) in parts.into_iter().enumerate() {
+                    if cancellation.is_cancelled() {
+                        break 'sentences;
+                    }
+                    if phones.is_empty() {
+                        continue;
+                    }
+                    let result = voice.synthesize(phones, locale.multiplier(speed), cancellation);
+                    if cancellation.is_cancelled()
+                        || !emit(trim_join(
+                            &result?,
+                            !starts_sentence || index > 0,
+                            !ends_sentence || index + 1 < part_count,
+                        ))
+                    {
+                        break 'sentences;
+                    }
                 }
             }
         }
