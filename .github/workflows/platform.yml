@@ -18,6 +18,7 @@ on:
       - '.gitattributes'
       - 'tests/fixtures/**'
       - 'crates/engine/src/espeak.rs'
+      - 'crates/engine/src/eld.rs'
       - '**/Cargo.lock'
       - '**/Cargo.toml'
       - 'scripts/**'

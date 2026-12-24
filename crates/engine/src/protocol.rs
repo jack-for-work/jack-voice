@@ -34,6 +34,10 @@ enum Request {
     Cancel {
         id: String,
     },
+    Detect {
+        id: String,
+        text: String,
+    },
 }
 
 #[derive(Deserialize)]
@@ -91,6 +95,12 @@ enum Response<'a> {
     },
     Cancelled {
         id: &'a str,
+    },
+    Detected {
+        id: &'a str,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        locale: Option<Locale>,
+        reliable: bool,
     },
     Error {
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -419,7 +429,7 @@ fn read_requests<'scope>(
         }
         if !matches!(
             value.get("type").and_then(Value::as_str),
-            Some("load" | "speak" | "cancel")
+            Some("load" | "speak" | "cancel" | "detect")
         ) {
             lock(&connection.writer).error(
                 id.as_deref(),
@@ -476,6 +486,18 @@ fn read_requests<'scope>(
             }
             Request::Cancel { id } if valid_id(&id) => {
                 connection.cancel(VERSION, &id)?;
+                continue;
+            }
+            Request::Detect { id, text } if valid_id(&id) => {
+                let (locale, reliable) = crate::eld::detect(&text).unzip();
+                lock(&connection.writer).respond(
+                    Response::Detected {
+                        id: &id,
+                        locale,
+                        reliable: reliable.unwrap_or(false),
+                    },
+                    &[],
+                )?;
                 continue;
             }
             _ => {
@@ -815,6 +837,32 @@ mod tests {
         let value: Value = serde_json::from_str(&line).unwrap();
         assert_eq!(value["version"], VERSION);
         value
+    }
+
+    #[test]
+    fn detects_the_reply_locale_without_a_voice() {
+        let input = [
+            json!({"version": 1, "type": "detect", "id": "a", "text": "Claro, vamos falar em português."}),
+            json!({"version": 1, "type": "detect", "id": "b", "text": "123"}),
+            json!({"version": 1, "type": "detect", "id": "", "text": "Hello"}),
+        ]
+        .map(|request| request.to_string())
+        .join("\n");
+        let (started, _starts) = mpsc::channel();
+        let (_releases, release) = mpsc::channel();
+        let mut output = Vec::new();
+        serve(input.as_bytes(), &mut output, Fake { started, release }).unwrap();
+        let mut output = &output[..];
+        assert_eq!(
+            control(&mut output),
+            json!({"version": 1, "type": "detected", "id": "a", "locale": "pt-BR", "reliable": true})
+        );
+        assert_eq!(
+            control(&mut output),
+            json!({"version": 1, "type": "detected", "id": "b", "reliable": false})
+        );
+        assert_eq!(control(&mut output)["code"], "invalid_id");
+        assert!(output.is_empty());
     }
 
     fn audio(reader: &mut impl BufRead, id: &str, seq: u32, samples: &[i16]) {

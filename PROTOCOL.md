@@ -9,6 +9,7 @@ Start the executable as a child with piped stdin and stdout. The client writes U
 | `load` | `locale`, `model_path`, `voice_path`, optional `id` | Opens a Kokoro-format ONNX graph and a binary file of 256-wide little-endian FP32 style rows. The client supplies file paths and can verify the pins in [models.json](models.json). A successful load replaces the voice for that locale. |
 | `speak` | `id`, `text`, `locale`, `speed` | Queues speech for a loaded locale. `speed` is `slow`, `normal`, or `fast`. |
 | `cancel` | `id` | Cancels active or queued speech with that ID. A finished or missing ID returns `unknown_id`. |
+| `detect` | `id`, `text` | Detects which reply locale the text is written in. The answer does not wait for queued loads or speech, and no voice has to be loaded. |
 
 The locales are `en`, `nb-NO`, and `pt-BR`. Paths, IDs and text are JSON strings. IDs occupy 1 to 128 UTF-8 bytes. Speech IDs are unique while active. A control line may occupy up to 256 KiB including LF. Blank lines are ignored.
 
@@ -26,6 +27,7 @@ The locales are `en`, `nb-NO`, and `pt-BR`. Paths, IDs and text are JSON strings
 | `audio` | `id`, `seq`, `sample_rate` | Read four binary bytes immediately after LF as an unsigned 32-bit little-endian payload length, then read that many PCM bytes. The next JSON object starts immediately after the PCM. |
 | `done` | `id` | No more frames will arrive for this request. A request that cleans to empty speech can complete with zero audio frames. |
 | `cancelled` | `id` | Cancellation is terminal for that request. The engine discards any in-flight inference result for it. |
+| `detected` | `id`, `locale` (when found), `reliable` | The most likely reply locale of a `detect` request, and whether the detector is sure of it. `reliable` is often false for one or two words. `locale` is absent when nothing in the text matches one of the three reply locales, such as text without words or in another script. Text in another language can still match one of them. ELD-C reads the first 1,000 bytes. |
 | `error` | `id` (when available), `locale` (on `load_failed`), `code`, `message` | An error for an accepted speech request, such as `synthesis_failed`, is terminal. A rejection such as `duplicate_id` applies to the incoming request. The previously accepted request keeps its ID. |
 
 Audio is mono signed PCM16 little-endian at 24,000 Hz. The frame length counts PCM bytes only. In version 1 it is an even integer from 2 to 1,920. Each `speak` starts `seq` at 0 and increments it by 1 per frame, including across synthesis chunks. A client must read exactly the binary length even if the bytes contain LF.

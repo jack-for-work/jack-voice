@@ -6,6 +6,11 @@ use std::{env, fs, io, path::Path, process::Command};
 const SOURCE_URL: &str = "https://codeload.github.com/espeak-ng/espeak-ng/tar.gz/4870adfa25b1a32b4361592f1be8a40337c58d6c";
 const SOURCE_SHA256: &str = "cd83f84c4e495f281ac14e919aecf2834306ec1ea1b498de8ef6000f3a0f90de";
 
+// ELD-C 0.4.0. The language data in this release is the large database.
+const ELD_URL: &str =
+    "https://codeload.github.com/nitotm/eldc/tar.gz/4dbce73777891a96886b4648ffe2bfd5c763688d";
+const ELD_SHA256: &str = "8cc9104755077f549e0ab477c41770086a88f1a45964d2f874ff65263337928a";
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
@@ -33,16 +38,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 fs::remove_dir_all(dir)?;
             }
         }
-        let mut response = ureq::get(SOURCE_URL).call()?;
-        let archive = response
-            .body_mut()
-            .with_config()
-            .limit(30 * 1024 * 1024)
-            .read_to_vec()?;
-        if format!("{:x}", Sha256::digest(&archive)) != SOURCE_SHA256 {
-            return Err("eSpeak NG source archive SHA-256 mismatch".into());
-        }
-        tar::Archive::new(GzDecoder::new(&archive[..])).unpack(out)?;
+        unpack(SOURCE_URL, SOURCE_SHA256, out)?;
 
         // Upstream 1.52.0 fetches Sonic even when USE_LIBSONIC is OFF.
         let deps = source.join("cmake/deps.cmake");
@@ -157,6 +153,42 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else if windows {
         println!("cargo:rustc-link-lib=advapi32");
     }
+    build_eld(out)
+}
+
+fn build_eld(out: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    let commit = ELD_URL.rsplit('/').next().unwrap();
+    let source = out.join(format!("eldc-{commit}"));
+    let ready = out.join("eldc-source-ready");
+    if !fs::read_to_string(&ready).is_ok_and(|digest| digest == ELD_SHA256) || !source.is_dir() {
+        if source.exists() {
+            fs::remove_dir_all(&source)?;
+        }
+        unpack(ELD_URL, ELD_SHA256, out)?;
+        fs::write(ready, ELD_SHA256)?;
+    }
+    cc::Build::new()
+        .file(source.join("src/eldc/eldc_lib.c"))
+        // The header imports from a DLL on Windows unless the library is being built.
+        .define("ELD_BUILD_DLL", None)
+        .opt_level(3)
+        .debug(false)
+        .warnings(false)
+        .try_compile("eldc")?;
+    Ok(())
+}
+
+fn unpack(url: &str, digest: &str, out: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    let mut response = ureq::get(url).call()?;
+    let archive = response
+        .body_mut()
+        .with_config()
+        .limit(30 * 1024 * 1024)
+        .read_to_vec()?;
+    if format!("{:x}", Sha256::digest(&archive)) != digest {
+        return Err(format!("source archive SHA-256 mismatch: {url}").into());
+    }
+    tar::Archive::new(GzDecoder::new(&archive[..])).unpack(out)?;
     Ok(())
 }
 

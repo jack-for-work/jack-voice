@@ -235,7 +235,7 @@ class ReleaseWorkflows(unittest.TestCase):
         self.assertIn("sha256sum --check SHA256SUMS", workflow)
         sums = re.search(r"(?m)^\s+sha256sum (.+) \| tee SHA256SUMS$", workflow)
         self.assertIsNotNone(sums)
-        for asset in ("jack-voice-*", "espeak-ng-*-source.tar.gz", "onnxruntime-*-source.tar.gz",
+        for asset in ("jack-voice-*", "espeak-ng-*-source.tar.gz", "eldc-*-source.tar.gz", "onnxruntime-*-source.tar.gz",
                       "NOTICE", "THIRD_PARTY_NOTICES", RUST_STD_COPYRIGHT):
             self.assertIn(asset, sums[1].split())
 
@@ -312,7 +312,7 @@ class ReleaseWorkflows(unittest.TestCase):
         engine = (ROOT / "crates/engine/build.rs").read_text()
         windows = (ROOT / "scripts/build-onnxruntime-windows.ps1").read_text()
         for filename, (url, digest) in fetch.SOURCES.items():
-            source = engine if filename.startswith("espeak-ng-") else windows
+            source = windows if filename.startswith("onnxruntime-") else engine
             self.assertIn(url.rsplit("/", 1)[-1], source)
             self.assertIn(digest, source)
 

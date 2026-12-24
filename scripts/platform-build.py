@@ -234,6 +234,12 @@ def smoke_test(binary, directory):
             send(type="load", id="fixture", locale="en", model_path=str(model), voice_path=str(voice))
             if receive() != {"version": 1, "type": "ready", "id": "fixture", "locale": "en"}:
                 raise ValueError("fixture did not load")
+            send(type="detect", id="reply", text="Eu olhei o calendário e você tem duas reuniões amanhã.")
+            detected = receive()
+            if detected != {
+                "version": 1, "type": "detected", "id": "reply", "locale": "pt-BR", "reliable": True,
+            }:
+                raise ValueError(f"unexpected language detection: {detected!r}")
             # Keep synthesis active after the first PCM frame so we can measure barge-in.
             send(type="speak", id="speech", locale="en", speed="normal", text="The quick fox jumped. " * 500)
             first = receive()

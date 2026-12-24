@@ -1184,6 +1184,7 @@ version = "0.2.2"
 dependencies = [
  "anyhow",
  "caseless",
+ "cc",
  "flate2",
  "hickory-resolver",
  "n2words",
