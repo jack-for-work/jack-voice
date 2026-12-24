@@ -1,4 +1,5 @@
 mod audio;
+mod eld;
 mod engine;
 mod espeak;
 mod frontend;
