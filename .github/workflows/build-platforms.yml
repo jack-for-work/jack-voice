@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+# proto and moon still look for their plugins at ghcr.io/moonrepo, which refuses downloads since the owner
+# became titon.
+env:
+  PROTO_BUILTIN_REGISTRY_NAMESPACE: titon
+  MOON_BUILTIN_REGISTRY_NAMESPACE: titon
+
 jobs:
   build:
     name: ${{ matrix.target }}
@@ -48,7 +54,7 @@ jobs:
         with:
           arch: x64
       - name: Set up proto and Moon
-        uses: moonrepo/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
+        uses: titon/setup-toolchain@261c62cb5b0f580c7be7c8cd0f023a2e96756095 # v0.6.4
         with:
           proto-version: 0.63.1
           cache: false
