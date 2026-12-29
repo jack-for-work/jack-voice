@@ -12,7 +12,7 @@ jack-voice ships Windows x64, macOS arm64, and Linux x64. D1523 drops Intel macO
 
 ## Build and test
 
-Use [proto 0.63.1](https://moonrepo.dev/docs/proto/install). Put `~/.proto/bin`, `~/.proto/shims`, and `~/.cargo/bin` on your PATH. The root `.prototools` pins Rust 1.100.0, Moon 2.6.4, CMake 3.31.8, and Ninja 1.12.1. Proto installs CMake from Kitware and Ninja from Ninja's upstream release through its [community tool registry](https://moonrepo.dev/docs/proto/plugins#community-plugins). Trust the checkout so proto will apply those community pins.
+Use [proto 0.63.1](https://moonrepo.dev/docs/proto/install). Put `~/.proto/bin`, `~/.proto/shims`, and `~/.cargo/bin` on your PATH. The root `.prototools` pins Rust 1.100.0, Moon 2.6.4, CMake 3.31.8, and Ninja 1.12.1. Proto installs CMake from Kitware and Ninja from Ninja's upstream release through its [community tool registry](https://moonrepo.dev/docs/proto/plugins#community-plugins). Trust the checkout so proto will apply those community pins. Set `PROTO_BUILTIN_REGISTRY_NAMESPACE` and `MOON_BUILTIN_REGISTRY_NAMESPACE` to `titon`: moonrepo renamed itself, and the plugin address that both tools use by default refuses downloads.
 
 Build on a host matching the target so CMake can run the eSpeak NG data compiler. Install Python 3.11 or newer as `python` and the native tools for your platform.
 
